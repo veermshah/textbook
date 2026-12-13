@@ -16,7 +16,8 @@ if "--lc" in args:
     lc = {int(k): v for k, v in json.load(open(args[i + 1]))["slug"].items()}
     args = args[:i] + args[i + 2:]
 
-args = [re.sub(r'^(\./)?docs/', '', a).removesuffix('.md') for a in args]  # accept docs/dsa/x.md as well as dsa/x
+# Accept dsa/, dsa/x, docs/dsa/, ./docs/dsa/x.md and absolute paths to the docs folder alike.
+args = [re.sub(r'^.*?(^|/)docs/', '', re.sub(r'^\./', '', a)).removesuffix('.md') for a in args]
 titles, part = {}, None
 for line in (root / ".vitepress" / "chapters.ts").read_text().splitlines():
     m = re.search(r"dir: '([^']+)'", line)
@@ -26,10 +27,11 @@ for line in (root / ".vitepress" / "chapters.ts").read_text().splitlines():
     if m:
         titles[f"{part}/{m.group(1)}"] = m.group(2)
 
-problems = 0
+problems, checked = 0, 0
 for key, title in titles.items():
     if args and not any(a in key for a in args):
         continue
+    checked += 1
     f = root / f"{key}.md"
     if not f.exists():
         print(f"{key}: MISSING FILE"); problems += 1; continue
@@ -83,4 +85,7 @@ for key, title in titles.items():
         print(f"{key}:")
         for i in issues:
             print(f"   - {i}")
-print(f"{problems} issue(s)")
+if args and not checked:
+    print(f"no chapter matched {args}"); sys.exit(2)
+print(f"{checked} chapter(s) checked, {problems} issue(s)")
+
