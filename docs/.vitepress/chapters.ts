@@ -4,9 +4,12 @@ export type Status = 'complete' | 'draft' | 'outline'
 export interface Chapter { slug: string; title: string; status: Status; topics?: string }
 export interface Part { dir: string; title: string; blurb: string; chapters: Chapter[] }
 
+// Part numbers are derived from position, so parts can be reordered without renumbering by hand.
+export const partLabel = (p: Part, i: number) => (p.dir === 'appendix' ? p.title : `Part ${i + 1}: ${p.title}`)
+
 export const parts: Part[] = [
   {
-    dir: 'python', title: 'Part 1: Python, in depth',
+    dir: 'python', title: 'Python, in depth',
     blurb: 'How Python actually behaves: its data model, its semantics, what operations cost, and how to test what you write.',
     chapters: [
       { slug: 'references-and-copies', title: 'References, copies and mutation', status: 'complete', topics: 'Names and objects, path[:], shallow vs deep copies, mutable default arguments, augmented assignment' },
@@ -18,7 +21,20 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'dsa', title: 'Part 2: Data structures and algorithms',
+    dir: 'software-engineering', title: 'Software engineering for the agent era',
+    blurb: 'The durable engineering skills: specifying, testing, reviewing, debugging and directing work, whether a person or an agent writes the code.',
+    chapters: [
+      { slug: 'specifications', title: 'Writing specifications', status: 'outline', topics: 'Requirements, acceptance criteria, interfaces and invariants, specs an agent can execute' },
+      { slug: 'testing-and-verification', title: 'Testing strategy and verification', status: 'outline', topics: 'The test pyramid, property-based and differential testing, test doubles, CI, what tests can and cannot prove' },
+      { slug: 'evals', title: 'Evals for AI systems', status: 'outline', topics: 'Designing evaluation sets, graders, regression suites, statistical noise' },
+      { slug: 'code-review-and-reading-code', title: 'Code review and reading large codebases', status: 'outline', topics: 'What to look for in review, navigating unfamiliar code, tracing data flow' },
+      { slug: 'debugging', title: 'Debugging methodology', status: 'outline', topics: 'Reproduce, bisect, hypothesize, instrument; reading stack traces and logs' },
+      { slug: 'git-internals', title: 'Git internals', status: 'outline', topics: 'Blobs, trees, commits, refs, the index, merge vs rebase, recovering work' },
+      { slug: 'agent-workflows', title: 'Designing agent workflows and guardrails', status: 'outline', topics: 'Task decomposition, permissions, review gates, verification loops' },
+    ],
+  },
+  {
+    dir: 'dsa', title: 'Data structures and algorithms',
     blurb: 'From Big-O to NP-hard problem families: the structures and techniques behind efficient programs.',
     chapters: [
       { slug: 'big-o', title: 'Big-O and complexity analysis', status: 'outline', topics: 'Growth rates, best/worst/average/amortized cost, space, reading complexity off code' },
@@ -46,7 +62,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'math', title: 'Part 3: Math worth knowing for life',
+    dir: 'math', title: 'Math worth knowing for life',
     blurb: 'The math that keeps paying off in algorithms and machine learning.',
     chapters: [
       { slug: 'discrete-math', title: 'Discrete math and proofs', status: 'outline', topics: 'Logic, proof techniques, induction, sets, combinatorics, recurrences' },
@@ -59,7 +75,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'ml', title: 'Part 4: Machine learning',
+    dir: 'ml', title: 'Machine learning',
     blurb: 'Classical ML: the models, the tradeoffs and how to evaluate them.',
     chapters: [
       { slug: 'supervised-learning', title: 'Supervised learning, bias-variance and regularization', status: 'outline', topics: 'Train/validation/test, overfitting, bias-variance, L1 and L2' },
@@ -73,7 +89,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'deep-learning', title: 'Part 5: Deep learning',
+    dir: 'deep-learning', title: 'Deep learning',
     blurb: 'How neural networks learn and how to get them to train.',
     chapters: [
       { slug: 'backpropagation', title: 'Neural networks and backpropagation', status: 'outline', topics: 'Layers, activations, the chain rule on a computation graph' },
@@ -83,7 +99,42 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'llms', title: 'Part 6: Large language models',
+    dir: 'gpu-performance', title: 'GPUs and ML performance',
+    blurb: 'Why ML code is fast or slow on real hardware, and how to measure it.',
+    chapters: [
+      { slug: 'gpu-architecture', title: 'GPU architecture and the memory hierarchy', status: 'outline', topics: 'Cores and SIMT execution, VRAM, caches, memory bandwidth, host to device transfer' },
+      { slug: 'roofline-model', title: 'The roofline model', status: 'outline', topics: 'Arithmetic intensity, compute-bound vs memory-bound kernels' },
+      { slug: 'cuda-basics', title: 'CUDA basics', status: 'outline', topics: 'Kernels, threads, blocks and grids, memory management, streams' },
+      { slug: 'triton', title: 'Writing kernels with Triton', status: 'outline', topics: 'Block programs, tiling, autotuning, when to drop below PyTorch' },
+      { slug: 'mixed-precision', title: 'Mixed precision and numerics', status: 'outline', topics: 'FP32, FP16, BF16, loss scaling, numerical stability' },
+      { slug: 'profiling', title: 'Profiling ML workloads', status: 'outline', topics: 'GPU utilization, PyTorch profiler, tracing, finding the bottleneck' },
+    ],
+  },
+  {
+    dir: 'distributed-training', title: 'Distributed training',
+    blurb: 'Training one model across many GPUs and machines.',
+    chapters: [
+      { slug: 'parallelism-strategies', title: 'Parallelism strategies', status: 'outline', topics: 'Data, tensor, pipeline and expert parallelism and when each applies' },
+      { slug: 'data-parallel-and-fsdp', title: 'Data parallelism, FSDP and ZeRO', status: 'outline', topics: 'DDP, gradient synchronization, sharding parameters, gradients and optimizer state' },
+      { slug: 'tensor-and-pipeline-parallelism', title: 'Tensor and pipeline parallelism', status: 'outline', topics: 'Splitting layers and matrices across devices, scheduling, bubbles' },
+      { slug: 'collectives-and-nccl', title: 'Collectives and NCCL', status: 'outline', topics: 'All-reduce, all-gather, reduce-scatter, ring and tree algorithms, topology' },
+      { slug: 'scaling-and-fault-tolerance', title: 'Scaling efficiency and fault tolerance', status: 'outline', topics: 'Strong and weak scaling, communication overhead, checkpointing, stragglers' },
+    ],
+  },
+  {
+    dir: 'reinforcement-learning', title: 'Reinforcement learning, in depth',
+    blurb: 'Learning from reward: from MDPs to the methods used to train language models.',
+    chapters: [
+      { slug: 'mdps', title: 'Markov decision processes', status: 'outline', topics: 'States, actions, rewards, returns, policies, value functions, Bellman equations' },
+      { slug: 'dynamic-programming', title: 'Dynamic programming: policy and value iteration', status: 'outline', topics: 'Policy evaluation, policy improvement, value iteration, convergence' },
+      { slug: 'td-and-q-learning', title: 'Temporal-difference learning and Q-learning', status: 'outline', topics: 'Monte Carlo vs TD, SARSA, Q-learning, exploration, DQN' },
+      { slug: 'policy-gradients', title: 'Policy gradients', status: 'outline', topics: 'The policy gradient theorem, REINFORCE, baselines, variance' },
+      { slug: 'actor-critic-and-ppo', title: 'Actor-critic methods and PPO', status: 'outline', topics: 'Advantage estimation, GAE, trust regions, the clipped objective' },
+      { slug: 'rl-for-llms', title: 'RL for language models', status: 'outline', topics: 'RLHF, reward models, preference optimization, GRPO-style methods' },
+    ],
+  },
+  {
+    dir: 'llms', title: 'Large language models',
     blurb: 'Transformers end to end: architecture, training, inference and evaluation.',
     chapters: [
       { slug: 'transformers', title: 'Transformers in detail', status: 'outline', topics: 'Self-attention, multi-head attention, positional information, the decoder-only stack' },
@@ -94,7 +145,20 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'agents', title: 'Part 7: Modern agentic AI',
+    dir: 'inference-serving', title: 'LLM inference and serving systems',
+    blurb: 'What happens between a prompt arriving and tokens streaming back, and how to make it fast and cheap.',
+    chapters: [
+      { slug: 'prefill-and-decode', title: 'Prefill, decode and the KV cache', status: 'outline', topics: 'The two phases of generation, KV cache memory math, time to first token' },
+      { slug: 'batching-and-scheduling', title: 'Continuous batching and scheduling', status: 'outline', topics: 'Static vs continuous batching, queueing, fairness, preemption' },
+      { slug: 'paged-attention-and-vllm', title: 'Paged attention and vLLM', status: 'outline', topics: 'Block-based KV memory, sharing, the vLLM architecture' },
+      { slug: 'quantization', title: 'Quantization methods', status: 'outline', topics: 'Post-training quantization, GPTQ and AWQ style methods, accuracy tradeoffs' },
+      { slug: 'speculative-decoding', title: 'Speculative decoding in practice', status: 'outline', topics: 'Draft models, acceptance rules, when it helps' },
+      { slug: 'serving-frameworks', title: 'Serving frameworks', status: 'outline', topics: 'vLLM, TGI, TensorRT-LLM, llama.cpp and what distinguishes them' },
+      { slug: 'latency-and-throughput', title: 'Latency and throughput models', status: 'outline', topics: 'TTFT, tokens per second, capacity planning, cost per token' },
+    ],
+  },
+  {
+    dir: 'agents', title: 'Modern agentic AI',
     blurb: 'LLMs that act: tools, loops, memory and how to keep them safe.',
     chapters: [
       { slug: 'tool-use-and-agent-loops', title: 'Tool use and agent loops', status: 'outline', topics: 'Function calling, the observe-think-act loop, stopping conditions' },
@@ -104,17 +168,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'system-design', title: 'Part 8: System design',
-    blurb: 'Building blocks of large systems, a repeatable way to design them, and worked designs.',
-    chapters: [
-      { slug: 'fundamentals', title: 'System design fundamentals', status: 'outline', topics: 'Scaling, caching, load balancing, databases, queues, consistency, CAP' },
-      { slug: 'interview-framework', title: 'A repeatable interview framework', status: 'outline', topics: 'Requirements, estimates, API, data model, high-level design, deep dives' },
-      { slug: 'worked-designs', title: 'Worked designs', status: 'outline', topics: 'URL shortener, news feed, rate limiter, chat, web crawler' },
-      { slug: 'ml-system-design', title: 'ML system design', status: 'outline', topics: 'Problem framing, data, features, training, serving, monitoring' },
-    ],
-  },
-  {
-    dir: 'nlp', title: 'Part 9: Natural language processing',
+    dir: 'nlp', title: 'Natural language processing',
     blurb: 'Classical and neural NLP (maps to CS 6320 Natural Language Processing). Builds toward the LLM part.',
     chapters: [
       { slug: 'text-processing-and-language-models', title: 'Text processing and n-gram language models', status: 'outline', topics: 'Tokenization, normalization, edit distance, n-grams, smoothing, perplexity' },
@@ -124,7 +178,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'computer-vision', title: 'Part 10: Computer vision',
+    dir: 'computer-vision', title: 'Computer vision',
     blurb: 'Images as data, from filters to modern recognition models (maps to CS 6384 Computer Vision).',
     chapters: [
       { slug: 'image-fundamentals', title: 'Image formation, filtering and features', status: 'outline', topics: 'Pixels and color, convolution, edges, corners, SIFT-style descriptors' },
@@ -133,7 +187,17 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'systems-and-theory', title: 'Part 11: Systems and theory',
+    dir: 'system-design', title: 'System design',
+    blurb: 'Building blocks of large systems, a repeatable way to design them, and worked designs.',
+    chapters: [
+      { slug: 'fundamentals', title: 'System design fundamentals', status: 'outline', topics: 'Scaling, caching, load balancing, databases, queues, consistency, CAP' },
+      { slug: 'interview-framework', title: 'A repeatable interview framework', status: 'outline', topics: 'Requirements, estimates, API, data model, high-level design, deep dives' },
+      { slug: 'worked-designs', title: 'Worked designs', status: 'outline', topics: 'URL shortener, news feed, rate limiter, chat, web crawler' },
+      { slug: 'ml-system-design', title: 'ML system design', status: 'outline', topics: 'Problem framing, data, features, training, serving, monitoring' },
+    ],
+  },
+  {
+    dir: 'systems-and-theory', title: 'Systems and theory',
     blurb: 'The undergraduate core worth keeping: how machines, operating systems and languages work, and what can be computed.',
     chapters: [
       { slug: 'computer-architecture-and-digital-logic', title: 'Computer architecture and digital logic', status: 'outline', topics: 'Number representation, gates and circuits, the datapath, pipelining, caches, memory hierarchy (CS 2340, CS 4341)' },
@@ -145,7 +209,20 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'coursework', title: 'Part 12: Graduate coursework (UT Dallas MS CS)',
+    dir: 'concurrency-networking', title: 'Concurrency and networking',
+    blurb: 'Doing many things at once, and talking to other machines.',
+    chapters: [
+      { slug: 'threads-and-processes', title: 'Threads, processes and shared state', status: 'outline', topics: 'Processes vs threads, context switches, shared memory' },
+      { slug: 'locks-races-deadlocks', title: 'Locks, races and deadlocks', status: 'outline', topics: 'Critical sections, mutexes, semaphores, condition variables, deadlock conditions' },
+      { slug: 'async-and-event-loops', title: 'Async, await and event loops', status: 'outline', topics: 'Coroutines, non-blocking I/O, when async helps' },
+      { slug: 'python-concurrency', title: 'Concurrency in Python', status: 'outline', topics: 'The GIL, threading, multiprocessing, asyncio, choosing between them' },
+      { slug: 'tcp-ip-and-dns', title: 'TCP/IP, UDP and DNS', status: 'outline', topics: 'Layers, packets, reliability, congestion control, name resolution' },
+      { slug: 'http-and-tls', title: 'HTTP and TLS', status: 'outline', topics: 'HTTP/1.1, HTTP/2, HTTP/3, the TLS handshake, certificates' },
+      { slug: 'rpc-and-grpc', title: 'RPC and gRPC', status: 'outline', topics: 'Remote calls, protocol buffers, streaming, timeouts, retries and idempotency' },
+    ],
+  },
+  {
+    dir: 'coursework', title: 'Graduate coursework (UT Dallas MS CS)',
     blurb: 'Course-shaped material from the MS CS Intelligent Systems track that is not covered elsewhere, with a map from each course to the chapters that cover it.',
     chapters: [
       { slug: 'course-map', title: 'Course map: where each course lives in this book', status: 'outline', topics: 'CS 6375 Machine Learning Which chapters cover CS 6375, CS 6301 (Deep Learning), CS 6320, CS 6384, CS 6313, CS 6363 and the undergraduate core' },

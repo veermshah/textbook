@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
-import { parts } from '../chapters'
+import { parts, partLabel } from '../chapters'
 </script>
 
 <template>
   <div class="book-toc">
-    <section v-for="p in parts" :key="p.dir">
-      <h3>{{ p.title }}</h3>
+    <section v-for="(p, i) in parts" :key="p.dir">
+      <h3>{{ partLabel(p, i) }}</h3>
       <p class="blurb">{{ p.blurb }}</p>
       <ol>
         <li v-for="c in p.chapters" :key="c.slug">

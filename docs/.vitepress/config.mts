@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { parts } from './chapters'
+import { parts, partLabel } from './chapters'
 
 // The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
 const ORIGIN = 'https://www.veermickey.com'
@@ -55,8 +55,8 @@ export default defineConfig({
     sidebar: [
       { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }] },
       ...parts.map((p, i) => ({
-        text: p.title,
-        collapsed: i > 1,
+        text: partLabel(p, i),
+        collapsed: i > 2,
         items: p.chapters.map((c) => ({ text: label(c.title, c.status), link: `/${p.dir}/${c.slug}` })),
       })),
     ],

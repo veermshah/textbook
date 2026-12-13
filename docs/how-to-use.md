@@ -19,75 +19,83 @@ For each chapter:
 
 ## Suggested order
 
-The parts are numbered in a sensible reading order, but you do not have to go straight through. Three common paths:
+The parts are listed in a sensible reading order, but you do not have to go straight through. Three common paths:
 
 | Goal | Path |
 |---|---|
-| Programming and algorithms | Part 1, then Part 2 in order. Use Part 3 (discrete math) alongside. |
-| Machine learning and AI | Part 3 first (probability, linear algebra, calculus), then Parts 4, 5, 6 and 7 in order. Parts 9 and 10 after Part 5. |
-| Systems | Part 11, then Part 8. The database and big data chapters in Part 12 fit here too. |
+| Programming and algorithms | Python, in depth, then Data structures and algorithms in order. Read the discrete math chapter alongside, and Software engineering whenever you like. |
+| Machine learning and AI | Math first (probability, linear algebra, calculus), then Machine learning, Deep learning, Large language models and Modern agentic AI in order. Reinforcement learning, NLP and Computer vision follow Deep learning. GPUs, Distributed training and LLM inference are for when you care how it runs. |
+| Systems | Systems and theory, then Concurrency and networking, then System design. The database and big data chapters in Graduate coursework fit here too. |
 
 <figure>
 <div class="diagram-scroll">
-<svg viewBox="0 0 640 300" width="640" role="img" aria-label="Dependency diagram between the parts of the book">
+<svg viewBox="0 0 640 310" width="640" role="img" aria-label="Dependency diagram between the main parts of the book">
   <defs><marker id="useArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>
   <g fill="none" stroke="currentColor" stroke-width="1.5">
     <rect x="10" y="20" width="130" height="44" rx="6"/>
-    <rect x="190" y="20" width="130" height="44" rx="6"/>
+    <rect x="180" y="20" width="130" height="44" rx="6"/>
     <rect x="10" y="130" width="130" height="44" rx="6"/>
-    <rect x="190" y="130" width="130" height="44" rx="6"/>
-    <rect x="370" y="130" width="120" height="44" rx="6"/>
-    <rect x="370" y="20" width="120" height="44" rx="6"/>
-    <rect x="530" y="20" width="100" height="44" rx="6"/>
-    <rect x="530" y="130" width="100" height="44" rx="6"/>
-    <rect x="10" y="240" width="130" height="44" rx="6"/>
-    <rect x="190" y="240" width="130" height="44" rx="6"/>
-    <rect x="370" y="240" width="120" height="44" rx="6"/>
-    <path d="M140 42 L186 42" marker-end="url(#useArrow)"/>
+    <rect x="180" y="130" width="130" height="44" rx="6"/>
+    <rect x="350" y="130" width="120" height="44" rx="6"/>
+    <rect x="350" y="20" width="120" height="44" rx="6"/>
+    <rect x="510" y="20" width="120" height="44" rx="6"/>
+    <rect x="510" y="130" width="120" height="52" rx="6"/>
+    <rect x="10" y="246" width="130" height="44" rx="6"/>
+    <rect x="180" y="246" width="130" height="44" rx="6"/>
+    <rect x="350" y="246" width="120" height="44" rx="6"/>
+    <path d="M140 42 L176 42" marker-end="url(#useArrow)"/>
     <path d="M75 130 L75 68" marker-end="url(#useArrow)" stroke-dasharray="4 3"/>
-    <path d="M140 152 L186 152" marker-end="url(#useArrow)"/>
-    <path d="M320 152 L366 152" marker-end="url(#useArrow)"/>
-    <path d="M430 130 L430 68" marker-end="url(#useArrow)"/>
-    <path d="M490 42 L526 42" marker-end="url(#useArrow)"/>
-    <path d="M490 152 L526 152" marker-end="url(#useArrow)"/>
-    <path d="M140 262 L186 262" marker-end="url(#useArrow)"/>
-    <path d="M255 64 L255 126" marker-end="url(#useArrow)" stroke-dasharray="4 3"/>
+    <path d="M140 152 L176 152" marker-end="url(#useArrow)"/>
+    <path d="M310 152 L346 152" marker-end="url(#useArrow)"/>
+    <path d="M410 130 L410 68" marker-end="url(#useArrow)"/>
+    <path d="M470 42 L506 42" marker-end="url(#useArrow)"/>
+    <path d="M470 152 L506 152" marker-end="url(#useArrow)"/>
+    <path d="M140 268 L176 268" marker-end="url(#useArrow)"/>
+    <path d="M310 268 L346 268" marker-end="url(#useArrow)"/>
+    <path d="M245 64 L245 126" marker-end="url(#useArrow)" stroke-dasharray="4 3"/>
   </g>
   <g fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" text-anchor="middle">
-    <text x="75" y="47">1 Python</text>
-    <text x="255" y="47">2 Algorithms</text>
-    <text x="75" y="157">3 Math</text>
-    <text x="255" y="157">4 Machine learning</text>
-    <text x="430" y="157">5 Deep learning</text>
-    <text x="430" y="47">6 LLMs</text>
-    <text x="580" y="47">7 Agents</text>
-    <text x="580" y="150">9 NLP,</text>
-    <text x="580" y="166">10 Vision</text>
-    <text x="75" y="267">11 Systems, theory</text>
-    <text x="255" y="267">8 System design</text>
-    <text x="430" y="267">12 Coursework</text>
+    <text x="75" y="47">Python</text>
+    <text x="245" y="47">Algorithms</text>
+    <text x="75" y="157">Math</text>
+    <text x="245" y="157">Machine learning</text>
+    <text x="410" y="157">Deep learning</text>
+    <text x="410" y="47">LLMs</text>
+    <text x="570" y="39">Inference,</text>
+    <text x="570" y="55">Agents</text>
+    <text x="570" y="150">RL, NLP, Vision,</text>
+    <text x="570" y="168">GPUs, Distributed</text>
+    <text x="75" y="273">Systems and theory</text>
+    <text x="245" y="273">Concurrency, networks</text>
+    <text x="410" y="273">System design</text>
   </g>
 </svg>
 </div>
-<figcaption>Solid arrows mean "read this first". Dashed arrows mean "helps, but not required". Part 12 draws on all the others.</figcaption>
+<figcaption>Solid arrows mean "read this first". Dashed arrows mean "helps, but not required". Software engineering and Graduate coursework draw on all of these.</figcaption>
 </figure>
 
 ## What each part assumes
 
 | Part | Assumes you know |
 |---|---|
-| 1. Python, in depth | Basic programming in any language: variables, loops, functions |
-| 2. Data structures and algorithms | Part 1. Sums and logarithms from high-school math |
-| 3. Math | High-school algebra. Nothing else |
-| 4. Machine learning | Probability, linear algebra and calculus from Part 3. Python with NumPy |
-| 5. Deep learning | Part 4, plus the chain rule and gradients from Part 3 |
-| 6. Large language models | Part 5, especially attention. Information theory from Part 3 |
-| 7. Modern agentic AI | Part 6 at a conceptual level. Some experience calling an API |
-| 8. System design | Part 2 (hashing, trees, queues). Basic networking terms |
-| 9. Natural language processing | Probability from Part 3, Part 4. Part 5 for the neural chapters |
-| 10. Computer vision | Linear algebra from Part 3, Part 5 |
-| 11. Systems and theory | Part 1. Some exposure to C helps for the systems chapters |
-| 12. Graduate coursework | Varies by chapter; each one says what it builds on |
+| Python, in depth | Basic programming in any language: variables, loops, functions |
+| Software engineering for the agent era | Python, in depth. Some experience working on a real project helps |
+| Data structures and algorithms | Python, in depth. Sums and logarithms from high-school math |
+| Math worth knowing for life | High-school algebra. Nothing else |
+| Machine learning | Probability, linear algebra and calculus from the math part. Python with NumPy |
+| Deep learning | Machine learning, plus the chain rule and gradients |
+| GPUs and ML performance | Deep learning. Big-O. Some C helps for the CUDA chapter |
+| Distributed training | Deep learning, GPUs and ML performance |
+| Reinforcement learning, in depth | Probability, dynamic programming, Deep learning for the later chapters |
+| Large language models | Deep learning, especially attention. Information theory |
+| LLM inference and serving systems | Large language models. GPUs and ML performance helps |
+| Modern agentic AI | Large language models at a conceptual level. Some experience calling an API |
+| Natural language processing | Probability, Machine learning. Deep learning for the neural chapters |
+| Computer vision | Linear algebra, Deep learning |
+| System design | Hashing, trees and queues from the algorithms part. Concurrency and networking helps |
+| Systems and theory | Python, in depth. Some exposure to C helps |
+| Concurrency and networking | Python, in depth. The operating systems chapter helps |
+| Graduate coursework | Varies by chapter; each one says what it builds on |
 | Appendix: Interview skills | Nothing. It is short and stands alone |
 
 ## Conventions
