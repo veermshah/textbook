@@ -284,6 +284,8 @@ The plug-in formula (the "Wald" interval) is unreliable when $n$ is small or $\h
 
 Plugging in $s$ for $\sigma$ adds extra uncertainty that matters when $n$ is small. If the data are roughly normal, the standardized mean $\frac{\bar{X} - \mu}{s / \sqrt{n}}$ follows a **t distribution** with $n - 1$ degrees of freedom: bell-shaped like the normal but with heavier tails. The interval becomes $\bar{x} \pm t^{*} \, s / \sqrt{n}$, where $t^{*}$ is larger than $z^{*}$: 2.262 for $n = 10$, 2.045 for $n = 30$, approaching 1.96 as $n$ grows. Above a few dozen observations the difference is negligible.
 
+Where the t distribution comes from (a standard normal divided by the square root of an independent chi-square over its degrees of freedom) is derived in [Probability distributions](./distributions#student-s-t).
+
 ### What "95% confident" means
 
 This is the most misunderstood sentence in statistics, so it is worth being careful.
@@ -424,6 +426,8 @@ All the common tests share one template: $\dfrac{\text{estimate} - \text{null va
 | Two independent means | two-sample (Welch) t-test | $\dfrac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_1^2 / n_1 + s_2^2 / n_2}}$ |
 | Before and after on the same units | paired t-test | one-sample test on the differences |
 | Counts in categories | chi-square test | compares observed and expected counts |
+
+The chi-square, t and F reference distributions behind these tests are built from the normal in [Probability distributions](./distributions#distributions-built-from-the-normal).
 
 The standard error of a difference of two independent estimates follows from "variances add": $\operatorname{SE}(\bar{x}_1 - \bar{x}_2) = \sqrt{\operatorname{SE}_1^2 + \operatorname{SE}_2^2}$.
 

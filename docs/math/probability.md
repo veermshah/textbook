@@ -454,6 +454,8 @@ assert e_xy - e_x * e_y == 0
 | Exponential($\lambda$) | waiting time between Poisson events | $\lambda e^{-\lambda x}$ | $\dfrac{1}{\lambda}$, $\;\dfrac{1}{\lambda^2}$ |
 | Normal($\mu, \sigma^2$) | sums and averages of many small effects | see below | $\mu$, $\;\sigma^2$ |
 
+[Probability distributions](./distributions) covers each of these families in depth, along with many more (gamma, beta, log-normal, t, chi-square, the multivariate normal and others) and a map of how they relate.
+
 How they connect:
 
 - A **binomial** is a sum of $n$ independent Bernoullis. That is why its mean is $np$ (linearity) and its variance is $np(1-p)$ (independent variances add).
