@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, nextTick } from 'vue'
-import { parts } from '../chapters'
+import { parts, partId } from '../chapters'
 import { progress, snapshot, importProgress, resetProgress } from './progress'
 
 const rows = computed(() =>
   parts.map((p) => {
     const total = p.chapters.length
     const done = progress.loaded ? p.chapters.filter((c) => `${p.dir}/${c.slug}` in progress.done).length : 0
-    return { dir: p.dir, label: p.title, total, done }
+    return { dir: partId(p), label: p.title, total, done }
   }),
 )
 const totals = computed(() => rows.value.reduce((a, r) => ({ done: a.done + r.done, total: a.total + r.total }), { done: 0, total: 0 }))

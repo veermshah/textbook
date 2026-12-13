@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parts, partLabel } from './chapters'
+import { parts, partLabel, navTitle } from './chapters'
 import { writeLlmsFiles } from './llms'
 import { ORIGIN, BASE, TITLE, DESCRIPTION, pageUrl, jsonLd, ogImageUrl, writeOgImages, OG_WIDTH, OG_HEIGHT } from './seo'
 
@@ -90,7 +90,7 @@ export default defineConfig({
       ...parts.map((p, i) => ({
         text: partLabel(p, i),
         collapsed: i > 2,
-        items: p.chapters.map((c) => ({ text: label(c.title, c.status), link: `/${p.dir}/${c.slug}` })),
+        items: p.chapters.map((c) => ({ text: label(navTitle(c), c.status), link: `/${p.dir}/${c.slug}` })),
       })),
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/veermshah/textbook' }],

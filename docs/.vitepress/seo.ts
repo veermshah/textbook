@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { parts, partLabel, type Chapter, type Part } from './chapters'
+import { parts, partLabel, partId, type Chapter, type Part } from './chapters'
 
 export const ORIGIN = 'https://www.veermickey.com'
 export const BASE = '/textbook/'
@@ -287,10 +287,11 @@ export function jsonLd({ relativePath, title: fullTitle, description, lastUpdate
     const partName = part.title
     const crumbs: [string, string][] = [
       ["Veer's Field Guide", BOOK_URL],
-      [partName, `${BOOK_URL}#${part.dir}`],
+      [partName, `${BOOK_URL}#${partId(part)}`],
       [chapter.title, url],
     ]
-    const course = part.dir === 'coursework' && chapter.title.match(/^(CS \d{4}): (.*)$/)
+    // Graduate titles read "CS 6375: Machine Learning"; undergraduate review titles "CS 4348 Operating Systems Concepts (UT Dallas): exam review".
+    const course = part.dir === 'coursework' && (chapter.title.match(/^(CS \d{4}): (.*)$/) || chapter.title.match(/^(CS \d{4}) (.*?) \(UT Dallas\): exam review$/))
     const faq = practiceFaq(src)
     graph.push(book(false), {
       '@type': ['Article', 'LearningResource'],

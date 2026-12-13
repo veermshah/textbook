@@ -21,6 +21,7 @@ The graduate course [CS 6360: Database Design](./cs-6360-database-design) covers
 | File organization and indexing | [CS 6360](./cs-6360-database-design), [Trees](../dsa/trees) | Blocking factor, index levels, B+ tree order |
 | Query processing | [CS 6360](./cs-6360-database-design) | Join cost formulas, heuristic optimization |
 | Transactions and concurrency | [SQL in practice](../system-design/sql-in-practice), [CS 6360](./cs-6360-database-design) | Precedence graphs, 2PL variants, wait-die and wound-wait, timestamp ordering |
+| Recovery | [CS 6360](./cs-6360-database-design) | Undo and redo from a log with a checkpoint |
 | Security | This page | GRANT and REVOKE, SQL injection |
 
 ## ER and EER modeling
@@ -434,7 +435,73 @@ In both, the older transaction is never the one aborted, so it eventually finish
 - $T$ writes $X$: abort $T$ if $\text{read\_TS}(X) > \text{TS}(T)$ or $\text{write\_TS}(X) > \text{TS}(T)$; otherwise write and set $\text{write\_TS}(X) = \text{TS}(T)$.
 - **Thomas's write rule** relaxes the last check: if only $\text{write\_TS}(X) > \text{TS}(T)$, skip the obsolete write instead of aborting.
 
-**Recovery**, in one line each: deferred update (no undo, redo only), immediate update (undo and redo), checkpoints bound how far back redo must go, and ARIES is covered in [CS 6360](./cs-6360-database-design).
+## Recovery from a log
+
+Write-ahead logging and ARIES are explained in [CS 6360](./cs-6360-database-design). The undergraduate exam question is narrower: given a log and a crash point, say which transactions are redone, which are undone, and what each item's value ends up as.
+
+The log records are `[start, T]`, `[write, T, X, old, new]` (old value is the before image, new is the after image), `[commit, T]` and `[checkpoint]`. Two policies:
+
+| Policy | When writes reach the database | After a crash |
+|---|---|---|
+| Deferred update (NO-UNDO/REDO) | Only after the transaction commits | Redo committed transactions; ignore the rest |
+| Immediate update (UNDO/REDO) | Any time, as long as the log record is written first | Undo uncommitted transactions, redo committed ones |
+
+A **checkpoint** forces all dirty buffers to disk, so a transaction that committed *before* the last checkpoint needs nothing. The rules for immediate update, then:
+
+1. **Winners** are transactions with a commit record after the last checkpoint: redo their writes in forward log order, setting each item to the *new* value.
+2. **Losers** have a start record and no commit: undo their writes in *backward* log order, setting each item to the *old* value.
+3. Transactions that committed before the checkpoint are left alone.
+
+**Worked example.** Immediate update; the system crashes after the last record.
+
+```text
+1  [start, T1]
+2  [write, T1, A, 10, 20]
+3  [start, T2]
+4  [write, T2, B, 5, 6]
+5  [commit, T1]
+6  [checkpoint]
+7  [start, T3]
+8  [write, T3, C, 1, 2]
+9  [write, T2, A, 20, 30]
+10 [commit, T3]
+   crash
+```
+
+T1 committed before the checkpoint: nothing to do. T3 committed after it: redo, so C = 2. T2 never committed: undo backward, record 9 sets A = 20 and record 4 sets B = 5. Final state A = 20, B = 5, C = 2. Under deferred update the same log needs only the redo of T3, because T2's writes never reached the database.
+
+```python
+def recover(log, policy="immediate"):
+    """log: list of tuples. Returns (redo set, undo set, final values set by recovery)."""
+    last_cp = max((i for i, rec in enumerate(log) if rec[0] == "checkpoint"), default=-1)
+    started = {rec[1] for rec in log if rec[0] == "start"}
+    committed = {rec[1] for rec in log if rec[0] == "commit"}
+    winners = {rec[1] for i, rec in enumerate(log) if rec[0] == "commit" and i > last_cp}
+    losers = started - committed if policy == "immediate" else set()
+    values = {}
+    for rec in reversed(log):                              # undo pass, backward
+        if rec[0] == "write" and rec[1] in losers:
+            values[rec[2]] = rec[3]
+    for rec in log:                                        # redo pass, forward
+        if rec[0] == "write" and rec[1] in winners:
+            values[rec[2]] = rec[4]
+    return winners, losers, values
+
+
+def test_log_recovery():
+    log = [("start", "T1"), ("write", "T1", "A", 10, 20), ("start", "T2"),
+           ("write", "T2", "B", 5, 6), ("commit", "T1"), ("checkpoint",),
+           ("start", "T3"), ("write", "T3", "C", 1, 2), ("write", "T2", "A", 20, 30),
+           ("commit", "T3")]
+    assert recover(log) == ({"T3"}, {"T2"}, {"A": 20, "B": 5, "C": 2})
+    assert recover(log, policy="deferred") == ({"T3"}, set(), {"C": 2})
+    q19 = [("start", "T1"), ("write", "T1", "X", 3, 4), ("start", "T2"), ("write", "T2", "Y", 7, 8),
+           ("checkpoint",), ("commit", "T1"), ("write", "T2", "X", 4, 9), ("start", "T3"),
+           ("write", "T3", "Z", 0, 5), ("commit", "T3")]
+    assert recover(q19) == ({"T1", "T3"}, {"T2"}, {"X": 4, "Y": 7, "Z": 5})
+```
+
+Redo must be **idempotent**: writing the after image twice gives the same result as writing it once, which is why a crash during recovery is harmless. That is also why the log stores values and not operations such as "add 10".
 
 ## Security
 
@@ -466,6 +533,7 @@ def test_parameterized_query_blocks_injection():
 - **Putting the larger file in the outer loop** of a block nested loop join.
 - **Drawing precedence edges for read-read pairs.** Only pairs with at least one write conflict.
 - **Mixing up wait-die and wound-wait.** In both, only the younger transaction is ever aborted.
+- **Redoing transactions that committed before the checkpoint**, or undoing in forward order. Undo walks the log backward so the oldest before image wins.
 
 ## Explain it simply
 
@@ -491,6 +559,8 @@ A database course is about keeping a big shared notebook correct and fast. Corre
 16. Under wait-die and under wound-wait, what happens when $T_5$ (timestamp 5) requests a lock held by $T_9$, and when $T_9$ requests a lock held by $T_5$?
 17. Under basic timestamp ordering, $\text{read\_TS}(X) = 8$ and $\text{write\_TS}(X) = 4$. What happens when a transaction with timestamp 6 tries to write $X$? With timestamp 10? What does Thomas's write rule change, if anything?
 18. Why does a parameterized query stop SQL injection while escaping quotes by hand is fragile?
+19. Immediate update with checkpoints. The log is `[start, T1] [write, T1, X, 3, 4] [start, T2] [write, T2, Y, 7, 8] [checkpoint] [commit, T1] [write, T2, X, 4, 9] [start, T3] [write, T3, Z, 0, 5] [commit, T3]`, then a crash. Which transactions are redone and undone, and what are X, Y and Z after recovery?
+20. Why does a deferred-update system never need before images in its log?
 
 ::: details Answers
 1. `professor(pid, ...)` and `student(sid, ..., advisor_pid)` with `advisor_pid REFERENCES professor(pid) NOT NULL`. The relationship is 1:N with each student advised by one professor, so the foreign key goes on the student side, and total participation of STUDENT makes it NOT NULL.
@@ -511,6 +581,8 @@ A database course is about keeping a big shared notebook correct and fast. Corre
 16. $T_5$ is older. Wait-die: $T_5$ requesting from $T_9$ waits; $T_9$ requesting from $T_5$ dies. Wound-wait: $T_5$ requesting from $T_9$ wounds $T_9$, which aborts; $T_9$ requesting from $T_5$ waits.
 17. Timestamp 6: $\text{read\_TS}(X) = 8 > 6$, so a younger transaction has already read the old value; the write is rejected and the transaction aborts. Thomas's rule does not help, because the failing check is the read timestamp. Timestamp 10: both timestamps are smaller than 10, so the write succeeds and $\text{write\_TS}(X)$ becomes 10.
 18. With a parameter, the SQL text is parsed once with a placeholder and the input is sent separately as a value, so it can never change the query's structure. Hand escaping depends on getting every quoting rule, encoding and context right for every input, and one missed case is an injection.
+19. T1 commits *after* the checkpoint, so it is a winner and is redone (X = 4), even though its write happened before the checkpoint. T3 committed: redo, Z = 5. T2 never committed: undo backward, so its write of X is reversed to 4 and its write of Y to 7. Order matters for X: undo pass sets X = 4 (T2's before image), redo pass sets X = 4 (T1's after image), agreeing. Final X = 4, Y = 7, Z = 5.
+20. Under deferred update an uncommitted transaction's writes never reach the database, so there is never anything to undo. Only after images, used for redo, are needed.
 :::
 
 ## Further reading

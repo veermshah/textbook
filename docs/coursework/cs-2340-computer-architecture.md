@@ -7,7 +7,7 @@ description: "UT Dallas CS 2340 Computer Architecture exam review: number repres
 
 ## Where this fits
 
-CS 2340 Computer Architecture at UT Dallas looks at a computer at several levels of abstraction, from bits and number systems up through the instruction set and down into the processor that runs it. The course centers on the **MIPS** instruction set architecture: writing MIPS assembly, translating between C, MIPS and machine code, then measuring performance and opening up the processor to see its datapath, pipeline and memory hierarchy. Public syllabi use Patterson and Hennessy's *Computer Organization and Design (MIPS Edition)* and the free MARS simulator.
+CS 2340 Computer Architecture at UT Dallas (cross-listed as SE 2340) looks at a computer at several levels of abstraction, from bits and number systems up through the instruction set and down into the processor that runs it. The course centers on the **MIPS** instruction set architecture: writing MIPS assembly, translating between C, MIPS and machine code, then measuring performance and opening up the processor to see its datapath, pipeline and memory hierarchy. Public syllabi use Patterson and Hennessy's *Computer Organization and Design (MIPS Edition)* and the free MARS simulator.
 
 This page is a finals-week review. The book's main teaching for each topic is in the chapters below; this page condenses the exam-critical rules, adds worked examples in the style of exam problems, and ends with a practice exam.
 
@@ -15,6 +15,7 @@ This page is a finals-week review. The book's main teaching for each topic is in
 |---|---|
 | Number bases, two's complement, floating point | [Computer architecture and digital logic](../systems-and-theory/computer-architecture-and-digital-logic), [Bit manipulation](../dsa/bit-manipulation) |
 | MIPS instructions, formats, procedure calls | [Computer architecture and digital logic](../systems-and-theory/computer-architecture-and-digital-logic); encoding and calling convention on this page |
+| Characters, data directives, multiply and divide | This page |
 | C memory model, pointers and arrays | [Systems programming in Unix](../systems-and-theory/systems-programming) |
 | The call stack | [Recursion and the call stack](../dsa/recursion) |
 | Assembler, linker, loader | This page; the compiler side in [CS 6353: Compiler Construction](./cs-6353-compiler-construction) |
@@ -159,6 +160,63 @@ recurse: addi $a0, $a0, -1
 ```
 
 In MARS, I/O goes through `syscall` with a service number in `$v0`: 1 prints the integer in `$a0`, 4 prints the string at address `$a0`, 5 reads an integer into `$v0`, and 10 exits.
+
+### Data, characters, multiply and divide
+
+A MARS program has a `.data` section for static data and a `.text` section for code. The directives that come up on exams: `.word` (32-bit values, word aligned), `.byte`, `.asciiz` (a string with a terminating zero byte), `.ascii` (no terminator) and `.space n` (n zeroed bytes). Characters are ASCII bytes: `'A'` is 65 (`0x41`), `'a'` is 97 (`0x61`), `'0'` is 48 (`0x30`). Upper and lower case differ by 32, one bit.
+
+```asm
+        .data
+msg:    .asciiz "len="
+str:    .asciiz "MIPS"
+        .text
+        la    $t0, str            # pseudo: lui + ori build the 32-bit address
+        li    $t1, 0              # length counter
+next:   lb    $t2, 0($t0)         # load one byte (sign-extended; lbu zero-extends)
+        beq   $t2, $zero, out     # stop at the terminating zero
+        addi  $t1, $t1, 1
+        addi  $t0, $t0, 1         # bytes are 1 apart, not 4
+        j     next
+out:    li    $v0, 4
+        la    $a0, msg
+        syscall                   # print "len="
+        li    $v0, 1
+        move  $a0, $t1
+        syscall                   # print 4
+        li    $v0, 10
+        syscall                   # exit
+```
+
+Multiplication and division write two special registers, **HI** and **LO**. `mult $s0, $s1` puts the 64-bit product in HI (upper 32 bits) and LO (lower 32 bits); `div $s0, $s1` puts the quotient in LO and the remainder in HI. Read them with `mflo` and `mfhi`. The pseudo-instruction `mul $d, $s, $t` keeps only the low 32 bits. Shifts are the fast special case: `sll` by $k$ multiplies by $2^k$, `srl` shifts in zeros (unsigned divide), and `sra` copies the sign bit (signed divide that rounds toward minus infinity, so `sra` of $-7$ by 1 gives $-4$, while `div` gives $-3$).
+
+```python
+def mult_hi_lo(a, b):
+    """Signed 32 x 32 multiply into HI and LO, as bit patterns."""
+    product = to_twos(a * b, 64)
+    return product >> 32, product & 0xFFFFFFFF
+
+
+def div_hi_lo(a, b):
+    """MIPS div truncates toward zero: LO = quotient, HI = remainder (sign of the dividend)."""
+    q = abs(a) // abs(b) * (1 if (a >= 0) == (b >= 0) else -1)
+    return a - q * b, q
+
+
+def srl(word, k):
+    return (word & 0xFFFFFFFF) >> k
+
+
+def sra(value, k):
+    return value >> k                      # Python's >> on ints is arithmetic
+
+
+def test_mult_div_shift():
+    assert mult_hi_lo(0x10000, 0x10000) == (1, 0)          # 2^32 spills into HI
+    assert mult_hi_lo(-1, 1) == (0xFFFFFFFF, 0xFFFFFFFF)    # -1 is all ones in 64 bits
+    assert div_hi_lo(-7, 2) == (-1, -3)
+    assert sra(-7, 1) == -4 and srl(to_twos(-7), 1) == 0x7FFFFFFC
+    assert ord("A") == 0x41 and ord("a") - ord("A") == 32
+```
 
 ### Instruction encoding
 
@@ -309,7 +367,7 @@ A **single-cycle** datapath runs each instruction start to finish in one long cl
     <text x="240" y="74">ALU</text>
     <text x="313" y="66">Data</text><text x="313" y="80">memory</text>
     <text x="88" y="26">+4</text>
-    <text x="240" y="140">write back (ALU result or loaded value)</text>
+    <text x="190" y="140">write back (ALU result or loaded value)</text>
   </g>
 </svg>
 <figcaption>The single-cycle datapath, simplified. Branch logic, the sign extender and the multiplexers are left out; the point is the order: fetch, read registers, compute, access memory, write back.</figcaption>
@@ -348,7 +406,7 @@ Hazards:
   </g>
   <g fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">
     <text x="105" y="22">1</text><text x="135" y="22">2</text><text x="165" y="22">3</text><text x="195" y="22">4</text><text x="225" y="22">5</text><text x="255" y="22">6</text><text x="285" y="22">7</text>
-    <text x="42" y="56">lw $t2</text><text x="42" y="96">add $t3</text>
+    <text x="42" y="56">lw &#36;t2</text><text x="42" y="96">add &#36;t3</text>
     <text x="105" y="56">IF</text><text x="135" y="56">ID</text><text x="165" y="56">EX</text><text x="195" y="56">MEM</text><text x="225" y="56">WB</text>
     <text x="135" y="96">IF</text><text x="165" y="96">ID</text><text x="195" y="96">stall</text><text x="225" y="96">EX</text><text x="255" y="96">MEM</text><text x="285" y="96">WB</text>
     <text x="180" y="130">cycle numbers on top; the value is forwarded MEM to EX</text>
@@ -356,6 +414,8 @@ Hazards:
 </svg>
 <figcaption>A load-use hazard costs one bubble even with forwarding: the loaded value exists only at the end of cycle 4.</figcaption>
 </figure>
+
+**Multiple issue** goes past one instruction per cycle. A **static** multiple-issue (VLIW) processor relies on the compiler to bundle independent instructions into issue packets; a **dynamic** (superscalar) processor decides at run time which instructions can issue together, often executing them out of order and committing results in order. Either way the ideal CPI drops below 1, and the hazards above get harder because more instructions are in flight.
 
 To count cycles on an exam, track the cycle in which each instruction is in ID, and push it later until its operands will be ready. The code below does exactly that.
 
@@ -495,6 +555,7 @@ To go fast, the clerk works like an assembly line: while one command is being fi
 16. A 2-way set-associative cache holds 32 KiB in 64-byte blocks, with 32-bit addresses. How many bits are tag, index and offset?
 17. Hit time 2 cycles, miss rate 4%, miss penalty 150 cycles. What is the AMAT? What miss rate would give AMAT 5?
 18. Name the three Cs of cache misses and which one higher associativity reduces.
+19. After `li $t0, -7`, `li $t1, 2`, `div $t0, $t1`, what are LO and HI? What does `sra $t2, $t0, 1` leave in `$t2`?
 
 ::: details Answers
 1. $-2048$ to $2047$. $20 = 0001\,0100$; invert to $1110\,1011$, add 1: $1110\,1100$ = `0xEC`.
@@ -515,6 +576,7 @@ To go fast, the clerk works like an assembly line: while one command is being fi
 16. Sets = 32768 / (64 $\times$ 2) = 256, so index 8 bits, offset 6 bits, tag $32 - 8 - 6 = 18$ bits.
 17. AMAT = $2 + 0.04 \times 150 = 8$ cycles. For 5 cycles: $2 + m \times 150 = 5$, so $m = 2\%$.
 18. Compulsory, capacity and conflict. Higher associativity reduces conflict misses.
+19. `div` truncates toward zero: LO $= -3$ and HI $= -1$ (the remainder takes the sign of the dividend, and $-3 \times 2 + (-1) = -7$). `sra` rounds toward minus infinity, so `$t2` $= -4$. They differ for negative odd numbers, which is why a compiler cannot replace signed division by a plain shift.
 :::
 
 ## Further reading
@@ -524,3 +586,4 @@ To go fast, the clerk works like an assembly line: while one command is being fi
 - [Computer Systems: A Programmer's Perspective, student site](https://csapp.cs.cmu.edu/) by Bryant and O'Hallaron. Free labs and slides on data representation, machine code and caches (the book itself is not free).
 - [MIT OpenCourseWare 6.004 Computation Structures](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/). Free lectures from gates to pipelined processors and caches.
 - [Bits, Bytes and Integers lecture notes](https://www.cs.cmu.edu/~213/) from CMU 15-213. Free slides on two's complement and floating point.
+- [UT Dallas undergraduate catalog: CS 2340](https://catalog.utdallas.edu/2025/undergraduate/courses/cs2340). The official course description.
