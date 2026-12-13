@@ -19,7 +19,7 @@ const isHome = computed(() => page.value.relativePath === 'index.md')
 // ---------- Checkmarks and counts ----------
 // Data attributes only: Vue does not manage them, so re-renders of the sidebar keep them.
 const base = withBase('/')
-function markGroup(links: Element[], label: Element | null) {
+function markGroup(links: Element[], label: HTMLElement | null) {
   let total = 0
   let done = 0
   for (const a of links) {
@@ -28,18 +28,24 @@ function markGroup(links: Element[], label: Element | null) {
     total++
     if (isDone(p)) { done++; a.setAttribute('data-done', '') } else a.removeAttribute('data-done')
   }
-  if (label) {
-    if (total > 0) label.setAttribute('data-progress', `${done} of ${total}`)
-    else label.removeAttribute('data-progress')
+  if (!label) return
+  if (total > 0) {
+    label.setAttribute('data-progress', `${done} of ${total}`)
+    label.style.setProperty('--part-done', `${(100 * done) / total}%`)
+    if (done > 0) label.setAttribute('data-started', '')
+    else label.removeAttribute('data-started')
+  } else {
+    label.removeAttribute('data-progress')
+    label.removeAttribute('data-started')
   }
 }
 function decorate() {
   if (typeof document === 'undefined') return
   document.querySelectorAll('.VPSidebar .VPSidebarItem.level-0').forEach((g) => {
-    markGroup(Array.from(g.querySelectorAll('.items a[href]')), g.querySelector(':scope > .item .text'))
+    markGroup(Array.from(g.querySelectorAll('.items a[href]')), g.querySelector<HTMLElement>(':scope > .item .text'))
   })
   document.querySelectorAll('.book-toc section').forEach((s) => {
-    markGroup(Array.from(s.querySelectorAll('a[href]')), s.querySelector('h3'))
+    markGroup(Array.from(s.querySelectorAll('a[href]')), s.querySelector<HTMLElement>('h3'))
   })
 }
 let frame = 0
@@ -57,7 +63,7 @@ function currentHeading(): { id?: string; text?: string } {
     else break
   }
   if (!found) return {}
-  return { id: found.id, text: (found.textContent || '').replace(/​/g, '').trim() }
+  return { id: found.id, text: (found.textContent || '').replace(/\u200b/g, '').trim() }
 }
 function recordPosition() {
   if (!isChapter.value) return
@@ -100,9 +106,7 @@ watch(() => progress.done, scheduleDecorate)
     </template>
     <template #doc-footer-before>
       <ProgressToggle v-if="isChapter" :path="path" />
-    </template>
-    <template #doc-after>
-      <ProgressPanel v-if="isHome" />
+      <ProgressPanel v-else-if="isHome" />
     </template>
   </DefaultTheme.Layout>
 </template>

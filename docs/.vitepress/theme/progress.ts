@@ -14,6 +14,15 @@ export interface ProgressData { done: Record<string, string>; last: LastVisit | 
 export const chapterTitles = new Map<string, string>()
 for (const p of parts) for (const c of p.chapters) chapterTitles.set(`${p.dir}/${c.slug}`, c.title)
 
+/** Each part with its chapter paths, for counts. Titles are the plain part titles. */
+export interface PartInfo { dir: string; title: string; paths: string[] }
+export const partInfos: PartInfo[] = parts.map((p) => ({
+  dir: p.dir,
+  title: p.title,
+  paths: p.chapters.map((c) => `${p.dir}/${c.slug}`),
+}))
+export const partOf = (path: string) => partInfos.find((p) => p.paths.includes(path))
+
 export const progress = reactive({
   done: {} as Record<string, string>,
   last: null as LastVisit | null,
@@ -132,7 +141,12 @@ export function importProgress(text: string): { ok: boolean; added: number } {
 export function resetProgress() {
   progress.done = {}
   progress.last = null
-  try { window.localStorage.removeItem(STORAGE_KEY) } catch { progress.storageOk = false }
+  try {
+    window.localStorage.removeItem(STORAGE_KEY)
+    progress.storageOk = true
+  } catch {
+    progress.storageOk = false
+  }
 }
 
 /** "/textbook/dsa/heaps.html#x" or "https://.../textbook/dsa/heaps" to "dsa/heaps". */
