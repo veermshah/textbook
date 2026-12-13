@@ -452,4 +452,4 @@ These are easy problems where the interesting part is comparing the brute-force 
 - [MIT OpenCourseWare 6.006 Introduction to Algorithms, Spring 2020](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): lecture 1 covers the model of computation and asymptotic notation.
 - [Tech Interview Handbook: algorithms study cheatsheet](https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/) (MIT license), used here for coverage of what interviews expect.
 - [Python wiki: TimeComplexity](https://wiki.python.org/moin/TimeComplexity): the cost of every built-in list, dict, set and deque operation.
-- In this book: [algorithm analysis for CS 6363](../coursework/algorithm-analysis) covers formal proofs, the master theorem and amortized analysis methods.
+- In this book: [algorithm analysis for CS 6363](../coursework/cs-6363-algorithms) covers formal proofs, the master theorem and amortized analysis methods.

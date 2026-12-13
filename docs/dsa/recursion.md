@@ -269,7 +269,7 @@ Where each comes from:
 - **Row 3.** A tree with $\log n$ levels where every level does $O(n)$ work in total. [Merge sort](./sorting#merge-sort).
 - **Row 4.** A full binary tree of height $n$: $1 + 2 + 4 + \dots + 2^n$ nodes. Generating all subsets.
 
-The general tool for recurrences of the form $T(n) = aT(n/b) + f(n)$ is the master theorem, covered in [algorithm analysis](../coursework/algorithm-analysis). The tree picture is enough for nearly everything you will meet.
+The general tool for recurrences of the form $T(n) = aT(n/b) + f(n)$ is the master theorem, covered in [algorithm analysis](../coursework/cs-6363-algorithms). The tree picture is enough for nearly everything you will meet.
 
 ### A worked example: fast exponentiation
 

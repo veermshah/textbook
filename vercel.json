@@ -46,6 +46,196 @@
       "source": "/textbook/behavioral/common-questions",
       "destination": "/textbook/appendix/behavioral-interviews",
       "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/text-processing-and-language-models",
+      "destination": "/textbook/nlp/pre-transformer-nlp",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/text-processing-and-language-models.md",
+      "destination": "/textbook/nlp/pre-transformer-nlp.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/classification-and-embeddings",
+      "destination": "/textbook/nlp/pre-transformer-nlp",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/classification-and-embeddings.md",
+      "destination": "/textbook/nlp/pre-transformer-nlp.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/neural-nlp",
+      "destination": "/textbook/nlp/pre-transformer-nlp",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/neural-nlp.md",
+      "destination": "/textbook/nlp/pre-transformer-nlp.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/sequence-labeling-and-parsing",
+      "destination": "/textbook/coursework/cs-6320-natural-language-processing",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/nlp/sequence-labeling-and-parsing.md",
+      "destination": "/textbook/coursework/cs-6320-natural-language-processing.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/image-fundamentals",
+      "destination": "/textbook/computer-vision/cnns-detection-and-segmentation",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/image-fundamentals.md",
+      "destination": "/textbook/computer-vision/cnns-detection-and-segmentation.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/geometry",
+      "destination": "/textbook/coursework/cs-6384-computer-vision",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/geometry.md",
+      "destination": "/textbook/coursework/cs-6384-computer-vision.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/recognition",
+      "destination": "/textbook/computer-vision/cnns-detection-and-segmentation",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/computer-vision/recognition.md",
+      "destination": "/textbook/computer-vision/cnns-detection-and-segmentation.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-search",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-search.md",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-csp-logic-planning",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-csp-logic-planning.md",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-probabilistic-reasoning-and-rl",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ai-probabilistic-reasoning-and-rl.md",
+      "destination": "/textbook/coursework/cs-6364-artificial-intelligence.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/database-design",
+      "destination": "/textbook/coursework/cs-6360-database-design",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/database-design.md",
+      "destination": "/textbook/coursework/cs-6360-database-design.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/database-internals",
+      "destination": "/textbook/coursework/cs-6360-database-design",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/database-internals.md",
+      "destination": "/textbook/coursework/cs-6360-database-design.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/compilers-front-end",
+      "destination": "/textbook/coursework/cs-6353-compiler-construction",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/compilers-front-end.md",
+      "destination": "/textbook/coursework/cs-6353-compiler-construction.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/compilers-back-end",
+      "destination": "/textbook/coursework/cs-6353-compiler-construction",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/compilers-back-end.md",
+      "destination": "/textbook/coursework/cs-6353-compiler-construction.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/algorithm-analysis",
+      "destination": "/textbook/coursework/cs-6363-algorithms",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/algorithm-analysis.md",
+      "destination": "/textbook/coursework/cs-6363-algorithms.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/flow-and-np-completeness",
+      "destination": "/textbook/coursework/cs-6363-algorithms",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/flow-and-np-completeness.md",
+      "destination": "/textbook/coursework/cs-6363-algorithms.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/big-data",
+      "destination": "/textbook/coursework/cs-6350-big-data",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/big-data.md",
+      "destination": "/textbook/coursework/cs-6350-big-data.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/statistical-methods",
+      "destination": "/textbook/coursework/cs-6313-statistical-methods",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/statistical-methods.md",
+      "destination": "/textbook/coursework/cs-6313-statistical-methods.md",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ml-course-extras",
+      "destination": "/textbook/coursework/cs-6375-machine-learning",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/coursework/ml-course-extras.md",
+      "destination": "/textbook/coursework/cs-6375-machine-learning.md",
+      "permanent": true
     }
   ],
   "headers": [

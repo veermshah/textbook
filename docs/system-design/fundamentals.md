@@ -414,7 +414,7 @@ A relational (SQL) database stores rows in tables with a fixed schema, and lets 
 - **Isolation.** Concurrent transactions do not see each other's half-finished work.
 - **Durability.** Once a transaction commits, it survives a crash.
 
-Examples are PostgreSQL and MySQL. Their weakness is horizontal scale for writes: joins and transactions across many machines are hard, so a relational database traditionally scales writes by scaling up, and needs sharding beyond that. The details of schemas, normal forms and transactions are in [Database Design](../coursework/database-design).
+Examples are PostgreSQL and MySQL. Their weakness is horizontal scale for writes: joins and transactions across many machines are hard, so a relational database traditionally scales writes by scaling up, and needs sharding beyond that. The details of schemas, normal forms and transactions are in [Database Design](../coursework/cs-6360-database-design).
 
 ### NoSQL families
 
@@ -452,7 +452,7 @@ Two things to remember:
 
 **Column order matters in a composite index.** An index on `(user_id, created_at)` is sorted by user first, then by time within each user. It serves "posts by user 42, newest first" perfectly. It does not help "all posts from yesterday", because that query does not start with the leading column. A phone book sorted by last name then first name is no help for finding everyone named Maria.
 
-The internals of B+ trees and query planning are covered in [Database internals](../coursework/database-internals).
+The internals of B+ trees and query planning are covered in [Database internals](../coursework/cs-6360-database-design).
 
 ## Replication
 

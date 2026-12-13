@@ -111,7 +111,7 @@ Training data is rows of (features, label). Features usually come from applicati
 - A **batch pipeline** processes a bounded chunk of data on a schedule: "every night, recompute each user's purchase count over the last 30 days". Simple, cheap, easy to rerun. Its output is stale by up to one schedule interval.
 - A **streaming pipeline** processes events as they arrive from a [log](./fundamentals#message-queues-and-streams): "update the user's clicks in the last 10 minutes". Fresh within seconds, but harder to build, test and rerun.
 
-Most systems use both. Slow-moving features are computed in batch and fast-moving ones in a stream. Big-data tooling for the batch side is covered in [Big Data Management and Analytics](../coursework/big-data).
+Most systems use both. Slow-moving features are computed in batch and fast-moving ones in a stream. Big-data tooling for the batch side is covered in [Big Data Management and Analytics](../coursework/cs-6350-big-data).
 
 ### Validating data
 
