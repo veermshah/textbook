@@ -43,6 +43,7 @@ description: "One sentence, under 160 characters, for search engines."
 ## Math
 
 - Inline `$O(n \log n)$`, display with `$$` on their own lines. Rendered at build time by MathJax; `aligned`, `bmatrix`, `pmatrix` work.
+- Never write something that looks like an HTML tag inside math, such as `\texttt{<s>}`: the build fails. Write `\langle s \rangle` instead, and leave a space after a bare `<` (`$a < b$`).
 - Do not put `|` inside math in a table cell (use `\mid` or `\lvert`). Avoid math in headings.
 
 ## Vue gotchas (the build fails on these)
