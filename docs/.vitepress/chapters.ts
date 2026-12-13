@@ -85,7 +85,7 @@ export const parts: Part[] = [
       { slug: 'svm-and-knn', title: 'SVMs and k-nearest neighbors', status: 'outline', topics: 'Margins, kernels, distance-based prediction' },
       { slug: 'clustering', title: 'Clustering', status: 'outline', topics: 'k-means, hierarchical clustering, Gaussian mixtures and EM' },
       { slug: 'features-and-dimensionality', title: 'Feature engineering and dimensionality reduction', status: 'outline', topics: 'Scaling, encoding, missing data, leakage, PCA' },
-      { slug: 'interview-questions', title: 'ML interview questions', status: 'outline', topics: 'Common conceptual questions with short answers' },
+      { slug: 'interview-questions', title: 'ML concept review: questions and answers', status: 'outline', topics: 'Common conceptual questions with short answers' },
     ],
   },
   {
@@ -190,10 +190,10 @@ export const parts: Part[] = [
     dir: 'system-design', title: 'System design',
     blurb: 'Building blocks of large systems, a repeatable way to design them, and worked designs.',
     chapters: [
-      { slug: 'fundamentals', title: 'System design fundamentals', status: 'outline', topics: 'Scaling, caching, load balancing, databases, queues, consistency, CAP' },
-      { slug: 'interview-framework', title: 'A repeatable interview framework', status: 'outline', topics: 'Requirements, estimates, API, data model, high-level design, deep dives' },
-      { slug: 'worked-designs', title: 'Worked designs', status: 'outline', topics: 'URL shortener, news feed, rate limiter, chat, web crawler' },
-      { slug: 'ml-system-design', title: 'ML system design', status: 'outline', topics: 'Problem framing, data, features, training, serving, monitoring' },
+      { slug: 'fundamentals', title: 'System design fundamentals', status: 'complete', topics: 'Latency and throughput, estimation, scaling, load balancing, caching, CDNs, SQL vs NoSQL, indexes, replication and quorums, partitioning, consistent hashing, queues, consistency and CAP, rate limiting, idempotency, observability' },
+      { slug: 'interview-framework', title: 'A repeatable design method', status: 'complete', topics: 'Requirements, estimates, API, data model, high-level design, deep dives' },
+      { slug: 'worked-designs', title: 'Worked designs', status: 'complete', topics: 'URL shortener, news feed, chat, rate limiter, distributed cache' },
+      { slug: 'ml-system-design', title: 'ML system design', status: 'complete', topics: 'Problem framing, data pipelines, training vs serving, feature stores, batch vs online inference, rollout, monitoring and drift' },
     ],
   },
   {
