@@ -82,3 +82,19 @@
   .vp-doc div[class*='language-'] code { font-size: 13px; }
 }
 .vp-doc div[class*='language-'] > span.lang { font-family: var(--book-font-sans); }
+
+/* Download button on the Learn with AI page. */
+.vp-doc a.download-button {
+  display: inline-block;
+  font-family: var(--book-font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--vp-c-brand-3);
+  color: #fff;
+  text-decoration: none;
+  margin: 4px 16px 4px 0;
+}
+.vp-doc a.download-button:hover { background: var(--vp-c-brand-2); color: #fff; }
+.vp-doc a.download-link { font-family: var(--book-font-sans); font-size: 15px; display: inline-block; padding: 12px 0; }

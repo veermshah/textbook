@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { parts, partLabel } from './chapters'
+import { writeLlmsFiles } from './llms'
 
 // The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
 const ORIGIN = 'https://www.veermickey.com'
@@ -30,7 +31,11 @@ export default defineConfig({
     ['meta', { property: 'og:site_name', content: TITLE }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['link', { rel: 'icon', href: BASE + 'favicon.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'alternate', type: 'text/plain', href: BASE + 'llms.txt', title: 'llms.txt' }],
   ],
+  buildEnd(siteConfig) {
+    writeLlmsFiles(siteConfig.srcDir, siteConfig.outDir, ORIGIN, BASE, TITLE, DESCRIPTION)
+  },
   transformPageData(pageData) {
     if (pageData.isNotFound) return
     const url = pageUrl(pageData.relativePath)
@@ -50,10 +55,11 @@ export default defineConfig({
     search: { provider: 'local' },
     nav: [
       { text: 'Contents', link: '/' },
+      { text: 'Learn with AI', link: '/learn-with-ai' },
       { text: 'veermickey.com', link: 'https://www.veermickey.com/' },
     ],
     sidebar: [
-      { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }] },
+      { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }, { text: 'Learn with AI', link: '/learn-with-ai' }] },
       ...parts.map((p, i) => ({
         text: partLabel(p, i),
         collapsed: i > 2,

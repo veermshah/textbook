@@ -13,7 +13,7 @@ By [Veer Mickey Shah](https://www.veermickey.com/)
 
 This is a free, open textbook. It is my long-term reference for the parts of computer science and machine learning that are worth knowing deeply. The goal of every chapter is the same: understand the topic well enough to explain it to anyone. It is not a tour of every university course. If a topic is here, it is because I expect to need it again.
 
-New here? Start with [How to use this book](./how-to-use).
+New here? Start with [How to use this book](./how-to-use). Studying with an AI assistant? See [Learn with AI](./learn-with-ai) for a method, prompts and a ready-made tutor skill.
 
 ## How the book is organized
 

@@ -17,6 +17,8 @@ For each chapter:
 4. **Answer the practice questions before opening the answers.** A wrong answer you had to think about teaches more than a right answer you read.
 5. **Come back later.** Redo the practice questions after a day, a week and a month. Mix in questions from earlier chapters. Spaced review is what turns "I read it" into "I know it".
 
+An AI assistant can run this loop with you as a tutor. [Learn with AI](./learn-with-ai) explains how and provides a skill that does it.
+
 ## Suggested order
 
 The parts are listed in a sensible reading order, but you do not have to go straight through. Three common paths:

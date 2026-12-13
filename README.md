@@ -38,6 +38,11 @@ python3 scripts/run_code.py dsa    # one part
 
 Use the fence `python-norun` only for snippets that are meant to fail.
 
+## AI-readable copies and the tutor skill
+
+- The build also writes `llms.txt`, `llms-full.txt` and a plain `.md` copy of every page (see `docs/.vitepress/llms.ts`).
+- `skill/textbook-tutor/SKILL.md` is an agent skill for studying the book. After editing it, run `python3 scripts/package_skill.py` to refresh the downloadable zip in `docs/public/downloads/`.
+
 ## Sources
 
 All text is original. Sources used for coverage and fact checking are credited under "Further reading" in each chapter.
