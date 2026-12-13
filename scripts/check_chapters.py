@@ -53,7 +53,7 @@ for key, title in titles.items():
     if re.search(r"\bPart \d", prose_nocode):
         issues.append("refers to a part by number")
     for expr in re.findall(r"\$\$.*?\$\$|\$[^$\n]+\$", prose_nocode, re.S):
-        if re.search(r"</?[A-Za-z]", expr):
+        if re.search(r"</?[A-Za-z][^<>]*>", expr):
             issues.append(f"HTML-like tag inside math breaks the build: {expr[:50]}")
     if "{{" in prose_nocode:
         issues.append("double curly braces in prose")
