@@ -212,7 +212,7 @@ Retraining for every new fact is impractical. But a model is good at **reading**
 <figcaption>The two phases of RAG. Indexing is done ahead of time. Answering runs for every question and reads from the index.</figcaption>
 </figure>
 
-Each stage exists because of a limitation of the stage before it. The sections below go through them in order.
+Each stage exists because of a limitation of the stage before it. The sections below go through them in order. The retrieval stages are covered here at the level needed to build and debug a pipeline, with the depth in [Retrieval and vector search](./retrieval-and-vector-search).
 
 ### Chunking
 
@@ -369,6 +369,8 @@ def test_sparse_dense_and_hybrid():
 | Product quantization | Compress each vector into a few bytes and compare compressed codes | Large memory savings, lower accuracy. Often combined with IVF |
 
 All of them trade a little **recall** (the fraction of true nearest neighbors returned) for a lot of speed, and each has parameters that move along that trade-off. A "vector database" is such an index plus storage, filtering by metadata and the usual database conveniences.
+
+This chapter treats retrieval as one stage of the pipeline. The internals of BM25, embedding models, ANN indexes, hybrid search and rerankers are developed in [Retrieval and vector search](./retrieval-and-vector-search).
 
 ### Reranking
 
