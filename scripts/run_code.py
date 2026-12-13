@@ -33,7 +33,7 @@ def main():
                 continue
             blocks += len(code)
             name = "test_" + re.sub(r"\W", "_", str(path.relative_to(ROOT).with_suffix(""))) + ".py"
-            (tmp / name).write_text("\n\n".join(code))
+            (tmp / name).write_text("\n\n".join(code) + "\n\n\ndef test_chapter_runs():\n    pass\n")
         (tmp / "conftest.py").write_text("import sys\nsys.setrecursionlimit(10000)\n")
         print(f"{blocks} code blocks collected")
         result = subprocess.run(

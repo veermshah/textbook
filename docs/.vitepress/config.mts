@@ -23,7 +23,7 @@ export default defineConfig({
   outDir: '../dist/textbook',
   cleanUrls: true,
   lastUpdated: false,
-  markdown: { math: true, theme: { light: 'github-light', dark: 'github-dark' } },
+  markdown: { math: true, languageAlias: { 'python-norun': 'python' }, theme: { light: 'github-light', dark: 'github-dark' } },
   sitemap: { hostname: ORIGIN + BASE },
   head: [
     ['meta', { name: 'author', content: 'Veer Mickey Shah' }],
