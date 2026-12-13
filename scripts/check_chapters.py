@@ -16,6 +16,7 @@ if "--lc" in args:
     lc = {int(k): v for k, v in json.load(open(args[i + 1]))["slug"].items()}
     args = args[:i] + args[i + 2:]
 
+args = [re.sub(r'^(\./)?docs/', '', a).removesuffix('.md') for a in args]  # accept docs/dsa/x.md as well as dsa/x
 titles, part = {}, None
 for line in (root / ".vitepress" / "chapters.ts").read_text().splitlines():
     m = re.search(r"dir: '([^']+)'", line)

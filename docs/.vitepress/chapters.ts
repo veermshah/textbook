@@ -58,8 +58,8 @@ export const parts: Part[] = [
       { slug: 'graph-traversal', title: 'Graphs: BFS, DFS and grids', status: 'complete', topics: 'Representations, BFS shortest paths, DFS, connected components, grid problems' },
       { slug: 'graph-algorithms', title: 'Graphs: shortest paths, ordering and connectivity', status: 'complete', topics: 'Dijkstra, topological sort, union-find, minimum spanning trees' },
       { slug: 'greedy-and-intervals', title: 'Greedy algorithms and intervals', status: 'complete', topics: 'Exchange arguments, interval scheduling, merging, meeting rooms' },
-      { slug: 'np-hard', title: 'NP-hard problem families', status: 'outline', topics: 'Set packing, set cover, exact cover, knapsack, and what to do when you meet one' },
-      { slug: 'problems-to-know', title: 'Problems to know by heart', status: 'outline', topics: 'A curated LeetCode list by pattern, with a top-priority subset' },
+      { slug: 'np-hard', title: 'NP-hard problem families', status: 'complete', topics: 'Set packing, set cover, exact cover, knapsack, and what to do when you meet one' },
+      { slug: 'problems-to-know', title: 'Problems to know by heart', status: 'complete', topics: 'A curated LeetCode list by pattern, with a top-priority subset' },
     ],
   },
   {
