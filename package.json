@@ -1,0 +1,17 @@
+{
+  "name": "textbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Veer's Field Guide to CS, ML and AI: a free online textbook.",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs",
+    "test:code": "python3 scripts/run_code.py"
+  },
+  "devDependencies": {
+    "markdown-it-mathjax3": "4.3.2",
+    "vitepress": "1.6.4"
+  }
+}
