@@ -1,6 +1,7 @@
 ---
 title: "CS 6301: Special Topics in CS (Deep Learning)"
-description: "Course page for the CS 6301 deep learning special topics course: a map from each topic to the chapter of this book that teaches it."
+description: "UT Dallas CS 6301 Deep Learning study guide: a map from each course topic to the chapter of this free textbook that teaches it."
+seoTitle: "CS 6301 Deep Learning (UT Dallas): study guide"
 ---
 
 # CS 6301: Special Topics in CS (Deep Learning)

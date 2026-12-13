@@ -5,6 +5,8 @@ description: "Linear and logistic regression from the ground up: least squares, 
 
 # Linear and logistic regression
 
+**Linear regression** predicts a number as a weighted sum of the input features, fitted by least squares. **Logistic regression** passes the same weighted sum through a sigmoid to predict the probability of a class, and softmax extends it to many classes.
+
 ## Where this fits
 
 The [first chapter of this part](./supervised-learning) described learning in general: pick a family of functions, pick a loss, minimize the average loss. This chapter does that with the simplest useful family, functions that are a weighted sum of the inputs. Linear regression predicts a number. Logistic regression predicts a probability of a class.

@@ -5,6 +5,8 @@ description: "Neural networks from one neuron up: layers, activation and loss fu
 
 # Neural networks and backpropagation
 
+A **neural network** is a stack of layers, each a weighted sum followed by a nonlinear activation. **Backpropagation** is the algorithm that computes the gradient of the loss with respect to every weight by applying the chain rule backward through the network, which is what makes training possible.
+
 ## Where this fits
 
 [Logistic regression](../ml/linear-models#logistic-regression) computes a weighted sum of the inputs and squashes it into a probability. It is a good model whenever the classes can be separated by a straight boundary in the features you give it. Its limit is exactly that: it can only use the features you give it. If the answer depends on a combination the features do not expose, somebody has to engineer that combination by hand (see [Feature engineering](../ml/features-and-dimensionality)).

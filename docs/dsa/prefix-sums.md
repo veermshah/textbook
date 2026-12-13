@@ -5,6 +5,8 @@ description: "Running totals that make any range sum one subtraction: prefix arr
 
 # Prefix sums
 
+A **prefix sum** array stores the running total of a list, so the sum of any range is one subtraction instead of a loop. The same idea gives difference arrays for range updates and 2D prefix sums for rectangles.
+
 ## Where this fits
 
 The [sliding window](./two-pointers-and-sliding-window) handles "best contiguous range" problems as long as growing the window always pushes its summary in one direction. It breaks for sums when numbers can be negative, and it does nothing for answering many unrelated range queries. Prefix sums cover both gaps.

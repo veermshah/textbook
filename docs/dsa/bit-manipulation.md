@@ -1,9 +1,12 @@
 ---
 title: "Bit manipulation and bitmasks"
 description: "Binary from the ground up: the bit operators and why the classic tricks work, XOR, counting bits, Python's unbounded integers, and integers as sets."
+seoTitle: "Bit manipulation and bitmasks (with LeetCode examples)"
 ---
 
 # Bit manipulation and bitmasks
+
+**Bit manipulation** works directly on the binary digits of integers with operators such as AND, OR, XOR and shifts. A **bitmask** uses the bits of one integer as a set of small numbers, so set operations become single machine instructions.
 
 ## Where this fits
 

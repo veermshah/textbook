@@ -5,6 +5,8 @@ description: "How an event loop runs many tasks on one thread, what a coroutine 
 
 # Async, await and event loops
 
+**Async programming** runs many tasks on a single thread: each task is a coroutine that pauses at `await` while it waits for I/O, and an **event loop** resumes whichever task is ready. It helps when a program spends most of its time waiting on the network or disk.
+
 ## Where this fits
 
 [Threads, processes and shared state](./threads-and-processes) gave one way to do many things at once: let the operating system switch between threads whenever it likes. This chapter covers the other major way: run everything on **one thread**, and have each task hand control back voluntarily whenever it would otherwise wait. That is what `async`/`await` means in Python, JavaScript, Rust, C# and others, and the piece of machinery in the middle is called an **event loop**.

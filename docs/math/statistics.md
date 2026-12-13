@@ -5,6 +5,8 @@ description: "Estimators, bias and variance, maximum likelihood, confidence inte
 
 # Statistics
 
+**Statistics** works backward from data to the process that produced it: estimating unknown quantities, saying how uncertain those estimates are, and testing claims. This chapter covers estimators, maximum likelihood, confidence intervals, hypothesis tests, A/B testing and the bootstrap.
+
 ## Where this fits
 
 [Probability](./probability) starts with a known model and asks what data it will produce: "this coin is fair, how likely are 61 heads in 100 flips?" Statistics runs the other way. You have the data and want to learn about the process behind it: "I saw 61 heads in 100 flips, is this coin fair?" Every time you report a model's accuracy from a test set, compare two models, or decide whether a product change helped, you are doing statistics, whether or not you call it that.

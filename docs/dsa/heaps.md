@@ -1,9 +1,12 @@
 ---
 title: "Heaps and top-k"
 description: "Priority queues and the binary heap: why a nearly sorted tree in an array gives logarithmic push and pop, plus top-k, k-way merge and the two-heap median."
+seoTitle: "Heaps, priority queues and top-k problems (heapq)"
 ---
 
 # Heaps and top-k
+
+A **heap** is a tree stored in an array where every parent is no larger than its children (a min-heap), so the smallest item is always at the top. It implements a **priority queue** with $O(\log n)$ push and pop, which is the tool for top-k, k-way merge and running median problems.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "Replacing nested loops with two indices that only move forward: op
 
 # Two pointers and sliding window
 
+The **two pointers** technique walks two indices through an array instead of using nested loops, and a **sliding window** is the special case where the two indices mark the ends of a contiguous range. Both turn many $O(n^2)$ searches into $O(n)$ scans.
+
 ## Where this fits
 
 [Arrays, strings and hashing](./arrays-and-hashing) removed an inner loop by remembering things in a hash table. This chapter removes an inner loop a different way: by keeping **two indices** into the array and moving them so that neither ever goes backwards. Since each index can advance at most $n$ times, the whole loop is $O(n)$, usually with $O(1)$ extra space. That is the counting argument from [Big-O](./big-o#not-every-nested-loop-is-quadratic).

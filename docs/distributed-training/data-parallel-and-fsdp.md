@@ -1,9 +1,11 @@
 ---
 title: "Data parallelism, FSDP and ZeRO"
-description: "How data-parallel training synchronizes gradients, how ZeRO and FSDP shard parameters, gradients and optimizer state, with per-GPU memory accounting and checkpointing."
+description: "How data-parallel training syncs gradients and how ZeRO and FSDP shard parameters, gradients and optimizer state, with per-GPU memory math and checkpointing."
 ---
 
 # Data parallelism, FSDP and ZeRO
+
+**Data parallelism** keeps a copy of the model on every GPU, gives each GPU part of the batch and averages the gradients. **ZeRO** and **FSDP** (fully sharded data parallel) go further by sharding parameters, gradients and optimizer state across GPUs so that much larger models fit.
 
 ## Where this fits
 

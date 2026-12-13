@@ -5,6 +5,8 @@ description: "Learning values from experience without a model: Monte Carlo, TD(0
 
 # Temporal-difference learning and Q-learning
 
+**Temporal-difference (TD) learning** updates value estimates from experience, using the estimate of the next state instead of waiting for the episode to end. **Q-learning** applies this to action values to learn the optimal policy without a model of the environment, and DQN scales it up with a neural network.
+
 ## Where this fits
 
 [Dynamic programming: policy and value iteration](./dynamic-programming) solved MDPs exactly, given the transition probabilities and rewards as tables. Real agents do not get those tables. A robot cannot look up the probability that its wheel slips. What it can do is act and observe what happens.

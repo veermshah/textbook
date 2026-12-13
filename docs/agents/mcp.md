@@ -1,9 +1,12 @@
 ---
 title: "The Model Context Protocol"
 description: "What MCP is and why it exists: hosts, clients and servers, JSON-RPC messages, tools, resources and prompts, transports, authorization and security."
+seoTitle: "The Model Context Protocol (MCP) explained"
 ---
 
 # The Model Context Protocol
+
+The **Model Context Protocol (MCP)** is an open standard for connecting AI applications to tools and data. A host application runs MCP clients that talk to MCP servers, and each server offers tools, resources and prompts over JSON-RPC, so one integration works with any compatible assistant.
 
 ## Where this fits
 

@@ -1,6 +1,7 @@
 ---
 title: "CS 6363: Design and Analysis of Computer Algorithms"
-description: "Course page for CS 6363: links for recurrences, divide and conquer, DP and greedy, plus amortized analysis, network flow and NP-completeness."
+description: "UT Dallas CS 6363 Algorithms study guide: recurrences, divide and conquer, DP and greedy, amortized analysis, network flow and NP-completeness."
+seoTitle: "CS 6363 Algorithms (UT Dallas): study guide"
 ---
 
 # CS 6363: Design and Analysis of Computer Algorithms

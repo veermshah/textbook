@@ -5,6 +5,8 @@ description: "How a model becomes a working system: problem framing, data pipeli
 
 # ML system design
 
+**ML system design** is everything around a model that makes it useful in production: framing the problem, building data pipelines, keeping training and serving consistent, choosing batch or online inference, rolling out safely and monitoring for drift.
+
 ## Where this fits
 
 The chapters on [machine learning](../ml/supervised-learning) teach how to train a model that scores well on a held-out test set. This chapter is about everything around that model: where its data comes from, how its inputs are computed, how predictions reach users, and how anyone finds out when it has quietly stopped working. It uses the building blocks from [System design fundamentals](./fundamentals) and adds the ones that are specific to ML.

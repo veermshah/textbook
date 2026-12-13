@@ -5,6 +5,8 @@ description: "A systematic way to find the cause of a bug: reproduce, minimize, 
 
 # Debugging methodology
 
+**Debugging** is finding out why a program behaves wrongly and fixing the cause. This chapter gives a systematic method: reproduce the bug, shrink it, bisect, test one hypothesis at a time, fix the root cause and keep a test that guards against its return.
+
 ## Where this fits
 
 [Testing strategy and verification](./testing-and-verification) is about finding out *that* something is wrong. Debugging is finding out *why*. It is the activity where engineers lose the most time, and the difference between an hour and a week is rarely cleverness. It is method. People who debug well follow a loop that looks a lot like the scientific method, and they refuse to skip steps.

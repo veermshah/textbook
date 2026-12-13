@@ -5,6 +5,8 @@ description: "How a function can call itself: base cases, the call stack, why re
 
 # Recursion and the call stack
 
+**Recursion** is when a function solves a problem by calling itself on smaller versions of the same problem until it reaches a base case. This chapter explains how the call stack makes that work, how to reason about it with induction, and how to estimate its cost.
+
 ## Where this fits
 
 Several earlier chapters already used recursion without stopping to explain it: [merge sort and quicksort](./sorting), and the recursive [linked list reversal](./linked-lists#reversing-a-list). This chapter is the explanation. It also prepares the ground for much of what follows: [backtracking](./backtracking), [dynamic programming](./dynamic-programming), [trees](./trees) and [depth-first search](./graph-traversal) are all recursion with something added.

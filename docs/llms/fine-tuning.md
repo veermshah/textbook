@@ -1,9 +1,12 @@
 ---
 title: "Fine-tuning"
-description: "How a pretrained language model is adapted: supervised fine-tuning, RLHF, DPO, and parameter-efficient methods such as LoRA and QLoRA, with the math and trade-offs."
+description: "How a pretrained language model is adapted: supervised fine-tuning, RLHF, DPO and parameter-efficient methods like LoRA and QLoRA, with the math and trade-offs."
+seoTitle: "Fine-tuning LLMs: SFT, RLHF, DPO and LoRA explained"
 ---
 
 # Fine-tuning
+
+**Fine-tuning** adapts a pretrained language model to a task or to a style of behavior by training it further on a smaller dataset. This chapter covers supervised fine-tuning (SFT), learning from human preferences with RLHF and DPO, and cheap parameter-efficient methods such as LoRA.
 
 ## Where this fits
 

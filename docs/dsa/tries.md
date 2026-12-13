@@ -1,9 +1,12 @@
 ---
 title: "Tries"
-description: "Prefix trees from the ground up: structure, why lookups cost only the key's length, wildcard and grid search, and a worked comparison against simpler approaches."
+description: "Prefix trees from the ground up: structure, why lookups cost only the key's length, wildcard and grid search, and a comparison against simpler approaches."
+seoTitle: "Tries (prefix trees) explained, with Python code"
 ---
 
 # Tries
+
+A **trie** (prefix tree) stores strings character by character along paths from the root, so all words with a common prefix share the same branch. Looking up a word or a prefix takes time proportional to its length, regardless of how many words are stored.
 
 ## Where this fits
 

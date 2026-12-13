@@ -1,9 +1,12 @@
 ---
 title: "Evaluation metrics"
 description: "Measuring models: confusion matrix, precision, recall, F1, ROC-AUC, PR curves, log loss, RMSE, R-squared and cross-validation, from scratch."
+seoTitle: "ML evaluation metrics: precision, recall, F1, ROC AUC"
 ---
 
 # Evaluation metrics
+
+An **evaluation metric** turns a model's predictions into a number that says how good they are. Which metric to use depends on the problem: accuracy, precision, recall, F1 and ROC-AUC for classification, RMSE and R-squared for regression, and cross-validation to estimate them reliably.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "How block-based KV cache memory removes fragmentation, enables sha
 
 # Paged attention and vLLM
 
+**PagedAttention** stores the KV cache in small fixed-size blocks, like pages of virtual memory, instead of one contiguous slab per request. It removes memory fragmentation and lets requests share blocks, and it is the core idea of the **vLLM** serving engine.
+
 ## Where this fits
 
 [Prefill, decode and the KV cache](./prefill-and-decode) established that KV cache memory, not slot count, limits how many requests an accelerator can serve at once. [Continuous batching and scheduling](./batching-and-scheduling) showed an engine admitting and retiring sequences at every step. Put those together and a memory management problem appears: hundreds of sequences, each with a cache that grows by one token per step to a final size nobody knows in advance, all arriving and leaving constantly.

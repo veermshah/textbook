@@ -1,9 +1,12 @@
 ---
 title: "A repeatable design method"
 description: "Seven steps for designing any system in order: requirements, estimates, API, data model, high-level design, deep dives and trade-offs, with one short example."
+seoTitle: "A repeatable system design method"
 ---
 
 # A repeatable design method
+
+A **system design method** gives a vague prompt such as "design a chat app" a fixed order of steps: requirements, estimates, API, data model, high-level design, deep dives and trade-offs. This chapter walks through those seven steps with a short example.
 
 ## Where this fits
 

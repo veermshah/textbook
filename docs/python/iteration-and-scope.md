@@ -5,6 +5,8 @@ description: "Python loops and functions in depth: modifying while iterating, th
 
 # Iteration, scope and containers
 
+This chapter covers how Python loops and functions really behave: what goes wrong when you modify a collection while iterating over it, how the recursion limit works, how **scope** decides which variable a name refers to (local, `nonlocal`, `global`), and which objects can be dictionary keys.
+
 ## Where this fits
 
 The first two chapters of this part covered [references](./references-and-copies) and [values](./numbers-and-truthiness). This chapter covers control: how loops interact with the containers they walk over, how nested functions see variables, and how deep recursion can go. These are the rules behind the helper functions in almost every algorithm later in the book: a DFS that updates a counter, a backtracking function that records results, a loop that filters a list.

@@ -5,6 +5,8 @@ description: "Turning raw data into model inputs: scaling, encoding, missing val
 
 # Feature engineering and dimensionality reduction
 
+**Feature engineering** turns raw data into numeric inputs a model can learn from: scaling, encoding categories, handling missing values and avoiding data leakage. **Dimensionality reduction** such as PCA compresses many features into a few that keep most of the information.
+
 ## Where this fits
 
 The earlier chapters treated the feature matrix $X$ as given. In real projects it is not. You start with timestamps, free text, categories, missing entries and columns on wildly different scales, and most of the work, and most of the gains, come from turning that into numbers a model can use. A [linear model](./linear-models) with well-designed features often beats a complex model fed raw columns.

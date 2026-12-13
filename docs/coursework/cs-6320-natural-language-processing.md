@@ -1,6 +1,7 @@
 ---
 title: "CS 6320: Natural Language Processing"
-description: "Course page for CS 6320: a map to the NLP and LLM chapters, plus syntactic parsing with CKY and transition-based dependency parsers."
+description: "UT Dallas CS 6320 NLP study guide: a map to the NLP and LLM chapters, plus syntactic parsing with CKY and transition-based dependency parsers."
+seoTitle: "CS 6320 Natural Language Processing (UT Dallas): study guide"
 ---
 
 # CS 6320: Natural Language Processing

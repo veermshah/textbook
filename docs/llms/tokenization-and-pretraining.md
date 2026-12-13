@@ -5,6 +5,8 @@ description: "How text becomes tokens with BPE, how next-token prediction trains
 
 # Tokenization, pretraining and scaling
 
+**Tokenization** splits text into the units a language model reads, usually subwords produced by byte-pair encoding (BPE). **Pretraining** teaches the model by having it predict the next token on a very large amount of text, and scaling laws describe how results improve with parameters, data and compute.
+
 ## Where this fits
 
 [Transformers in detail](./transformers) described a function from token ids to next-token probabilities. Two questions were left open. Where do the token ids come from, and how do the billions of weights get their values? This chapter answers both, and then asks the question that has driven the field since 2020: what happens as you make the model, the dataset and the compute budget larger?

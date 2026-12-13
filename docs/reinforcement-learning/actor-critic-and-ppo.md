@@ -1,9 +1,12 @@
 ---
 title: "Actor-critic methods and PPO"
 description: "Advantage estimation with a learned critic, GAE, the step-size problem, trust regions, and PPO's clipped objective with a case-by-case account of why it works."
+seoTitle: "Actor-critic methods and PPO explained"
 ---
 
 # Actor-critic methods and PPO
+
+An **actor-critic** method pairs a policy (the actor) with a learned value function (the critic) that estimates how much better each action was than expected. **PPO (Proximal Policy Optimization)** is the most widely used actor-critic algorithm: its clipped objective keeps each update small so training stays stable.
 
 ## Where this fits
 

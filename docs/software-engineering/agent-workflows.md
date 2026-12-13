@@ -5,6 +5,8 @@ description: "How to structure work with coding agents: decomposition, specs and
 
 # Designing agent workflows and guardrails
 
+An **agent workflow** is the structure you put around a coding agent so its work can be trusted: break the task down, write the spec and tests first, keep diffs small, run checks automatically and require review before changes land. This chapter covers how to design those loops and guardrails.
+
 ## Where this fits
 
 The earlier chapters in this part each describe one durable skill: [writing specifications](./specifications), [testing and verification](./testing-and-verification), [evals](./evals), [code review](./code-review-and-reading-code), [debugging](./debugging), [Git](./git-internals) and [security](./security-fundamentals). This chapter assembles them into a way of working with coding agents: programs that read a repository, edit files and run commands in a loop until a task is done.

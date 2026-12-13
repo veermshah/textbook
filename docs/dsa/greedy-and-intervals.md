@@ -1,9 +1,11 @@
 ---
 title: "Greedy algorithms and intervals"
-description: "When taking the locally best choice is provably optimal: exchange and stays-ahead arguments, interval scheduling, merging, meeting rooms, and where greedy fails."
+description: "When the locally best choice is provably optimal: exchange and stays-ahead arguments, interval scheduling, merging, meeting rooms, and where greedy fails."
 ---
 
 # Greedy algorithms and intervals
+
+A **greedy algorithm** builds a solution by always taking the choice that looks best right now and never reconsidering. It is fast and simple, but correct only for problems where that local choice provably leads to a global optimum, such as many interval scheduling problems.
 
 ## Where this fits
 

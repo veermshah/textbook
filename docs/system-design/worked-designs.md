@@ -1,9 +1,12 @@
 ---
 title: "Worked designs"
 description: "Five system design case studies worked from requirements to trade-offs: a URL shortener, a news feed, a chat system, a rate limiter and a distributed cache."
+seoTitle: "System design examples: URL shortener, feed, chat"
 ---
 
 # Worked designs
+
+This chapter applies the design method to five classic **system design problems**, each worked from requirements to trade-offs: a URL shortener, a news feed, a chat system, a rate limiter and a distributed cache.
 
 ## Where this fits
 

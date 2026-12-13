@@ -1,9 +1,12 @@
 ---
 title: "Evaluation and RAG"
 description: "How LLMs are measured (benchmarks, contamination, LLM-as-judge) and how retrieval-augmented generation works: chunking, embeddings, vector search and reranking."
+seoTitle: "LLM evaluation and RAG (retrieval-augmented generation)"
 ---
 
 # Evaluation and RAG
+
+**LLM evaluation** measures what a model can do, with benchmarks, human ratings or another model as judge. **Retrieval-augmented generation (RAG)** improves answers by retrieving relevant documents and adding them to the prompt before the model responds.
 
 ## Where this fits
 

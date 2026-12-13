@@ -5,6 +5,8 @@ description: "How LLM quantization works: integer and FP8 grids, weight-only ver
 
 # Quantization methods
 
+**Quantization** stores a model's weights (and sometimes activations) in fewer bits, such as 8 or 4 instead of 16, to cut memory and speed up inference. This chapter covers integer and FP8 formats and methods such as GPTQ and AWQ that keep accuracy loss small.
+
 ## Where this fits
 
 [Prefill, decode and the KV cache](./prefill-and-decode) showed that a decode step at small batch is limited by how many bytes of weights must be read from memory, and that the number of requests a device can hold is limited by what is left after the weights. **Quantization** attacks both: store each number in fewer bits. Fewer bytes to read means faster decode steps. Fewer bytes of weights means the model fits on a smaller device or leaves more room for the KV cache.

@@ -5,6 +5,8 @@ description: "What processes and threads are, what they share, why shared memory
 
 # Threads, processes and shared state
 
+A **process** is a running program with its own memory; a **thread** is a separate line of execution inside a process that shares that memory with the other threads. Sharing makes threads cheap to communicate and also causes race conditions, which this chapter explains.
+
 ## Where this fits
 
 Every program you have written so far in this book runs one instruction after another. Real systems do many things at once: a web server handles thousands of requests, a training job loads data while the GPU computes, a phone keeps its screen responsive while it downloads. This chapter introduces the two units the operating system gives you for that, the process and the thread, and the central problem that appears the moment two of them touch the same data: the race condition.

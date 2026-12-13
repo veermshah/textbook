@@ -5,6 +5,8 @@ description: "How neural networks learn to sample new data: autoencoders and the
 
 # Generative models: VAEs, GANs, diffusion and flow matching
 
+A **generative model** learns to produce new samples that look like its training data, such as images or audio. This chapter covers the main families: variational autoencoders (VAEs), generative adversarial networks (GANs), diffusion models and flow matching.
+
 ## Where this fits
 
 Most of the networks in the earlier deep learning chapters are **discriminative**: given an input $x$, predict a label $y$. A **generative model** does something harder. It is given a pile of examples (images, audio clips, molecules) with no labels, and it must learn the distribution $p_{\text{data}}(x)$ they came from well enough to **produce new examples** that could plausibly have been in the pile.

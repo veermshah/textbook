@@ -5,6 +5,8 @@ description: "How to build evaluation sets, graders and regression suites for AI
 
 # Evals for AI systems
 
+An **eval** is a test suite for an AI system: a set of inputs, a way to grade the outputs, and a score tracked over time. Because model outputs vary, evals need careful graders and enough examples to tell a real change from noise.
+
 ## Where this fits
 
 [Testing strategy and verification](./testing-and-verification) assumed deterministic code: the same input gives the same output, and a test either passes or fails. A feature built on a language model breaks that assumption. The same prompt can produce different outputs. Many different outputs can be acceptable. Quality comes in degrees. And the behavior shifts whenever the prompt, the model version, the retrieval index or a tool description changes. You cannot assert your way to confidence with three example tests.

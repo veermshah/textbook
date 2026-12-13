@@ -5,6 +5,8 @@ description: "How arrays and hash tables work, what each operation costs, and th
 
 # Arrays, strings and hashing
 
+An **array** stores elements side by side so any index can be read in constant time, and a **hash table** (Python's `dict` and `set`) finds a key in expected constant time by hashing it to a slot. Together they remove the inner loop from a large share of algorithm problems.
+
 ## Where this fits
 
 [Big-O](./big-o) gave us a way to measure cost. This chapter covers the two data structures that almost everything else is built from: the **array** (Python's `list`, and `str` for text) and the **hash table** (Python's `dict` and `set`). The array gives you $O(1)$ access by position. The hash table gives you $O(1)$ average access by value. A great deal of practical speed-up comes down to noticing that a slow scan can be replaced by a hash lookup.

@@ -5,6 +5,8 @@ description: "Probability from the ground up: conditional probability, Bayes, ex
 
 # Probability
 
+**Probability** is the mathematics of uncertainty: it assigns numbers between 0 and 1 to events and gives rules for combining them. This chapter builds it from the ground up, through conditional probability, Bayes' rule, expectation and variance, and the central limit theorem.
+
 ## Where this fits
 
 Probability is the language machine learning is written in. A classifier outputs a probability. A language model is a probability distribution over the next token. Training by "maximum likelihood" means choosing the parameters that make the data most probable. Randomized algorithms (quicksort pivots, hashing, sampling) are analyzed with expected values. And [statistics](./statistics), the next chapter, is probability run backwards: instead of predicting data from a known model, you infer the model from data.

@@ -1,9 +1,12 @@
 ---
 title: "Prefill, decode and the KV cache"
 description: "The life of an LLM request, why prefill is compute bound and decode is memory-bandwidth bound, and how to size the KV cache per token."
+seoTitle: "Prefill, decode and the KV cache explained"
 ---
 
 # Prefill, decode and the KV cache
+
+LLM generation has two phases. **Prefill** processes the whole prompt in parallel and is compute-bound; **decode** produces one token at a time and is limited by memory bandwidth. The **KV cache** stores each token's attention keys and values so decode never recomputes them.
 
 ## Where this fits
 

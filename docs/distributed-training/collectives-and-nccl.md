@@ -1,9 +1,11 @@
 ---
 title: "Collectives and NCCL"
-description: "All-reduce, all-gather and reduce-scatter, the ring all-reduce cost derivation, ring versus tree algorithms, what NCCL does, and how interconnects shape communication."
+description: "All-reduce, all-gather and reduce-scatter, the ring all-reduce cost, ring vs tree algorithms, what NCCL does, and how interconnects shape communication."
 ---
 
 # Collectives and NCCL
+
+**Collective operations** are the communication patterns GPUs use during distributed training, such as all-reduce, all-gather and reduce-scatter. **NCCL** is NVIDIA's library that implements them efficiently over the links between GPUs and machines.
 
 ## Where this fits
 

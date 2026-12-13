@@ -5,6 +5,8 @@ description: "How FP32, FP16, BF16 and FP8 represent numbers, why reduced precis
 
 # Mixed precision and numerics
 
+**Mixed precision** training does most arithmetic in 16-bit (or 8-bit) floating point for speed and memory savings while keeping a 32-bit master copy of the weights for accuracy. This chapter explains FP32, FP16, BF16 and FP8 and the loss scaling that keeps small gradients from vanishing.
+
 ## Where this fits
 
 [GPU architecture and the memory hierarchy](./gpu-architecture) showed that tensor cores reach their peak only on reduced-precision data, and [The roofline model](./roofline-model) showed that memory-bound operations speed up in proportion to the bytes they stop moving. Both point the same way: use fewer bits per number. This chapter is about doing that without breaking training. It covers what the bits mean, the two distinct ways a narrow format can fail, and the standard recipe (FP32 master weights, autocasting, loss scaling) that makes 16-bit training reliable.

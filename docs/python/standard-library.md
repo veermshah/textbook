@@ -5,6 +5,8 @@ description: "The Python standard library tools worth knowing well: Counter, def
 
 # The standard-library toolkit
 
+Python's **standard library** ships tools that replace a lot of hand-written code: `collections` (Counter, defaultdict, deque), `itertools`, `functools.cache`, `heapq` and `bisect`. This chapter explains what each does, what it costs and its common traps.
+
 ## Where this fits
 
 The [previous chapter](./operation-costs) listed what built-in operations cost. This chapter covers the five standard-library modules that most often replace hand-written code: `collections`, `itertools`, `functools`, `heapq` and `bisect`. Each one maps onto a technique from the algorithms part:

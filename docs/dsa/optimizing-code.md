@@ -5,6 +5,8 @@ description: "A six-step checklist for making slow code fast: complexity budget,
 
 # Optimizing unfamiliar code
 
+**Optimizing code** means making a correct program fast enough by removing the work it does not need to do. This chapter turns complexity analysis into a six-step checklist for finding and fixing the slow part of unfamiliar code.
+
 ## Where this fits
 
 [Big-O and complexity analysis](./big-o) gave you a way to measure how code scales. This chapter turns that into a working method. Most real performance work, and most algorithm problems, start from something that is correct but slow: a brute force you wrote yourself, or code someone else wrote that you have never seen. You need a systematic way to find the improvement, because inspiration is unreliable.

@@ -1,9 +1,11 @@
 ---
 title: "Transformers in detail"
-description: "The decoder-only transformer from the ground up: embeddings, positional encodings and RoPE, self-attention, multi-head attention, MLPs, residuals and layer norm."
+description: "The decoder-only transformer from the ground up: embeddings, positional encodings and RoPE, self-attention, multi-head attention, MLPs, residuals, layer norm."
 ---
 
 # Transformers in detail
+
+A **transformer** is the neural network architecture behind modern language models. It turns tokens into vectors and passes them through layers of **self-attention**, which lets each position gather information from the others, and small feed-forward networks.
 
 ## Where this fits
 

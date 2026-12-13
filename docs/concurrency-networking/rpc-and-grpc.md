@@ -5,6 +5,8 @@ description: "Remote procedure calls, REST compared with RPC, protocol buffers a
 
 # RPC and gRPC
 
+A **remote procedure call (RPC)** lets a program call a function that runs on another machine as if it were local. **gRPC** is a widely used RPC framework built on HTTP/2 and protocol buffers; this chapter also covers the timeouts, retries and idempotency every remote call needs.
+
 ## Where this fits
 
 [HTTP and TLS](./http-and-tls) explained how one request and one response travel between two machines. This chapter is about the level above: how programs use that to call each other. There are two dominant styles. **REST** models an API as resources manipulated with HTTP's own verbs. **RPC** (remote procedure call) models it as functions you call on another machine, and **gRPC** is the most widely used modern RPC system. The chapter compares them and then spends most of its time on the part that matters regardless of style: a remote call can fail in ways a local call cannot, and timeouts, retries and idempotency are how you survive that.

@@ -5,6 +5,8 @@ description: "How to work with an AI assistant in a coding interview: decide the
 
 # AI-assisted coding interviews
 
+In an **AI-assisted coding interview** you may use an AI assistant while you extend or debug a small codebase. The skill being tested is directing the assistant: choosing the approach yourself, asking for narrow changes and verifying every result.
+
 ## Where this fits
 
 Some companies now run coding rounds where an AI assistant is allowed or even required. The problem is usually larger than a classic algorithm puzzle: extend a small codebase, fix a bug, or build a feature in an hour. Everything in [Coding interviews: process and communication](./coding-interviews) still applies. You still clarify, plan, communicate and verify. What changes is where the points are. Typing speed is worth nothing when a model can type for you. Judgment is worth everything: knowing what to build, breaking it into pieces, and proving the result is correct.

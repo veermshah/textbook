@@ -5,6 +5,8 @@ description: "Optimizing a policy directly: the log-derivative trick, a full der
 
 # Policy gradients
 
+A **policy gradient** method trains a policy directly by gradient ascent on expected reward, making actions that led to high returns more likely. **REINFORCE** is the basic algorithm, and baselines reduce the variance of its gradient estimate without adding bias.
+
 ## Where this fits
 
 The methods in [Temporal-difference learning and Q-learning](./td-and-q-learning) learn a value function and act greedily on it. The policy is implicit: it is whatever the argmax of $Q$ says. That works well with a handful of discrete actions and runs into trouble elsewhere.

@@ -5,6 +5,8 @@ description: "How language models act: function calling with JSON Schema, the ag
 
 # Tool use and agent loops
 
+An **AI agent** is a language model that can take actions: it calls tools (functions, APIs, a shell) through function calling, reads the results and decides what to do next in a loop until the task is done. This chapter builds that loop and the tools it uses.
+
 ## Where this fits
 
 The chapters on [large language models](../llms/transformers) described a system with one ability: given text, produce more text. That is a real limitation. A model on its own cannot look anything up, cannot run a calculation it can only approximate, cannot read your files and cannot change anything in the world. It also knows nothing that happened after its [training data](../llms/tokenization-and-pretraining) was collected.

@@ -1,9 +1,12 @@
 ---
 title: "ML concept review: questions and answers"
 description: "A self-test across classical machine learning: one map of all the models, then questions with hidden answers on generalization, metrics, models and data."
+seoTitle: "Machine learning concept questions with answers"
 ---
 
 # ML concept review: questions and answers
+
+This chapter is a self-test for classical machine learning: a one-page map of the main models followed by conceptual questions with hidden answers on generalization, metrics, models and data.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "Which tests to write at which level, test doubles, property-based 
 
 # Testing strategy and verification
 
+**Testing** checks that code behaves correctly on chosen inputs; **verification** is the broader job of gaining confidence that it is correct. This chapter covers which tests to write at which level, test doubles, property-based and differential testing, fuzzing, and how to check code you did not write.
+
 ## Where this fits
 
 [Unit testing in Python](../python/unit-testing) taught the mechanics: `assert`, `pytest`, choosing cases for one function, and comparing against a brute-force oracle. This chapter is about strategy. Given a whole system and limited time, which tests do you write, at what level, and how much should you trust the result? And given code that someone else produced, increasingly an AI model, how do you convince yourself it is correct without rewriting it?

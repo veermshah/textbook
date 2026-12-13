@@ -1,6 +1,7 @@
 ---
 title: "Course map: where each course lives in this book"
-description: "Every graduate and undergraduate course this book covers, with the chapters that teach each one."
+description: "Study guide map for UT Dallas CS courses: every graduate and undergraduate course this book covers, with the chapters that teach each one."
+seoTitle: "UT Dallas CS courses: study guide map by course"
 ---
 
 # Course map: where each course lives in this book

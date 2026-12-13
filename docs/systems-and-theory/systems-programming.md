@@ -5,6 +5,8 @@ description: "How programs talk to Unix: the shell, file descriptors and redirec
 
 # Systems programming in Unix
 
+**Systems programming** is writing programs that work directly with the operating system. On Unix that means the shell, file descriptors, processes created with fork and exec, pipes, signals and sockets, usually in C with manual memory management.
+
 ## Where this fits
 
 [Operating systems](./operating-systems) described what the kernel does: it runs processes, manages memory and stores files. This chapter is the same material from the other side of the fence. It is about the **interface** a programmer uses to ask the kernel for those services, and the tools built on it. It maps to CS 3377 Systems Programming in Unix and Other Environments at UT Dallas: the shell and scripting, build tools, file I/O, processes, signals, interprocess communication and sockets, with C as the working language.

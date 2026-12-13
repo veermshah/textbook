@@ -1,6 +1,7 @@
 ---
 title: "Veer's Field Guide to CS, ML and AI"
 description: "A free online textbook by Veer Mickey Shah: math, algorithms, machine learning, LLMs, agents and system design, explained from the ground up."
+seoTitle: "Veer's Field Guide to CS, ML and AI: a free online textbook"
 aside: false
 titleTemplate: false
 ---

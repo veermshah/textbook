@@ -1,9 +1,11 @@
 ---
 title: "RL for language models"
-description: "Text generation as an MDP, RLHF with a reward model and PPO, why the KL penalty matters, DPO as an RL-free alternative, GRPO and verifiable rewards for reasoning."
+description: "Text generation as an MDP, RLHF with a reward model and PPO, why the KL penalty matters, DPO as an RL-free alternative, and GRPO with verifiable rewards."
 ---
 
 # RL for language models
+
+**Reinforcement learning for language models** treats generating a response as a sequence of actions and optimizes the model for a reward instead of for imitation. This chapter covers RLHF with a reward model and PPO, the KL penalty, DPO, and GRPO with verifiable rewards for reasoning.
 
 ## Where this fits
 

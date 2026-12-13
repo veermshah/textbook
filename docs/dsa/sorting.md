@@ -1,9 +1,12 @@
 ---
 title: "Sorting"
 description: "How insertion sort, merge sort, quicksort, quickselect and counting sort work and why, the n log n lower bound, stability, and sort keys in Python."
+seoTitle: "Sorting algorithms: merge sort, quicksort, quickselect"
 ---
 
 # Sorting
+
+A **sorting algorithm** puts items in order. This chapter explains how insertion sort, merge sort, quicksort and counting sort work, why comparison sorting cannot beat $O(n \log n)$, and how quickselect finds the k-th smallest item without a full sort.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "The CUDA programming model: kernels, grids, blocks and threads, sh
 
 # CUDA basics
 
+**CUDA** is NVIDIA's platform for programming GPUs. You write a **kernel**, a function that thousands of threads run in parallel, and launch it over a grid of thread blocks, managing data movement between CPU and GPU memory yourself.
+
 ## Where this fits
 
 [GPU architecture and the memory hierarchy](./gpu-architecture) described the hardware: streaming multiprocessors (SMs) that execute warps of 32 threads, fed from a hierarchy of memories. [The roofline model](./roofline-model) showed that performance depends on how a kernel uses that hierarchy. CUDA is the programming model that exposes both to you. Every PyTorch operation on an NVIDIA GPU ends up as one or more CUDA kernels, so even if you never write one, understanding the model explains what frameworks do on your behalf, why some access patterns are slow, and what profilers are reporting ([Profiling ML workloads](./profiling)). [Writing kernels with Triton](./triton) then shows a higher-level way to write the same kind of code.

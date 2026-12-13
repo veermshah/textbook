@@ -5,6 +5,8 @@ description: "Last-in-first-out and first-in-first-out: how stacks and queues wo
 
 # Stacks and queues
 
+A **stack** is last in, first out: you add and remove at the same end. A **queue** is first in, first out: you add at the back and remove from the front. Stacks fit nested structure such as brackets and recursion, queues fit waiting and breadth-first order.
+
 ## Where this fits
 
 An [array](./arrays-and-hashing) lets you read and write anywhere. Stacks and queues are what you get when you deliberately **take that freedom away** and allow access at the ends only. That sounds like a loss, but the restriction is the point: it gives every operation $O(1)$ cost, and the order in which items come back out carries meaning.
