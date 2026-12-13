@@ -5,7 +5,7 @@ description: "Skipping most of an exponential search without losing the best ans
 
 # Branch and bound and pruning
 
-**Branch and bound** is backtracking with an optimistic estimate: at each node it computes an upper bound on the best answer still reachable and skips the whole branch when that bound cannot beat the best answer found so far. It finds the exact optimum while visiting far fewer nodes.
+**Branch and bound** finds the exact best answer to an optimization problem without exploring every possibility. It searches a tree of partial solutions, bounds the best result each subtree could still contain, and discards any subtree whose bound cannot beat the best complete answer found so far.
 
 ## Where this fits
 

@@ -5,7 +5,7 @@ description: "The building blocks of large systems: scaling, load balancing, cac
 
 # System design fundamentals
 
-**System design** is planning how a software system is built when one machine is not enough: how it scales, stays available and stays fast. This chapter covers the building blocks, including load balancers, caches, databases, replication, sharding, queues and consistency trade-offs.
+**System design** is planning the architecture of a software system that has to serve many users: how it scales, stays available and stays fast. This chapter covers the building blocks, including load balancers, caches, databases, replication, sharding, queues and consistency trade-offs.
 
 ## Where this fits
 

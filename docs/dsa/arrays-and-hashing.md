@@ -5,7 +5,7 @@ description: "How arrays and hash tables work, what each operation costs, and th
 
 # Arrays, strings and hashing
 
-An **array** stores elements side by side so any index can be read in constant time, and a **hash table** (Python's `dict` and `set`) finds a key in expected constant time by hashing it to a slot. Together they remove the inner loop from a large share of algorithm problems.
+An **array** stores elements side by side so any index can be read in constant time, and a **hash table** finds a key in expected constant time by hashing it to a slot. Together they remove the inner loop from a large share of algorithm problems.
 
 ## Where this fits
 

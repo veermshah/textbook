@@ -5,7 +5,7 @@ description: "When the locally best choice is provably optimal: exchange and sta
 
 # Greedy algorithms and intervals
 
-A **greedy algorithm** builds a solution by always taking the choice that looks best right now and never reconsidering. It is fast and simple, but correct only for problems where that local choice provably leads to a global optimum, such as many interval scheduling problems.
+A **greedy algorithm** commits to the locally best option at every step and never revisits a decision. That makes it fast, but it is correct only when those local choices provably add up to a global optimum, as they do in many interval scheduling problems.
 
 ## Where this fits
 

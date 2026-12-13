@@ -5,7 +5,7 @@ description: "How Python names refer to objects, why path[:] matters in backtrac
 
 # References, copies and mutation
 
-In Python a variable is a **name that refers to an object**, not a box that holds a value. Assignment never copies, so two names can refer to the same list, and changing it through one name changes what the other sees. This chapter explains references, shallow and deep copies, and the bugs they cause.
+In Python, assignment binds a name to an object and never copies it. Two names can therefore share one list, and a change made through either name is visible through both. This chapter explains references, shallow and deep copies, and the bugs they cause.
 
 ## Where this fits
 

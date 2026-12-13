@@ -5,7 +5,7 @@ description: "A systematic way to find the cause of a bug: reproduce, minimize, 
 
 # Debugging methodology
 
-**Debugging** is finding out why a program behaves wrongly and fixing the cause. This chapter gives a systematic method: reproduce the bug, shrink it, bisect, test one hypothesis at a time, fix the root cause and keep a test that guards against its return.
+**Debugging** means locating the cause of wrong behavior in a program and fixing it. This chapter gives a systematic method: reproduce the bug, shrink it, bisect, test one hypothesis at a time, fix the root cause and keep a test that guards against its return.
 
 ## Where this fits
 

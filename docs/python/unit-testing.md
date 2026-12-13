@@ -5,7 +5,7 @@ description: "Testing in Python: plain assert, unittest and pytest, how to choos
 
 # Unit testing in Python
 
-A **unit test** is a small piece of code that checks one function's behavior on chosen inputs. This chapter covers plain `assert`, `unittest` and `pytest`, how to choose test cases, and how to test a fast solution against a slow brute-force one.
+A **unit test** checks that one function returns the expected output for chosen inputs. This chapter covers plain `assert`, `unittest` and `pytest`, how to choose test cases, and how to test a fast solution against a slow brute-force one.
 
 ## Where this fits
 

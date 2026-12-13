@@ -5,7 +5,7 @@ description: "What NP-hard means, how reductions work, the set packing, set cove
 
 # NP-hard problem families
 
-A problem is **NP-hard** if every problem in NP can be reduced to it, so a fast algorithm for it would give fast algorithms for all of them; none is known. This chapter covers the common NP-hard families (set packing, set cover, exact cover, knapsack) and what to do in practice when you meet one.
+A problem is **NP-hard** if every problem in NP can be reduced to it in polynomial time, so a fast algorithm for it would give fast algorithms for all of them; none is known. This chapter covers the common NP-hard families (set packing, set cover, exact cover, knapsack) and what to do in practice when you meet one.
 
 ## Where this fits
 

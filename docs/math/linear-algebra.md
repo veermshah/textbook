@@ -5,7 +5,7 @@ description: "Vectors, dot products, norms, matrices as transformations, rank, e
 
 # Linear algebra for ML
 
-**Linear algebra** is the math of vectors and matrices. In machine learning a data point is a vector, a dataset is a matrix and a layer is a matrix multiplication, so ideas such as dot products, rank, eigenvectors and the SVD explain how models and methods such as PCA work.
+**Linear algebra** is the math of vectors and matrices. Almost every ML model is built from them, so ideas such as dot products, rank, eigenvectors and the singular value decomposition (SVD) explain how models and methods such as PCA work.
 
 ## Where this fits
 

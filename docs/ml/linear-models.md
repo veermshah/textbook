@@ -5,7 +5,7 @@ description: "Linear and logistic regression from the ground up: least squares, 
 
 # Linear and logistic regression
 
-**Linear regression** predicts a number as a weighted sum of the input features, fitted by least squares. **Logistic regression** passes the same weighted sum through a sigmoid to predict the probability of a class, and softmax extends it to many classes.
+**Linear regression** fits a weighted sum of the input features to a numeric target by least squares. **Logistic regression** passes the same weighted sum through a sigmoid to predict the probability of a class, and softmax extends it to many classes.
 
 ## Where this fits
 

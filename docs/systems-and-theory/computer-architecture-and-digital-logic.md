@@ -5,7 +5,7 @@ description: "From bits and gates to a pipelined processor: two's complement, Bo
 
 # Computer architecture and digital logic
 
-**Computer architecture** is how a processor is organized to run instructions, and **digital logic** is the layer below it: gates and circuits built from bits. This chapter follows the path from binary numbers and Boolean logic to a pipelined processor with caches.
+**Computer architecture** is how a processor is organized to run instructions, and **digital logic** is the layer below it: gates and circuits built from bits. This chapter builds up from binary numbers and Boolean logic to a pipelined processor with caches.
 
 ## Where this fits
 

@@ -5,7 +5,7 @@ description: "A curated list of 164 LeetCode problems grouped by pattern, each w
 
 # Problems to know by heart
 
-This chapter is a curated practice list of 164 LeetCode problems grouped by the pattern that solves them, each with its key idea and complexity, plus a smaller top-priority subset to learn first.
+A curated list of 164 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
 
 ## Where this fits
 

@@ -5,7 +5,7 @@ description: "A short guide to coding interviews: what is scored, a 45-minute ti
 
 # Coding interviews: process and communication
 
-A **coding interview** is a timed work sample: you solve an algorithm problem while explaining your thinking to an interviewer. This appendix covers what is scored, how to use the time, and a routine that works on any problem.
+In a **coding interview** you solve an algorithm problem in about 45 minutes while explaining your thinking out loud. This appendix covers what is scored, how to use the time, and a routine that works on any problem.
 
 ## Where this fits
 
