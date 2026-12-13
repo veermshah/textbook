@@ -30,32 +30,28 @@
 .vp-doc table { font-size: 15px; }
 .vp-doc th, .vp-doc td { padding: 7px 12px; }
 
-/* Wide math scrolls inside its own box instead of widening the page. */
-.vp-doc mjx-container[display='true'] {
-  display: block;
+/* Math is rendered at build time by KaTeX (docs/.vitepress/math.ts). */
+/* Wide display math scrolls inside its own box instead of widening the page. Only x scrolls: with
+   overflow-x auto alone, overflow-y silently becomes auto too, and on Windows (classic scrollbars) a
+   glyph a pixel taller than its box would grow a vertical scrollbar plus little arrow boxes. The
+   padding keeps tall glyphs (sums, fractions) from being clipped. */
+.vp-doc .katex-display {
   max-width: 100%;
+  margin: 16px 0;
+  padding: 4px 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 4px 0;
 }
-.vp-doc mjx-container { max-width: 100%; }
-/* VitePress gives every mjx-container overflow-x: auto, which silently turns overflow-y into auto too.
-   On Windows (classic scrollbars) a glyph a pixel taller than its box then grows a vertical scrollbar,
-   which steals width and adds a horizontal one: little arrow boxes all through the text. Clip y, keep
-   x scrolling only for math that is genuinely too wide, and pad so nothing visible is clipped. */
-.vp-doc mjx-container { overflow-y: hidden; }
-/* Inline math never scrolls: MathJax boxes are often a few px narrower than their glyphs, which
-   would still trigger a scrollbar. The rare inline formula wider than a phone screen scrolls with
-   its paragraph instead (phones use overlay scrollbars, so no arrows show). */
-.vp-doc mjx-container:not([display='true']) {
-  display: inline-block;
-  vertical-align: middle;
-  overflow: visible;
-}
+.vp-doc .katex-display > .katex { white-space: nowrap; }
+/* Inline math never scrolls on its own: it sits in the line like text, and KaTeX lets long inline
+   formulas break after relations and operators. The rare unbreakable one wider than a phone
+   screen scrolls with its paragraph instead (phones use overlay scrollbars, so no arrows show). */
+/* 1.06em makes KaTeX glyphs the same size as the old MathJax output next to the body text. */
+.vp-doc .katex { font-size: 1.06em; }
 @media (max-width: 639px) {
-  .vp-doc :is(p, li):has(> mjx-container:not([display='true'])) { overflow-x: auto; overflow-y: hidden; }
-  .vp-doc mjx-container:not([display='true']) { position: relative; }
+  .vp-doc :is(p, li):has(> .katex) { overflow-x: auto; overflow-y: hidden; }
 }
+.vp-doc .katex-display:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 
 /* Diagrams. They use currentColor so they follow the theme. */
 .vp-doc figure { margin: 24px 0; text-align: center; }

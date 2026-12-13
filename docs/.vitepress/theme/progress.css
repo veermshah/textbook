@@ -220,3 +220,29 @@
 @media (prefers-reduced-motion: reduce) {
   .progress-button, .progress-check, .progress-bar > span, .continue-arrow { transition: none; }
 }
+
+/* ---------- Page loading bar ---------- */
+
+/* Shown while a clicked page is still downloading (navigation.ts sets data-navigating after
+   150 ms), so a slow connection does not look like an ignored click. */
+html[data-navigating] { cursor: progress; }
+html[data-navigating] body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 3px;
+  background: var(--vp-c-brand-1);
+  transform-origin: 0 50%;
+  animation: page-loading 10s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  pointer-events: none;
+}
+@keyframes page-loading {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigating] body::before { animation: none; transform: scaleX(0.5); }
+}
