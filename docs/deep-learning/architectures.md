@@ -633,7 +633,7 @@ Each architecture is a different way of looking at something.
 - [Stanford CS231n notes: Convolutional Neural Networks](https://cs231n.github.io/convolutional-networks/), on layers, shapes and parameter counts.
 - LeCun, Bottou, Bengio and Haffner, [Gradient-Based Learning Applied to Document Recognition](http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf) (1998), the LeNet paper.
 - He, Zhang, Ren and Sun, [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) (2015).
-- Hochreiter and Schmidhuber, [Long Short-Term Memory](https://www.bioinf.jku.at/publications/older/2604.pdf) (1997). Cho et al., [Learning Phrase Representations using RNN Encoder-Decoder](https://arxiv.org/abs/1406.1078) (2014), which introduced the GRU.
+- Hochreiter and Schmidhuber, [Long Short-Term Memory](https://ml.jku.at/publications/older/2604.pdf) (1997). Cho et al., [Learning Phrase Representations using RNN Encoder-Decoder](https://arxiv.org/abs/1406.1078) (2014), which introduced the GRU.
 - Pascanu, Mikolov and Bengio, [On the difficulty of training recurrent neural networks](https://arxiv.org/abs/1211.5063) (2013), on vanishing and exploding gradients and clipping.
 - Christopher Olah, [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) (2015), the classic illustrated explanation.
 - Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014), the paper that introduced attention.

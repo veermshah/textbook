@@ -434,6 +434,6 @@ Searching on the answer:
 ## Further reading
 
 - [Python documentation: `bisect`](https://docs.python.org/3/library/bisect.html)
-- [Tech Interview Handbook: Binary search cheatsheet](https://www.techinterviewhandbook.org/algorithms/binary-search/) (MIT license).
+- [Tech Interview Handbook: Sorting and searching cheatsheet](https://www.techinterviewhandbook.org/algorithms/sorting-searching/) (MIT license).
 - [MIT OpenCourseWare 6.006, Spring 2020](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): lecture 1 uses search as an early example, and lectures 6 and 7 turn the idea into binary search trees.
 - [Wikipedia: Binary search](https://en.wikipedia.org/wiki/Binary_search), which also covers the history of bugs in published implementations.

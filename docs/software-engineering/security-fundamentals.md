@@ -680,6 +680,6 @@ Think of a building. Authentication is the guard checking your ID at the door. A
 - [RFC 6749: The OAuth 2.0 Authorization Framework](https://datatracker.ietf.org/doc/html/rfc6749), [RFC 7636: PKCE](https://datatracker.ietf.org/doc/html/rfc7636) and [RFC 9700: Best Current Practice for OAuth 2.0 Security](https://datatracker.ietf.org/doc/html/rfc9700).
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) and [RFC 7519: JSON Web Token](https://datatracker.ietf.org/doc/html/rfc7519).
 - [MDN Web Docs: Web security](https://developer.mozilla.org/en-US/docs/Web/Security) by Mozilla contributors (CC BY-SA 2.5). Cookies, Content Security Policy, same-origin policy.
-- [Cryptographic Right Answers](https://www.latacora.com/blog/2018/04/03/cryptographic-right-answers/) by Latacora. Which primitive to pick for each job.
+- [Cryptographic Right Answers](https://www.latacora.com/blog/cryptographic-right-answers/) by Latacora. Which primitive to pick for each job.
 - [SLSA: Supply-chain Levels for Software Artifacts](https://slsa.dev/). A framework for build integrity and provenance.
 - [Python documentation: `secrets`](https://docs.python.org/3/library/secrets.html), [`hashlib`](https://docs.python.org/3/library/hashlib.html) and [`hmac`](https://docs.python.org/3/library/hmac.html).

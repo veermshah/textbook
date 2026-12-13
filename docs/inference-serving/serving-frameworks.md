@@ -90,7 +90,7 @@ An open-source project (Apache 2.0) that began as two things together: a program
 Hugging Face's serving stack. A router written in Rust handles HTTP, queueing and batching, and talks to model server processes that run the forward pass.
 
 - **Design center**: a production-hardened service around models from the Hugging Face Hub, with operations features built in.
-- **Characteristics**: continuous batching, token streaming over server-sent events, built-in metrics and distributed tracing, and tight integration with the Hub and Hugging Face's hosted endpoints. Its licensing terms have changed over its history, so check the current license, and the project's current development status, for your use.
+- **Characteristics**: continuous batching, token streaming over server-sent events, built-in metrics and distributed tracing, and tight integration with the Hub and Hugging Face's hosted endpoints. Its licensing terms have changed over its history, so check the current license. Hugging Face has since put TGI in maintenance mode (minor bug fixes and documentation only) and recommends vLLM or SGLang going forward.
 - **Consider when**: you are already in the Hugging Face ecosystem and value a batteries-included service.
 
 ### TensorRT-LLM
@@ -421,7 +421,7 @@ Running the kitchen is a separate skill. You watch how long the line at the door
 ## Further reading
 
 - vLLM documentation (Apache 2.0): https://docs.vllm.ai/ and the paper, Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" (SOSP 2023): https://arxiv.org/abs/2309.06180
-- SGLang documentation (Apache 2.0): https://docs.sglang.ai/ and the paper, Zheng et al., "SGLang: Efficient Execution of Structured Language Model Programs" (2023): https://arxiv.org/abs/2312.07104
+- SGLang documentation (Apache 2.0): https://docs.sglang.io/ and the paper, Zheng et al., "SGLang: Efficient Execution of Structured Language Model Programs" (2023): https://arxiv.org/abs/2312.07104
 - Hugging Face Text Generation Inference documentation: https://huggingface.co/docs/text-generation-inference
 - TensorRT-LLM documentation and source (NVIDIA, open source): https://github.com/NVIDIA/TensorRT-LLM
 - llama.cpp source and documentation (MIT): https://github.com/ggml-org/llama.cpp

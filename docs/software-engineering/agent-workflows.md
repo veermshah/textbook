@@ -559,7 +559,7 @@ Working with a coding agent is like taking on a very fast, very eager contractor
 ## Further reading
 
 - Erik Schluntz and Barry Zhang, Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents), 2024. Workflows versus agents, and patterns for composing them.
-- Anthropic, [Claude Code: Best practices for agentic coding](https://www.anthropic.com/engineering/claude-code-best-practices), 2025. Planning before editing, test-first loops, permissions and parallel sessions in one concrete tool.
+- Anthropic, [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices). Planning before editing, test-first loops, permissions and parallel sessions in one concrete tool.
 - Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), 2025, and his ongoing [prompt injection series](https://simonwillison.net/series/prompt-injection/). Why containment beats detection.
 - OWASP, [Top 10 for Large Language Model Applications](https://genai.owasp.org/llm-top-10/), free under Creative Commons. See "Excessive Agency" and "Prompt Injection".
 - Joseph Spracklen and others, [We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs](https://arxiv.org/abs/2406.10279), arXiv 2024. How often models invent package names, and why that is a supply-chain risk.

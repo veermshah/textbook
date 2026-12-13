@@ -531,5 +531,5 @@ In every case there is no answer key. The sorting is good if it is useful to you
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), Chapter 12 (unsupervised learning), free PDF.
 - [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), the chapters on k-means, mixtures of Gaussians and the general EM algorithm with the lower-bound derivation.
 - Arthur and Vassilvitskii, [k-means++: The Advantages of Careful Seeding](https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf) (2007).
-- Ester, Kriegel, Sander and Xu, [A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf) (1996), the DBSCAN paper.
+- Ester, Kriegel, Sander and Xu, [A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise](https://cdn.aaai.org/KDD/1996/KDD96-037.pdf) (1996), the DBSCAN paper.
 - [scikit-learn user guide: Clustering](https://scikit-learn.org/stable/modules/clustering.html), with a side-by-side picture of each algorithm on differently shaped data, and [Gaussian mixture models](https://scikit-learn.org/stable/modules/mixture.html).

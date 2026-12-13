@@ -429,7 +429,7 @@ An agent is just that conversation on repeat: think, ask for something, read wha
 - Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (2022).
 - Wei et al., [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903) (2022).
 - Schick et al., [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) (2023). An early demonstration of models learning when to call APIs.
-- Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (2024). The workflow versus agent distinction and common patterns.
+- Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (2024). The workflow versus agent distinction and common patterns.
 - Anthropic, [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (2025). Practical guidance on tool descriptions and outputs.
-- Anthropic, [Tool use documentation](https://docs.anthropic.com/en/docs/build-with-claude/tool-use), and OpenAI, [Function calling guide](https://platform.openai.com/docs/guides/function-calling). Official API references for the message formats.
+- Anthropic, [Tool use documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), and OpenAI, [Function calling guide](https://developers.openai.com/api/docs/guides/function-calling). Official API references for the message formats.
 - [JSON Schema](https://json-schema.org/). The standard used to describe tool inputs.

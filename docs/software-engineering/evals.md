@@ -364,8 +364,8 @@ When a program always gives the same answer, you can test it like a calculator: 
 
 ## Further reading
 
-- Anthropic, [Create strong empirical evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests), documentation on designing evals and graders.
-- OpenAI, [Evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices), documentation.
+- Anthropic, [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests), documentation on designing evals and graders.
+- OpenAI, [Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices), documentation.
 - Evan Miller, [Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations](https://arxiv.org/abs/2411.00640), arXiv 2024. Standard errors, clustering and paired differences for evals.
 - Carlos E. Jimenez and others, [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770), ICLR 2024. Evaluating coding systems by running hidden tests.
 - Mark Chen and others, [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374), arXiv 2021. Introduces HumanEval and the pass@k metric.

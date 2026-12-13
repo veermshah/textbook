@@ -414,4 +414,4 @@ Picture someone working at a small desk. They can only use what is on the desk, 
 - Wu et al., [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155) (2023).
 - Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (2025). Compaction, note-taking and subagents.
 - Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) (2025). Orchestrator and workers in production, including token costs.
-- Cognition, [Don't Build Multi-Agents](https://cognition.ai/blog/dont-build-multi-agents) (2025). The case for a single agent with shared context.
+- Cognition, [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents) (2025). The case for a single agent with shared context.

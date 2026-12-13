@@ -433,4 +433,4 @@ So the dependable protection is not a smarter assistant. It is a careful office.
 - Debenedetti et al., [Defeating Prompt Injections by Design](https://arxiv.org/abs/2503.18813) (2025). CaMeL.
 - Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (2025) and [The Dual LLM pattern for building AI assistants that can resist prompt injection](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/) (2023).
 - OWASP, [Top 10 for Large Language Model Applications](https://genai.owasp.org/llm-top-10/).
-- Anthropic, [Claude Code: Best practices for agentic coding](https://www.anthropic.com/engineering/claude-code-best-practices) (2025). Practical workflow guidance for coding agents.
+- Anthropic, [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices). Practical workflow guidance for coding agents.

@@ -332,4 +332,4 @@ Debugging is detective work, and the suspect is always something you believe tha
 - Andreas Zeller, [The Debugging Book](https://www.debuggingbook.org/), free online under CC BY-NC-SA 4.0. Interactive chapters on delta debugging, tracing and automated fault localization.
 - Andreas Zeller and Ralf Hildebrandt, "Simplifying and Isolating Failure-Inducing Input", IEEE Transactions on Software Engineering, 2002. The delta debugging paper.
 - David J. Agans, [debuggingrules.com](https://debuggingrules.com/), the author's free summary of the nine rules from his book *Debugging*.
-- Julia Evans, [blog posts on debugging](https://jvns.ca/categories/debugging/), free, practical and full of concrete techniques.
+- Julia Evans, [blog posts on debugging](https://jvns.ca/juliasections/Debugging/), free, practical and full of concrete techniques.

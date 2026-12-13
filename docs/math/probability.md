@@ -895,7 +895,7 @@ def test_practice_answers():
 ## Further reading
 
 - [MIT OpenCourseWare 18.05, Introduction to Probability and Statistics](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/): readings, problem sets and R studios for everything in this chapter and the next.
-- [Blitzstein and Hwang, *Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home) (Harvard Stat 110): free book and lecture videos, strong on intuition and "story proofs".
+- [Blitzstein and Hwang, *Introduction to Probability*](https://stat110.hsites.harvard.edu/) (Harvard Stat 110): free book and lecture videos, strong on intuition and "story proofs".
 - [Grinstead and Snell, *Introduction to Probability*](https://math.dartmouth.edu/~prob/prob/prob.pdf): a free textbook with many simulation-based examples.
 - [OpenStax, *Introductory Statistics 2e*](https://openstax.org/details/books/introductory-statistics-2e), chapters 3 to 7: probability topics, discrete and continuous random variables, the normal distribution and the central limit theorem.
 - [Python documentation: `statistics.NormalDist`](https://docs.python.org/3/library/statistics.html#normaldist-objects) and [`random`](https://docs.python.org/3/library/random.html).
