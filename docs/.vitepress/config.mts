@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parts, partLabel, navTitle } from './chapters'
 import { writeLlmsFiles } from './llms'
+import { katexPlugin } from './math'
 import { ORIGIN, BASE, TITLE, DESCRIPTION, pageUrl, jsonLd, ogImageUrl, writeOgImages, OG_WIDTH, OG_HEIGHT } from './seo'
 
 // The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
@@ -21,7 +22,13 @@ export default defineConfig({
   cleanUrls: true,
   // Git commit dates: shown on each page, used for dateModified in JSON-LD and lastmod in the sitemap.
   lastUpdated: true,
-  markdown: { math: true, languageAlias: { 'python-norun': 'python' }, theme: { light: 'github-light', dark: 'github-dark' } },
+  markdown: {
+    // `math: true` keeps markdown-it-mathjax3's $ and $$ parsing; math.ts swaps its renderer for KaTeX.
+    math: true,
+    config: (md) => { md.use(katexPlugin) },
+    languageAlias: { 'python-norun': 'python' },
+    theme: { light: 'github-light', dark: 'github-dark' },
+  },
   sitemap: {
     hostname: ORIGIN + BASE,
     // Match the canonical URL of the home page (no trailing slash; Vercel redirects /textbook/ to /textbook).
