@@ -5,6 +5,8 @@ description: "How transformers process images as sequences of patches, and how C
 
 # Vision transformers and CLIP
 
+A **vision transformer (ViT)** cuts an image into patches and processes them as a sequence of tokens with a standard transformer. **CLIP** trains an image encoder and a text encoder together so that matching pictures and captions land close in one shared space, which allows zero-shot classification.
+
 ## Where this fits
 
 [CNNs, detection and segmentation](./cnns-detection-and-segmentation) showed how convolutional networks recognize images, and why their built-in assumptions (look locally, reuse the same filter everywhere) suit pictures. This chapter covers the two ideas that changed vision after 2020:

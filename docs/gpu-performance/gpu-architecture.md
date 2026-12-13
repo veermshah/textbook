@@ -5,6 +5,8 @@ description: "Why GPUs trade latency for throughput, how SIMT, warps, streaming 
 
 # GPU architecture and the memory hierarchy
 
+A **GPU** is a processor built for throughput: thousands of simple cores run the same instruction on different data, organized into streaming multiprocessors with a deep memory hierarchy. Understanding that hardware explains why most ML code is limited by memory bandwidth rather than arithmetic.
+
 ## Where this fits
 
 Every model in this book, from the networks in [Neural networks and backpropagation](../deep-learning/backpropagation) to the stacks in [Transformers in detail](../llms/transformers), is in the end a long list of matrix multiplications and elementwise operations. How fast that list runs is decided by hardware. This chapter builds the mental model of a GPU that the rest of this group of chapters relies on: [The roofline model](./roofline-model) turns it into arithmetic, [CUDA basics](./cuda-basics) and [Writing kernels with Triton](./triton) show how you program it, and [Profiling ML workloads](./profiling) shows how to check your model of the machine against reality. The same picture explains serving behaviour in [Prefill, decode and the KV cache](../inference-serving/prefill-and-decode).

@@ -1,9 +1,11 @@
 ---
 title: "Planning, memory and multi-agent setups"
-description: "How agents handle long tasks: task decomposition and planning, context management and long-term memory, and when to split work between an orchestrator and subagents."
+description: "How agents handle long tasks: decomposition and planning, context management, long-term memory, and when to split work between an orchestrator and subagents."
 ---
 
 # Planning, memory and multi-agent setups
+
+Agents that work on long tasks need three things beyond a basic tool loop: a **plan** that breaks the task into steps, **memory** that keeps the right information in a limited context window, and sometimes **several agents** with separate roles. This chapter covers each and when it is worth the complexity.
 
 ## Where this fits
 

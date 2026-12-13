@@ -5,6 +5,8 @@ description: "Support vector machines (margins, hinge loss, kernels), k-nearest 
 
 # SVMs and k-nearest neighbors
 
+A **support vector machine (SVM)** separates classes with the boundary that has the widest margin, and kernels let it draw curved boundaries. **k-nearest neighbors (k-NN)** classifies a point by the labels of the closest training examples, and **naive Bayes** applies Bayes' rule with an independence assumption.
+
 ## Where this fits
 
 [Logistic regression](./linear-models#logistic-regression) draws a straight boundary between classes by maximizing likelihood. This chapter covers three other classic answers to "how should a classifier decide?", and each starts from a different idea:

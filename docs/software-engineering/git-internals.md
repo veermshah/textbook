@@ -5,6 +5,8 @@ description: "Git from the inside: blobs, trees and commits as a content-address
 
 # Git internals
 
+**Git** is a content-addressed store of snapshots: every file version (blob), directory (tree) and commit is saved under the hash of its contents, and branches are just named pointers to commits. Knowing this model makes merge, rebase and recovering lost work easy to reason about.
+
 ## Where this fits
 
 Most people learn Git as a list of commands, and it stays confusing because the commands are only a surface. Underneath is a small, elegant data structure. Once you see it, the commands become obvious, including the alarming ones: `rebase`, `reset`, detached HEAD.

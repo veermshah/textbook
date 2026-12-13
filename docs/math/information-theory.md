@@ -5,6 +5,8 @@ description: "Surprise, entropy, cross-entropy, KL divergence and mutual informa
 
 # Information theory basics
 
+**Information theory** measures information and uncertainty in bits. Its key quantities, **entropy**, **cross-entropy** and **KL divergence**, are why cross-entropy is the standard classification loss and how language models are scored by perplexity.
+
 ## Where this fits
 
 When a classifier or a language model is trained, the number being pushed down is almost always called **cross-entropy**. When a language model is evaluated, the number reported is often **perplexity**. When a decision tree picks a split, it maximizes **information gain**. When a model is distilled, or a policy is kept close to an older one, or a variational autoencoder is regularized, the tool is the **KL divergence**. All four come from one small theory, built on a single question: how surprised should you be?

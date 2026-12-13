@@ -1,6 +1,7 @@
 ---
 title: "CS 6313: Statistical Methods for Data Science"
-description: "Course page for CS 6313: links for estimation, testing and the bootstrap, plus inference for regression, one-way ANOVA and a short guide to R."
+description: "UT Dallas CS 6313 study guide: estimation, testing and the bootstrap, plus inference for regression, one-way ANOVA and a short guide to R."
+seoTitle: "CS 6313 Statistical Methods (UT Dallas): study guide"
 ---
 
 # CS 6313: Statistical Methods for Data Science

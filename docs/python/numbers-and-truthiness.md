@@ -5,6 +5,8 @@ description: "How Python treats truth values and numbers: truthiness of 0 and em
 
 # Numbers, truthiness and equality
 
+Python decides whether a value counts as true with **truthiness** rules: zero, empty containers and `None` are false. This chapter covers those rules along with floor versus true division, rounding and why floats should not be compared with `==`.
+
 ## Where this fits
 
 The [previous chapter](./references-and-copies) covered how names refer to objects. This one covers values: which values count as true, how division and rounding really behave, and when two numbers are equal. These rules look too basic to matter, and that is why they cause bugs. A memoized function that recomputes forever, a binary search that returns the wrong midpoint for negatives, an average that is off by one: each comes from a rule in this chapter.

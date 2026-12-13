@@ -5,6 +5,8 @@ description: "Vectors, dot products, norms, matrices as transformations, rank, e
 
 # Linear algebra for ML
 
+**Linear algebra** is the math of vectors and matrices. Almost every ML model is built from them, so ideas such as dot products, rank, eigenvectors and the singular value decomposition (SVD) explain how models and methods such as PCA work.
+
 ## Where this fits
 
 Machine learning stores everything as arrays of numbers. A data point is a vector. A dataset is a matrix with one row per example. A neural network layer multiplies a vector by a matrix and adds another vector. An embedding is a vector whose direction carries meaning, and "how similar are these two things?" becomes a dot product. Attention in a transformer is, mechanically, a table of dot products. If you can read a line such as $\mathbf{y} = W\mathbf{x} + \mathbf{b}$ and see what it does geometrically, most of ML notation stops being intimidating.

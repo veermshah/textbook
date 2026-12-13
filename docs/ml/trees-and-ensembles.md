@@ -5,6 +5,8 @@ description: "Decision trees from entropy and Gini impurity up, then why combini
 
 # Decision trees and ensembles
 
+A **decision tree** predicts by asking a sequence of yes-or-no questions about the features. **Ensembles** combine many trees: random forests average trees trained on resampled data, and boosting (AdaBoost, gradient boosting) adds trees one at a time to fix the previous ones' errors.
+
 ## Where this fits
 
 [Linear and logistic regression](./linear-models) assume the answer is a weighted sum of the features. That fails whenever features interact ("a link is suspicious only if the sender is unknown") or the effect of a feature is not a straight line. You can add interaction and polynomial features by hand, but you have to know which ones to add.

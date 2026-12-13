@@ -5,6 +5,8 @@ description: "How to turn intent into a specification precise enough for a perso
 
 # Writing specifications
 
+A **specification** states precisely what a piece of software must do, with examples, properties and interfaces, so that a person or an AI agent can implement it and anyone can check the result. This chapter shows how to write specs that remove ambiguity.
+
 ## Where this fits
 
 For most of the history of programming, writing the code was the slow part. With capable coding agents it is often the fast part. What stays slow, and stays yours, is deciding **what should be built** and **knowing whether what came back is right**. A specification is the bridge between those two: it states the intent precisely enough that an implementer can build it and a reviewer can check it. The implementer may be you next month, a teammate, or an agent that will do exactly what the words say and nothing that they leave out.

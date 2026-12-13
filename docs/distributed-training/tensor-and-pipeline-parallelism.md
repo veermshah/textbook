@@ -1,9 +1,11 @@
 ---
 title: "Tensor and pipeline parallelism"
-description: "How a linear layer and a transformer block are split across GPUs, how pipeline stages are scheduled with micro-batches, and where bubbles and memory costs come from."
+description: "How a linear layer and a transformer block are split across GPUs, how pipeline stages are scheduled with micro-batches, and where bubbles come from."
 ---
 
 # Tensor and pipeline parallelism
+
+**Tensor parallelism** splits individual weight matrices across GPUs so each computes part of every layer. **Pipeline parallelism** gives each GPU a consecutive group of layers and streams micro-batches through them, which leaves idle time called the pipeline bubble.
 
 ## Where this fits
 

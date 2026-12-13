@@ -5,6 +5,8 @@ description: "Static, dynamic and continuous batching for LLM serving, with a ru
 
 # Continuous batching and scheduling
 
+**Continuous batching** is the scheduling technique LLM servers use to keep the GPU busy: instead of waiting for a whole batch to finish, the server adds new requests and removes finished ones after every decoding step. This chapter compares it with static and dynamic batching.
+
 ## Where this fits
 
 [Prefill, decode and the KV cache](./prefill-and-decode) showed that a decode step at small batch size leaves most of the accelerator's arithmetic idle, so adding sequences to a step is nearly free. Batching is how a server collects that free capacity. This chapter is about **which requests run together in each step, and who decides**.

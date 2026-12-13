@@ -2,7 +2,14 @@
 // status: 'complete' | 'draft' | 'outline'
 export type Status = 'complete' | 'draft' | 'outline'
 export interface Chapter { slug: string; title: string; status: Status; topics?: string }
-export interface Part { dir: string; title: string; blurb: string; chapters: Chapter[] }
+// id: optional anchor for a part that shares its dir with another part (defaults to dir).
+export interface Part { dir: string; id?: string; title: string; blurb: string; chapters: Chapter[] }
+
+/** The part's anchor on the home page, unique even when two parts share a folder. */
+export const partId = (p: Part) => p.id ?? p.dir
+
+/** A chapter's name in lists (sidebar, home page). The undergraduate review pages drop the suffix their part title already says. */
+export const navTitle = (c: Chapter) => c.title.replace(/ \(UT Dallas\): exam review$/, '')
 
 // Part numbers are derived from position, so parts can be reordered without renumbering by hand.
 export const partLabel = (p: Part, i: number) => (p.dir === 'appendix' ? p.title : `Part ${i + 1}: ${p.title}`)
@@ -223,7 +230,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'coursework', title: 'Graduate coursework (UT Dallas MS CS)',
+    dir: 'coursework', title: 'UT Dallas graduate courses',
     blurb: 'One page per course: its topics, links to the chapters that teach them, and the course-specific material no other chapter covers.',
     chapters: [
       { slug: 'course-map', title: 'Course map: where each course lives in this book', status: 'complete', topics: 'Every graduate and undergraduate course, with the chapters that cover it' },
@@ -237,6 +244,29 @@ export const parts: Part[] = [
       { slug: 'cs-6364-artificial-intelligence', title: 'CS 6364: Artificial Intelligence', status: 'complete', topics: 'Search and games, constraint satisfaction, logic and planning, Bayes nets and HMMs' },
       { slug: 'cs-6375-machine-learning', title: 'CS 6375: Machine Learning', status: 'complete', topics: 'Course topics with links to the machine learning chapters; AdaBoost, EM derivation, learning theory basics' },
       { slug: 'cs-6384-computer-vision', title: 'CS 6384: Computer Vision', status: 'complete', topics: 'Course topics with links to the computer vision chapters; image formation and geometry' },
+    ],
+  },
+  {
+    dir: 'coursework', id: 'coursework-undergraduate', title: 'UT Dallas undergraduate courses',
+    blurb: 'One exam-review page per core undergraduate course: the definitions to know, the calculations to do by hand, and practice problems with worked answers, linked to the chapters that teach the ideas.',
+    chapters: [
+      { slug: 'cs-1337-computer-science-i', title: 'CS 1337 Computer Science I (UT Dallas): exam review', status: 'complete', topics: 'C++ arrays, searching and sorting, pointers and dynamic memory, C-strings, classes, the rule of three, operator overloading, inheritance, polymorphism, recursion, linked lists' },
+      { slug: 'cs-2305-discrete-math-i', title: 'CS 2305 Discrete Mathematics for Computing I (UT Dallas): exam review', status: 'complete', topics: 'Logic, proof methods, sets and functions, number theory, induction, counting, relations and partial orders, graphs and trees' },
+      { slug: 'cs-2336-computer-science-ii', title: 'CS 2336 Computer Science II (UT Dallas): exam review', status: 'complete', topics: 'Java references, inheritance and interfaces, exceptions, generics, collections, recursion, linked lists, stacks, queues, BSTs, hash tables, graphs, Big-O' },
+      { slug: 'cs-2340-computer-architecture', title: 'CS 2340 Computer Architecture (UT Dallas): exam review', status: 'complete', topics: 'Two\'s complement and IEEE 754, MIPS assembly and encoding, procedures and the stack, performance and Amdahl, datapath control, pipelining hazards, caches' },
+      { slug: 'cs-3305-discrete-math-ii', title: 'CS 3305 Discrete Mathematics for Computing II (UT Dallas): exam review', status: 'complete', topics: 'Linear recurrences, generating functions, the master theorem, inclusion-exclusion, posets and lattices, planarity and coloring, grammars and automata, CRT and RSA, groups' },
+      { slug: 'cs-3341-probability-and-statistics', title: 'CS 3341 Probability and Statistics in Computer Science and Software Engineering (UT Dallas): exam review', status: 'complete', topics: 'Probability rules, reliability, discrete and continuous distributions, CLT, simulation, Markov chains, Poisson processes, estimation, confidence intervals, tests, regression' },
+      { slug: 'cs-3345-data-structures', title: 'CS 3345 Data Structures (UT Dallas): exam review', status: 'complete', topics: 'Big-O and recurrences, stacks and queues, BSTs, AVL and B-trees, heaps, hashing, sorting, union-find, graph algorithms' },
+      { slug: 'cs-3354-software-engineering', title: 'CS 3354 Software Engineering (UT Dallas): exam review', status: 'complete', topics: 'Life cycle models, requirements, formal specification, UML, design patterns, testing and cyclomatic complexity, COCOMO and function points, QA and maintenance' },
+      { slug: 'cs-3377-systems-programming', title: 'CS 3377 Systems Programming in UNIX and Other Environments (UT Dallas): exam review', status: 'complete', topics: 'Permissions and links, shell scripting and redirection, make, C memory, file I/O, fork and exec, signals, threads, pipes, sockets' },
+      { slug: 'cs-4337-programming-language-paradigms', title: 'CS 4337 Programming Language Paradigms (UT Dallas): exam review', status: 'complete', topics: 'BNF and recursive descent, weakest preconditions, scoping and activation records, parameter passing, Scheme, Haskell, Prolog, language-based security' },
+      { slug: 'cs-4341-digital-logic', title: 'CS 4341 Digital Logic and Computer Design (UT Dallas): exam review', status: 'complete', topics: 'Boolean algebra, Karnaugh maps, muxes and decoders, adders and ALUs, flip-flops and timing, FSM design, memory and register transfer, Verilog' },
+      { slug: 'cs-4347-database-systems', title: 'CS 4347 Database Systems (UT Dallas): exam review', status: 'complete', topics: 'ER and EER mapping, relational algebra and calculus, SQL patterns, normalization and BCNF, indexing math, join costs, concurrency control, log recovery, security' },
+      { slug: 'cs-4348-operating-systems', title: 'CS 4348 Operating Systems Concepts (UT Dallas): exam review', status: 'complete', topics: 'Fork counting, scheduling metrics with arrivals, semaphores, banker safety and request algorithms, paging and TLB math, page replacement, disk scheduling, inode file sizes' },
+      { slug: 'cs-4349-advanced-algorithms', title: 'CS 4349 Advanced Algorithm Design and Analysis (UT Dallas): exam review', status: 'complete', topics: 'Asymptotic proofs, recurrences and the master theorem, divide and conquer, DP and greedy proofs, Huffman codes, shortest paths, network flow, 3-SAT to independent set' },
+      { slug: 'cs-4375-machine-learning', title: 'CS 4375 Introduction to Machine Learning (UT Dallas): exam review', status: 'complete', topics: 'Bias-variance, regression, information gain, naive Bayes, SVM margins, perceptron, backpropagation by hand, AdaBoost, k-means, PCA, PAC bounds, Q-learning' },
+      { slug: 'cs-4384-automata-theory', title: 'CS 4384 Automata Theory (UT Dallas): exam review', status: 'complete', topics: 'DFAs, NFA to DFA, regex conversions, minimization, pumping lemmas, CFGs and CNF, PDAs, Turing machines, decidability and reductions' },
+      { slug: 'cs-4390-computer-networks', title: 'CS 4390 Computer Networks (UT Dallas): exam review', status: 'complete', topics: 'Delay math, HTTP RTTs, sliding windows, TCP timeouts and congestion control, subnetting and fragmentation, link-state and distance-vector routing, CRC, MAC protocols' },
     ],
   },
   {

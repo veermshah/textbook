@@ -5,6 +5,8 @@ description: "Halving the search space with an invariant: exact search, leftmost
 
 # Binary search
 
+**Binary search** finds a target in a sorted array by comparing with the middle element and discarding the half that cannot contain it, which takes $O(\log n)$ steps. The same idea works on any yes-or-no condition that flips once, including searching for the answer to an optimization problem.
+
 ## Where this fits
 
 Searching an unsorted list means looking at every element: $O(n)$. If the list is **sorted** (see [Sorting](./sorting)), one comparison with the middle element tells you which half the target must be in, and the other half can be discarded without looking at it. Repeating that takes $O(\log n)$ steps. [Big-O](./big-o#growth-rates) showed what that means: about 20 steps for a million elements, about 30 for a billion.

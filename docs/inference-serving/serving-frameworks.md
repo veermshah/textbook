@@ -5,6 +5,8 @@ description: "What vLLM, SGLang, TGI, TensorRT-LLM and llama.cpp are each design
 
 # Serving frameworks
 
+An **LLM serving framework** is the software that runs a model behind an API, handling batching, KV cache memory and scheduling. This chapter compares vLLM, SGLang, TGI, TensorRT-LLM and llama.cpp and what each is designed for.
+
 ## Where this fits
 
 The other chapters of this part explain mechanisms: [prefill and decode](./prefill-and-decode), [continuous batching](./batching-and-scheduling), [paged KV memory](./paged-attention-and-vllm), [quantization](./quantization), [speculative decoding](./speculative-decoding) and the [latency and throughput models](./latency-and-throughput) that tie them together. Nobody implements all of that from scratch for a product. They pick a **serving framework** that packages the mechanisms, and then they operate it.

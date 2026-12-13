@@ -5,6 +5,8 @@ description: "Graphs from the ground up: representations, breadth-first and dept
 
 # Graphs: BFS, DFS and grids
 
+**Graph traversal** means visiting every node reachable from a start node. **Breadth-first search (BFS)** explores level by level and finds shortest paths in unweighted graphs; **depth-first search (DFS)** follows one path as deep as it can before backing up.
+
 ## Where this fits
 
 A **graph** is a set of things and a set of connections between pairs of them. It is the most general structure in this book: a [linked list](./linked-lists) is a graph where each node points to one other, and a [tree](./trees) is a connected graph with no cycles. Road maps, social networks, web links, course prerequisites, the squares of a game board and even the states of a puzzle are all graphs.

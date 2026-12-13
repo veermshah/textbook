@@ -5,6 +5,8 @@ description: "Mutexes, semaphores and condition variables, how they fix race con
 
 # Locks, races and deadlocks
 
+A **race condition** is a bug where the result depends on how threads happen to interleave. Locks (mutexes), semaphores and condition variables prevent races by controlling who may run a critical section, and a **deadlock** is what happens when threads wait on each other forever.
+
 ## Where this fits
 
 [Threads, processes and shared state](./threads-and-processes) showed the problem: when threads share memory, an unlucky interleaving can break an invariant. This chapter is the toolbox for preventing that. There are three classic synchronization primitives, and each answers a different question:

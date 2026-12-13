@@ -5,6 +5,8 @@ description: "Classical NLP in one chapter: tokens, n-gram language models, clas
 
 # Pre-transformer NLP
 
+**Natural language processing (NLP)** is the field of getting computers to work with human language. Before transformers it relied on n-gram language models, hand-built features with linear classifiers, word embeddings such as word2vec and recurrent networks, and many of those ideas still underlie modern LLMs.
+
 ## Where this fits
 
 Modern language models did not appear from nowhere. Their vocabulary (token, language model, perplexity, embedding, attention) was fixed by an earlier generation of methods, and each of those methods had a specific weakness that the next one repaired. This chapter walks that chain in order, because knowing what each step could not do is the fastest way to understand why a transformer is built the way it is:

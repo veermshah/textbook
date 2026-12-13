@@ -5,6 +5,8 @@ description: "How Python names refer to objects, why path[:] matters in backtrac
 
 # References, copies and mutation
 
+In Python, assignment binds a name to an object and never copies it. Two names can therefore share one list, and a change made through either name is visible through both. This chapter explains references, shallow and deep copies, and the bugs they cause.
+
 ## Where this fits
 
 This part is about the language the rest of the book is written in. Python is short and readable, but a handful of its rules cause bugs that are hard to see, even for experienced programmers. Most of those bugs come from one idea: **a variable in Python is a name that refers to an object, and several names can refer to the same object.** This chapter builds that model and then uses it to explain four classic traps: aliasing, forgetting to copy a path in backtracking, mutable default arguments, and augmented assignment.

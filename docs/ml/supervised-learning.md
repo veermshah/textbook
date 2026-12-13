@@ -5,6 +5,8 @@ description: "The supervised learning setup: train, validation and test sets, ov
 
 # Supervised learning, bias-variance and regularization
 
+**Supervised learning** trains a model on examples that come with the right answer so it can predict answers for new examples. The central difficulty is **overfitting**: doing well on training data but badly on new data, which this chapter explains through the bias-variance trade-off and regularization.
+
 ## Where this fits
 
 The programming chapters of this book are about writing programs where you state the rules. Machine learning flips that: you give the computer examples and it finds the rules. The machine learning chapters cover the classical version of that idea, which is still what most production ML is built on. [Deep learning](../deep-learning/backpropagation) and [large language models](../llms/transformers) use bigger models, but every concept in this chapter carries over unchanged.

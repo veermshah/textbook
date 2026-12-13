@@ -5,6 +5,8 @@ description: "Finite automata and regular languages, context-free grammars and p
 
 # Automata and computability
 
+**Automata theory** studies abstract machines and the languages they can recognize: finite automata for regular languages, pushdown automata for context-free languages, and Turing machines for everything computable. **Computability** asks which problems no algorithm can solve, such as the halting problem.
+
 ## Where this fits
 
 Most of computer science asks "how do we compute this, and how fast?". This chapter asks a prior question: **what can be computed at all, and how much machinery does it take?**

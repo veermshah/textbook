@@ -1,9 +1,12 @@
 ---
 title: "Backtracking"
 description: "Systematic search over a tree of choices: choose, explore, undo. Subsets, permutations, combinations, duplicates, pruning and constraint problems."
+seoTitle: "Backtracking: subsets, permutations and pruning"
 ---
 
 # Backtracking
+
+**Backtracking** is a search technique that builds a solution one choice at a time, explores each choice recursively and undoes it before trying the next (choose, explore, undo). It generates subsets, permutations and combinations and solves constraint problems such as N-Queens.
 
 ## Where this fits
 

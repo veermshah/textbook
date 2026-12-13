@@ -5,6 +5,8 @@ description: "Arithmetic intensity and the roofline model, with worked numbers f
 
 # The roofline model
 
+The **roofline model** predicts the best speed a kernel can reach on given hardware from its **arithmetic intensity**: the number of operations it performs per byte it moves. Below a threshold a kernel is memory-bound, above it compute-bound.
+
 ## Where this fits
 
 [GPU architecture and the memory hierarchy](./gpu-architecture) ended with a claim: most GPU operations are limited by memory bandwidth, not arithmetic. The roofline model is the tool that makes that claim quantitative. With two numbers about the hardware and two numbers about a kernel, it predicts an upper bound on the kernel's speed and tells you which resource sets the bound. That tells you what kind of optimization can help before you write any code.

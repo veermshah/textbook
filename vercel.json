@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run build",
+  "buildCommand": "(git rev-parse --is-shallow-repository | grep -q true && (git fetch --quiet --unshallow || git fetch --quiet --unshallow https://github.com/veermshah/textbook.git main)) 2>/dev/null; npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,

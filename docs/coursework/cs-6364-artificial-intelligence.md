@@ -1,6 +1,7 @@
 ---
 title: "CS 6364: Artificial Intelligence"
-description: "Course page for CS 6364: where its topics live in this book, plus A* search, alpha-beta pruning, constraint satisfaction, logic and Bayesian networks."
+description: "UT Dallas CS 6364 AI study guide: A* search, alpha-beta pruning, constraint satisfaction, logic, planning and Bayesian networks, linked to each chapter."
+seoTitle: "CS 6364 Artificial Intelligence (UT Dallas): study guide"
 ---
 
 # CS 6364: Artificial Intelligence

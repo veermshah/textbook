@@ -1,6 +1,7 @@
 ---
 title: "Course map: where each course lives in this book"
-description: "Every graduate and undergraduate course this book covers, with the chapters that teach each one."
+description: "Study guide map for UT Dallas CS courses: every graduate and undergraduate course this book covers, with the chapters that teach each one."
+seoTitle: "UT Dallas CS courses: study guide map by course"
 ---
 
 # Course map: where each course lives in this book
@@ -9,7 +10,7 @@ description: "Every graduate and undergraduate course this book covers, with the
 
 This book is organized by subject, not by course, so one course's material is usually spread over several chapters, and one chapter often serves several courses. This page is the index in the other direction: pick a course and find where its topics are taught.
 
-Each graduate course also has its own page in this section. Those pages map every course topic to a chapter and teach the course-specific material that no other chapter covers, such as parsing for a compiler course or B+ trees for a database course. Course numbers and titles are from the UT Dallas computer science catalog; topic lists follow the public course descriptions.
+Every course listed here also has its own page in this section. The graduate pages map each course topic to a chapter and teach the course-specific material that no other chapter covers, such as parsing for a compiler course or B+ trees for a database course. The undergraduate pages are exam reviews: the definitions to know, the calculations to do by hand, and practice problems with worked answers, each linked back to the chapters that teach the ideas. Course numbers and titles are from the UT Dallas computer science catalog; topic lists follow the public course descriptions.
 
 <figure>
 <svg viewBox="0 0 360 200" width="360" role="img" aria-label="Two layers. On the left, course pages. On the right, subject chapters. Lines run from each course page to several chapters, and several courses share some chapters.">
@@ -46,24 +47,27 @@ Each graduate course also has its own page in this section. Those pages map ever
 
 ## Undergraduate courses
 
-The undergraduate core is reviewed in the [Systems and theory](../systems-and-theory/computer-architecture-and-digital-logic) chapters and in the foundational chapters on math and algorithms.
+Each undergraduate course has an exam-review page, linked from the course name below. The ideas themselves are taught in the [Systems and theory](../systems-and-theory/computer-architecture-and-digital-logic) chapters and in the foundational chapters on math and algorithms; read those first, then drill on the review page.
 
-| Course | Where it is taught |
+| Course (exam review) | Where it is taught |
 |---|---|
-| CS 1337 Computer Science I, CS 2336 Computer Science II | [Software engineering and object-oriented design](../systems-and-theory/software-engineering), [Recursion and the call stack](../dsa/recursion) |
-| CS 2305 Discrete Mathematics for Computing I | [Discrete math and proofs](../math/discrete-math) |
-| CS 2340 Computer Architecture, CS 4341 Digital Logic and Computer Design | [Computer architecture and digital logic](../systems-and-theory/computer-architecture-and-digital-logic) |
-| CS 3341 Probability and Statistics in Computer Science and Software Engineering | [Probability](../math/probability), [Statistics](../math/statistics) |
-| CS 3345 Data Structures and Introduction to Algorithmic Analysis | The [data structures and algorithms chapters](../dsa/big-o), from Big-O through graphs |
-| CS 3354 Software Engineering | [Software engineering and object-oriented design](../systems-and-theory/software-engineering), [Testing strategy and verification](../software-engineering/testing-and-verification) |
-| CS 3377 Systems Programming in Unix and Other Environments | [Systems programming in Unix](../systems-and-theory/systems-programming) |
-| CS 4337 Programming Language Paradigms | [Programming language paradigms](../systems-and-theory/programming-language-paradigms) |
-| CS 4347 Database Systems | [SQL in practice](../system-design/sql-in-practice), [CS 6360: Database Design](./cs-6360-database-design) |
-| CS 4348 Operating Systems Concepts | [Operating systems](../systems-and-theory/operating-systems), [Threads, processes and shared state](../concurrency-networking/threads-and-processes), [Locks, races and deadlocks](../concurrency-networking/locks-races-deadlocks) |
-| CS 4349 Advanced Algorithm Design and Analysis | [Dynamic programming](../dsa/dynamic-programming), [Greedy algorithms and intervals](../dsa/greedy-and-intervals), [CS 6363](./cs-6363-algorithms) |
-| CS 4375 Introduction to Machine Learning | The [machine learning chapters](../ml/supervised-learning) |
-| CS 4384 Automata Theory | [Automata and computability](../systems-and-theory/automata-theory) |
-| CS 4390 Computer Networks | [TCP/IP, UDP and DNS](../concurrency-networking/tcp-ip-and-dns), [HTTP and TLS](../concurrency-networking/http-and-tls) |
+| [CS 1337 Computer Science I](./cs-1337-computer-science-i) | [Software engineering and object-oriented design](../systems-and-theory/software-engineering), [Recursion and the call stack](../dsa/recursion) |
+| [CS 2305 Discrete Mathematics for Computing I](./cs-2305-discrete-math-i) | [Discrete math and proofs](../math/discrete-math) |
+| [CS 2336 Computer Science II](./cs-2336-computer-science-ii) | [Software engineering and object-oriented design](../systems-and-theory/software-engineering), [Recursion and the call stack](../dsa/recursion) |
+| [CS 2340 Computer Architecture](./cs-2340-computer-architecture) | [Computer architecture and digital logic](../systems-and-theory/computer-architecture-and-digital-logic) |
+| [CS 3305 Discrete Mathematics for Computing II](./cs-3305-discrete-math-ii) | [Discrete math and proofs](../math/discrete-math), [Automata and computability](../systems-and-theory/automata-theory) |
+| [CS 3341 Probability and Statistics in Computer Science and Software Engineering](./cs-3341-probability-and-statistics) | [Probability](../math/probability), [Statistics](../math/statistics) |
+| [CS 3345 Data Structures and Foundations of Algorithmic Analysis](./cs-3345-data-structures) | The [data structures and algorithms chapters](../dsa/big-o), from Big-O through graphs |
+| [CS 3354 Software Engineering](./cs-3354-software-engineering) | [Software engineering and object-oriented design](../systems-and-theory/software-engineering), [Testing strategy and verification](../software-engineering/testing-and-verification) |
+| [CS 3377 Systems Programming in Unix and Other Environments](./cs-3377-systems-programming) | [Systems programming in Unix](../systems-and-theory/systems-programming) |
+| [CS 4337 Programming Language Paradigms](./cs-4337-programming-language-paradigms) | [Programming language paradigms](../systems-and-theory/programming-language-paradigms) |
+| [CS 4341 Digital Logic and Computer Design](./cs-4341-digital-logic) | [Computer architecture and digital logic](../systems-and-theory/computer-architecture-and-digital-logic) |
+| [CS 4347 Database Systems](./cs-4347-database-systems) | [SQL in practice](../system-design/sql-in-practice), [CS 6360: Database Design](./cs-6360-database-design) |
+| [CS 4348 Operating Systems Concepts](./cs-4348-operating-systems) | [Operating systems](../systems-and-theory/operating-systems), [Threads, processes and shared state](../concurrency-networking/threads-and-processes), [Locks, races and deadlocks](../concurrency-networking/locks-races-deadlocks) |
+| [CS 4349 Advanced Algorithm Design and Analysis](./cs-4349-advanced-algorithms) | [Dynamic programming](../dsa/dynamic-programming), [Greedy algorithms and intervals](../dsa/greedy-and-intervals), [CS 6363](./cs-6363-algorithms) |
+| [CS 4375 Introduction to Machine Learning](./cs-4375-machine-learning) | The [machine learning chapters](../ml/supervised-learning) |
+| [CS 4384 Automata Theory](./cs-4384-automata-theory) | [Automata and computability](../systems-and-theory/automata-theory) |
+| [CS 4390 Computer Networks](./cs-4390-computer-networks) | [TCP/IP, UDP and DNS](../concurrency-networking/tcp-ip-and-dns), [HTTP and TLS](../concurrency-networking/http-and-tls) |
 
 ## How to use this map
 

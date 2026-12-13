@@ -5,6 +5,8 @@ description: "The formal language of reinforcement learning: states, actions, re
 
 # Markov decision processes
 
+A **Markov decision process (MDP)** is the mathematical model of a reinforcement learning problem: an agent in a state picks an action, receives a reward and moves to a new state. The goal is a **policy** that maximizes total future reward, and the Bellman equations describe the value of each state under it.
+
 ## Where this fits
 
 Supervised learning ([Supervised learning, bias-variance and regularization](../ml/supervised-learning)) learns from examples that come with the right answer. Reinforcement learning (RL) is for problems where nobody can supply the right answer for each decision, but something can score how things turned out: the game was won, the robot stayed upright, the user preferred this response. The learner has to work out which of its many decisions deserved the credit.

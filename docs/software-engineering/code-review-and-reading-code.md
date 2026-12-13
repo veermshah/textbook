@@ -5,6 +5,8 @@ description: "How to find your way around unfamiliar code, what to look for when
 
 # Code review and reading large codebases
 
+**Code review** is reading someone else's change to find bugs and design problems before it merges. This chapter covers how to navigate an unfamiliar codebase quickly, what to look for in a review, and the design principles that keep code maintainable.
+
 ## Where this fits
 
 Programmers have always read far more code than they write. With coding agents the ratio tilts further: producing a five-hundred-line change takes minutes, and somebody still has to understand it before it is merged. Reading, navigating and judging code is becoming the core of the job.

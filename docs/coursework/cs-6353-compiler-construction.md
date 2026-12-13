@@ -1,6 +1,7 @@
 ---
 title: "CS 6353: Compiler Construction"
-description: "How a compiler works end to end: lexing with DFAs, LL and LR parsing, ASTs, type checking, intermediate code, classic optimizations and code generation."
+description: "UT Dallas CS 6353 study guide: lexing with DFAs, LL and LR parsing, ASTs, type checking, intermediate code, classic optimizations and code generation."
+seoTitle: "CS 6353 Compiler Construction (UT Dallas): study guide"
 ---
 
 # CS 6353: Compiler Construction

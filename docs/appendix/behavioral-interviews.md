@@ -5,6 +5,8 @@ description: "A short guide to behavioral interviews: STAR stories, building a s
 
 # Behavioral interviews
 
+A **behavioral interview** asks about past situations to judge how you work with people, handle failure and make decisions. The standard tool is a set of prepared stories told in the STAR format: situation, task, action, result.
+
 ## Where this fits
 
 Technical rounds test what you know. Behavioral rounds test how you work: how you handle conflict, failure, ambiguity and other people. The interviewer's assumption is that past behavior predicts future behavior, so nearly every question is a request for a specific true story. This page gives a structure for telling those stories and for the three questions that appear in almost every interview.

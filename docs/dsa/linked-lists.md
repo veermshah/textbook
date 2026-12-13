@@ -5,6 +5,8 @@ description: "Nodes and pointers: what linked lists cost, pointer rewiring, dumm
 
 # Linked lists
 
+A **linked list** is a chain of nodes where each node stores a value and a pointer to the next node. Inserting or removing next to a known node is constant time, but reaching the k-th node means walking from the head.
+
 ## Where this fits
 
 An [array](./arrays-and-hashing) keeps its elements side by side in memory. That makes access by index instant and makes inserting in the middle slow, because everything after the insertion point has to shift. A **linked list** makes the opposite trade. Each element lives in its own small object, a **node**, that also stores a reference to the next node. Elements can be anywhere in memory. Inserting or removing next to a node you already hold is $O(1)$, because you only change a couple of references. Finding the $i$-th element is $O(n)$, because the only way to get there is to follow the chain.

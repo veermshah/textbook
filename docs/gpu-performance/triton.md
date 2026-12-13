@@ -1,9 +1,11 @@
 ---
 title: "Writing kernels with Triton"
-description: "Triton's block-program model for GPU kernels: program ids, masked loads, fusion, tiling and autotuning, with a NumPy emulation and guidance on when to write one."
+description: "Triton's block-program model for GPU kernels: program ids, masked loads, fusion, tiling and autotuning, with a NumPy emulation and when to write a kernel."
 ---
 
 # Writing kernels with Triton
+
+**Triton** is a Python-based language and compiler for writing GPU kernels. Instead of programming individual threads as in CUDA, you write a program for one block of data and Triton handles the thread-level details, which makes custom fused kernels much easier to write.
 
 ## Where this fits
 

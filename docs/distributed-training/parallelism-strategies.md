@@ -1,9 +1,11 @@
 ---
 title: "Parallelism strategies"
-description: "Why training is distributed, and how data, tensor, pipeline and expert parallelism split the work, what each communicates, and how they combine into 3D parallelism."
+description: "Why training is distributed, how data, tensor, pipeline and expert parallelism split the work, what each communicates, and how they combine into 3D parallelism."
 ---
 
 # Parallelism strategies
+
+**Distributed training** spreads one model's training across many GPUs when it is too slow or too large for one. The four main strategies split different things: **data parallelism** splits the batch, **tensor parallelism** splits each layer, **pipeline parallelism** splits the stack of layers and **expert parallelism** splits mixture-of-experts layers.
 
 ## Where this fits
 

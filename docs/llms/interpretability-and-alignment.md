@@ -5,6 +5,8 @@ description: "Looking inside language models (probes, attribution, the residual 
 
 # Interpretability and alignment
 
+**Interpretability** tries to understand what computations happen inside a neural network, using tools such as probes, sparse autoencoders and circuit analysis. **Alignment** is the problem of making a model reliably do what its developers and users intend.
+
 ## Where this fits
 
 The earlier chapters on language models explain how a transformer is built ([Transformers in detail](./transformers)), how it is trained ([Tokenization, pretraining and scaling](./tokenization-and-pretraining), [Fine-tuning](./fine-tuning)) and how its outputs are measured ([Evaluation and RAG](./evaluation-and-rag)). None of that tells you **what the trained network is actually doing inside**, or whether what it learned is what you wanted it to learn. Those are the two questions of this chapter.

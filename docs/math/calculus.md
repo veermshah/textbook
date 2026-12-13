@@ -5,6 +5,8 @@ description: "Derivatives, the chain rule, partial derivatives, gradients, Jacob
 
 # Calculus for ML
 
+**Calculus** measures how a quantity changes when its inputs change. For machine learning the key tools are derivatives, gradients and the chain rule, because training a model means following the gradient of the loss downhill.
+
 ## Where this fits
 
 Training a model means adjusting millions of numbers so that a loss gets smaller. The only practical way to know **which way** to adjust each number is to ask how the loss would change if that number were nudged slightly. That question is the definition of a derivative. Everything about training neural networks, from gradient descent to backpropagation, is the derivative applied at scale.

@@ -5,6 +5,8 @@ description: "Why caching subproblem answers turns exponential recursion into po
 
 # Dynamic programming
 
+**Dynamic programming (DP)** solves a problem by breaking it into overlapping subproblems and storing each subproblem's answer so it is computed only once. It turns many exponential recursive searches into polynomial-time algorithms, written either top-down with memoization or bottom-up as a table.
+
 ## Where this fits
 
 [Backtracking](./backtracking) explores a tree of decisions. Often that tree contains the same sub-question again and again: "what is the best I can do with the items from index 5 onward and 7 units of capacity left?" is the same question no matter which decisions led there. **Dynamic programming (DP)** is the observation that you only need to answer each distinct sub-question once. Store the answer, and the exponential tree collapses into a table whose size is the number of distinct sub-questions.

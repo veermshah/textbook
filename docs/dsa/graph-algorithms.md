@@ -5,6 +5,8 @@ description: "Dijkstra, topological sort, union-find and minimum spanning trees,
 
 # Graphs: shortest paths, ordering and connectivity
 
+Beyond traversal, four classic graph algorithms come up constantly: **Dijkstra's algorithm** for shortest paths with nonnegative weights, **topological sort** for ordering tasks with dependencies, **union-find** for tracking connected components, and **minimum spanning trees** for connecting all nodes at least cost.
+
 ## Where this fits
 
 [Graphs: BFS, DFS and grids](./graph-traversal) answered "what can I reach?" and "how many edges away is it?". Real graphs carry more structure, and four classic algorithms handle it:

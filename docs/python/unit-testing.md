@@ -5,6 +5,8 @@ description: "Testing in Python: plain assert, unittest and pytest, how to choos
 
 # Unit testing in Python
 
+A **unit test** checks that one function returns the expected output for chosen inputs. This chapter covers plain `assert`, `unittest` and `pytest`, how to choose test cases, and how to test a fast solution against a slow brute-force one.
+
 ## Where this fits
 
 The earlier chapters in this part explained how Python behaves. This one is about proving that your own code behaves the way you think it does. Every code sample in this book is checked by tests, and the same habit is what makes real software safe to change. A unit test is verification written down: a small piece of code that calls your function with a known input and checks the output. This chapter covers the three tools you will meet in Python, from lightest to heaviest: the `assert` statement, the `unittest` module and `pytest`. It also covers the harder skill, which is choosing what to test.

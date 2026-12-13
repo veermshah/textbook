@@ -5,6 +5,8 @@ description: "A working method for training neural networks: sanity checks, over
 
 # Training in practice and debugging
 
+Training a neural network in practice is a debugging process: most failures are silent and show up only as a loss that does not fall. This chapter gives a working method, from overfitting one batch and checking gradients to reading learning curves.
+
 ## Where this fits
 
 The previous three chapters covered the parts: [how gradients are computed](./backpropagation), [how they are used](./training-techniques), and [how networks are shaped](./architectures). This chapter is about putting the parts together and finding out why it does not work, because the first time it usually does not.

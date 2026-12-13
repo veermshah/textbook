@@ -5,6 +5,8 @@ description: "How convolutional networks see: filters, CNN building blocks, ResN
 
 # CNNs, detection and segmentation
 
+A **convolutional neural network (CNN)** recognizes images by sliding small learned filters across them, so the same pattern detector works anywhere in the picture. This chapter builds CNNs up from convolution and then uses them for classification, object detection and segmentation.
+
 ## Where this fits
 
 Computer vision asks a program to say **what is in an image**. Since 2012 the answer has been to stop designing visual features by hand and let a deep network learn them from labeled examples. This chapter follows the recognition half of a graduate computer vision course (CS 6384 Computer Vision at UT Dallas). It covers the three core tasks, in order of how detailed the output is:

@@ -1,6 +1,7 @@
 ---
 title: "CS 6384: Computer Vision"
-description: "Course page for CS 6384: a map to the vision chapters, plus image formation and geometry: the pinhole camera, homographies, epipolar geometry and stereo."
+description: "UT Dallas CS 6384 Computer Vision study guide: a map to the vision chapters, plus the pinhole camera, homographies, epipolar geometry and stereo."
+seoTitle: "CS 6384 Computer Vision (UT Dallas): study guide"
 ---
 
 # CS 6384: Computer Vision

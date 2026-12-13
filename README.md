@@ -38,6 +38,13 @@ python3 scripts/run_code.py dsa    # one part
 
 Use the fence `python-norun` only for snippets that are meant to fail.
 
+## Search metadata
+
+- `docs/.vitepress/seo.ts` adds JSON-LD to every page (WebSite, Book, Person, and per chapter an Article/LearningResource, a BreadcrumbList and, where the practice answers extract cleanly, an FAQPage), and renders a 1200x630 social card per page into `og/` at build time (Inter fonts in `docs/.vitepress/og/fonts`, OFL).
+- `lastUpdated` is on, so pages and `sitemap.xml` carry git commit dates. The Vercel build command unshallows the clone first so the dates are real.
+- An optional `seoTitle` in the frontmatter replaces the `<title>` without changing the heading or the slug (used for the coursework pages, for example "CS 6375 Machine Learning (UT Dallas): study guide").
+- `robots.txt` lives in the portfolio repo (crawlers only read it at the domain root); it lists this book's sitemap.
+
 ## AI-readable copies and the tutor skill
 
 - The build also writes `llms.txt`, `llms-full.txt` and a plain `.md` copy of every page (see `docs/.vitepress/llms.ts`).

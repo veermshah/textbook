@@ -5,6 +5,8 @@ description: "Time complexity of everyday Python operations on lists, dicts, set
 
 # What common operations cost
 
+Every Python operation has a time cost, and some that look cheap are linear, such as `x in list`, `list.pop(0)` and repeated string concatenation. This chapter lists the costs of common operations on lists, dicts, sets, deques and strings so you can analyze real code.
+
 ## Where this fits
 
 Complexity analysis ([Big-O and complexity analysis](../dsa/big-o)) counts steps. To count them you need to know what a line of Python actually costs, and Python hides a lot behind short syntax: `x in items`, `items.pop(0)` and `s += ch` each look like one step and can each be a full pass over the data. This chapter is the price list. It is the reference behind question 4, "wrong data structure", of the [optimization checklist](../dsa/optimizing-code).

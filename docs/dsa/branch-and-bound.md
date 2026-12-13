@@ -5,6 +5,8 @@ description: "Skipping most of an exponential search without losing the best ans
 
 # Branch and bound and pruning
 
+**Branch and bound** finds the exact best answer to an optimization problem without exploring every possibility. It searches a tree of partial solutions, bounds the best result each subtree could still contain, and discards any subtree whose bound cannot beat the best complete answer found so far.
+
 ## Where this fits
 
 [Backtracking](./backtracking) walks a tree of decisions. For "find the best ..." problems that tree usually has an exponential number of nodes, and most of them are hopeless long before they are complete. **Pruning** means not walking into a subtree at all. **Branch and bound** is the most important kind of pruning for optimization problems: keep the best complete answer found so far, compute an optimistic estimate of what a subtree could achieve, and skip the subtree when even the optimistic estimate cannot beat what you already have.

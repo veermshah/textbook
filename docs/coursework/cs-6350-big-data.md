@@ -1,6 +1,7 @@
 ---
 title: "CS 6350: Big Data Management and Analytics"
-description: "Course page for CS 6350: HDFS, MapReduce, Spark RDDs, DataFrames and Spark SQL, shuffles and partitioning, stream processing and large-scale ML."
+description: "UT Dallas CS 6350 Big Data study guide: HDFS, MapReduce, Spark RDDs, DataFrames and Spark SQL, partitioning, stream processing and large-scale ML."
+seoTitle: "CS 6350 Big Data (UT Dallas): study guide"
 ---
 
 # CS 6350: Big Data Management and Analytics

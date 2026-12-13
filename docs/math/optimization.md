@@ -5,6 +5,8 @@ description: "Convexity, gradient descent and why it works, learning rate effect
 
 # Optimization basics
 
+**Optimization** means finding the input that minimizes (or maximizes) a function. Training a machine learning model is optimization of the loss, and the main tool is **gradient descent** with variants such as SGD, momentum and Adam.
+
 ## Where this fits
 
 Almost every machine learning method has the same outline: write down a number that measures how wrong the model is (the **loss**), then search for the parameters that make that number as small as possible. The first half is modeling. The second half is **optimization**, and it is the subject of this chapter.

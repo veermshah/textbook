@@ -5,6 +5,8 @@ description: "A method for finding the real bottleneck in ML code: correct GPU t
 
 # Profiling ML workloads
 
+**Profiling** measures where a program actually spends its time instead of guessing. For ML workloads that means timing GPU work correctly, telling compute-bound, memory-bound and overhead-bound code apart, and reading profiler traces to find the real bottleneck.
+
 ## Where this fits
 
 The earlier chapters in this group built a model of the machine: what the hardware is ([GPU architecture and the memory hierarchy](./gpu-architecture)), what bounds a kernel's speed ([The roofline model](./roofline-model)), how kernels run ([CUDA basics](./cuda-basics)), and two major levers ([Writing kernels with Triton](./triton), [Mixed precision and numerics](./mixed-precision)). A model of the machine tells you what *could* be slow. Profiling tells you what *is* slow in the program in front of you. Without it, optimization effort lands on whatever is most interesting, which is rarely what is most expensive.

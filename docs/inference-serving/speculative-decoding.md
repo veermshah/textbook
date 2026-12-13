@@ -5,6 +5,8 @@ description: "Draft-then-verify decoding: the acceptance rule and why it is exac
 
 # Speculative decoding in practice
 
+**Speculative decoding** speeds up LLM generation by letting a small fast draft model propose several tokens and having the large model verify them all in one pass. A careful acceptance rule makes the output distribution exactly the same as the large model's.
+
 ## Where this fits
 
 [Prefill, decode and the KV cache](./prefill-and-decode) found two facts about decode that look like pure bad news. Tokens come out one at a time, each needing a full pass over the weights. And at small batch that pass is limited by memory bandwidth, so most of the accelerator's arithmetic sits idle.

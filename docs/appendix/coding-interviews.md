@@ -5,6 +5,8 @@ description: "A short guide to coding interviews: what is scored, a 45-minute ti
 
 # Coding interviews: process and communication
 
+In a **coding interview** you solve an algorithm problem in about 45 minutes while explaining your thinking out loud. This appendix covers what is scored, how to use the time, and a routine that works on any problem.
+
 ## Where this fits
 
 The rest of this book is about knowing things. This appendix is about showing what you know in 45 minutes with someone watching. A coding interview is a work sample: the interviewer watches you solve a small problem and uses that to guess what working with you is like. The knowledge comes from [Python, in depth](../python/references-and-copies) and [data structures and algorithms](../dsa/big-o). This page covers the process.

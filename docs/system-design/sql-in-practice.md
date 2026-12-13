@@ -5,6 +5,8 @@ description: "Runnable SQL: joins, GROUP BY and HAVING, subqueries and CTEs, win
 
 # SQL in practice
 
+**SQL** is the language for querying relational databases. This chapter works through it with runnable examples: joins, `GROUP BY`, subqueries and CTEs, window functions, `NULL` logic, indexes and query plans, and transactions with their isolation levels.
+
 ## Where this fits
 
 [System design fundamentals](./fundamentals#databases-sql-and-nosql) treats a relational database as a box with properties: transactions, indexes, replicas. This chapter opens the box from the user's side. It is about writing queries that return the right rows, reading a query plan to see why one is slow, and using transactions so that concurrent users do not corrupt each other's work.

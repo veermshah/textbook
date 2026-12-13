@@ -1,9 +1,12 @@
 ---
 title: "Clustering"
 description: "Unsupervised grouping from the ground up: k-means and why it converges, hierarchical clustering and dendrograms, Gaussian mixtures and the EM algorithm."
+seoTitle: "Clustering: k-means, hierarchical clustering and GMMs"
 ---
 
 # Clustering
+
+**Clustering** groups unlabeled data points so that points in the same group are similar. This chapter covers **k-means**, **hierarchical clustering** and **Gaussian mixture models** fitted with the EM algorithm.
 
 ## Where this fits
 

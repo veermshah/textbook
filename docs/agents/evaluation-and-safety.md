@@ -1,9 +1,11 @@
 ---
 title: "Evaluating agents, safety and prompt injection"
-description: "How to measure agents (task success, reliability, trajectories), why prompt injection is unsolved, the defenses that hold up, and how to work safely with coding agents."
+description: "How to measure agents (task success, reliability, trajectories), why prompt injection is unsolved, which defenses hold up, and how to run coding agents safely."
 ---
 
 # Evaluating agents, safety and prompt injection
+
+Evaluating an agent means measuring whether it completes tasks reliably, not only whether single answers look right. **Prompt injection** is the main safety problem: instructions hidden in content the agent reads can hijack it, so safe agents rely on least privilege, isolation and human review rather than on the model refusing.
 
 ## Where this fits
 

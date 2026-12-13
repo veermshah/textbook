@@ -5,6 +5,8 @@ description: "TTFT, TPOT and tokens per second per GPU as simple models, with SL
 
 # Latency and throughput models
 
+LLM serving performance is described by a few numbers: **time to first token (TTFT)**, **time per output token (TPOT)** and **throughput** in tokens per second. This chapter turns them into simple models for setting latency targets, planning capacity and estimating cost per token.
+
 ## Where this fits
 
 The earlier chapters of this part each explained one mechanism: the two phases of generation and their bottlenecks ([Prefill, decode and the KV cache](./prefill-and-decode)), how requests share a step ([Continuous batching and scheduling](./batching-and-scheduling)), how memory is managed ([Paged attention and vLLM](./paged-attention-and-vllm)), and two ways to cut the cost of decode ([Quantization methods](./quantization), [Speculative decoding in practice](./speculative-decoding)).

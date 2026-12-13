@@ -5,6 +5,8 @@ description: "Why network shape matters: convolutions for images, recurrent netw
 
 # CNNs, RNNs and attention
 
+A network's **architecture** builds assumptions about the data into its shape: **CNNs** for images share weights across positions, **RNNs and LSTMs** for sequences carry a hidden state through time, and **attention** lets every position look directly at every other.
+
 ## Where this fits
 
 The [multilayer perceptron](./backpropagation) treats its input as a flat list of numbers with no structure. Every input is wired to every hidden unit, and the network has to discover from data alone that neighboring pixels are related or that word order matters. It can do that in principle. In practice it needs far too many parameters and far too much data.

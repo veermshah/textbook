@@ -1,9 +1,11 @@
 ---
 title: "Dynamic programming: policy and value iteration"
-description: "Solving a known MDP exactly: policy evaluation, the policy improvement theorem, policy iteration, value iteration, why they converge, and a gridworld you can run."
+description: "Solving a known MDP exactly: policy evaluation, the policy improvement theorem, policy iteration, value iteration, why they converge, and a runnable gridworld."
 ---
 
 # Dynamic programming: policy and value iteration
+
+In reinforcement learning, **dynamic programming** means computing the best policy exactly when the environment's transition probabilities and rewards are known. **Policy iteration** alternates evaluating and improving a policy; **value iteration** repeatedly applies the Bellman optimality update.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "What makes deep networks trainable: SGD, momentum, Adam, Xavier an
 
 # Optimizers, initialization, normalization and regularization
 
+Deep networks only train well with the right supporting techniques: optimizers such as SGD with momentum and **Adam**, careful **weight initialization**, **normalization** layers, and regularizers such as dropout and weight decay. This chapter explains what each one fixes.
+
 ## Where this fits
 
 [Backpropagation](./backpropagation) gives the gradient of the loss with respect to every weight. In principle that is all you need: step downhill and repeat. In practice, a deep network trained with plain gradient descent from a careless starting point usually does not train at all. The loss sits still, or becomes NaN, or creeps down a thousand times more slowly than it should.

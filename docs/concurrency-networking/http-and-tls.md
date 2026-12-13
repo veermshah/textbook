@@ -5,6 +5,8 @@ description: "HTTP semantics, how HTTP/1.1, HTTP/2 and HTTP/3 differ, the TLS 1.
 
 # HTTP and TLS
 
+**HTTP** is the request and response protocol of the web, and **TLS** is the encryption layer that turns it into HTTPS by authenticating the server with a certificate and agreeing on keys. This chapter covers HTTP/1.1, HTTP/2 and HTTP/3 and the TLS 1.3 handshake.
+
 ## Where this fits
 
 [TCP/IP, UDP and DNS](./tcp-ip-and-dns) ended with a reliable byte stream between two programs. This chapter covers what the web sends over that stream. **HTTP** is the request-response protocol behind browsers, REST APIs, model-serving endpoints and most service-to-service calls. **TLS** is the layer that makes the connection private and authenticated, turning HTTP into HTTPS. The chapter closes by putting this whole part together into one story: everything that happens between typing a URL and seeing a page.

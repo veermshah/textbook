@@ -7,12 +7,15 @@ For anyone (human or agent) writing chapters. One chapter is one Markdown file a
 ```
 ---
 title: "Chapter title exactly as in chapters.ts"
-description: "One sentence, under 160 characters, for search engines."
+description: "One sentence, 70 to 160 characters, for search engines."
+seoTitle: "Optional <title> under 60 characters, worded the way people search"
 ---
 
 # Chapter title
 
 <StatusBadge status="draft" />      (only for a Draft; use status="outline" for a placeholder; omit when complete)
+
+Lead: 1 to 3 plain sentences that say what the topic is ("A heap is ..."). Search and AI answer engines quote this paragraph.
 
 ## Where this fits        why it matters, links to earlier chapters
 ## ...teaching sections   ground up, small worked examples

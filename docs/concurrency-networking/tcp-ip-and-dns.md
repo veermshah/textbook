@@ -5,6 +5,8 @@ description: "How data crosses the internet: layers and encapsulation, IP addres
 
 # TCP/IP, UDP and DNS
 
+**TCP/IP** is the layered set of protocols that moves data across the internet: IP routes packets between machines, TCP turns them into a reliable ordered byte stream and UDP sends them without guarantees. **DNS** translates names such as example.com into IP addresses.
+
 ## Where this fits
 
 The first half of this part was about doing many things at once on one machine. The second half is about talking to other machines. Almost everything you build, a web app, a model-serving endpoint, a database client, an agent calling a tool, is two programs exchanging bytes over a network. When it is slow, or hangs, or fails one time in a thousand, the explanation is usually in this chapter.

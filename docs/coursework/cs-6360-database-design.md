@@ -1,6 +1,7 @@
 ---
 title: "CS 6360: Database Design"
-description: "Course page for CS 6360: ER modeling, relational algebra, functional dependencies and normal forms, B+ trees, query optimization, locking and recovery."
+description: "UT Dallas CS 6360 Database Design study guide: ER modeling, relational algebra, normal forms, B+ trees, query optimization, locking and recovery."
+seoTitle: "CS 6360 Database Design (UT Dallas): study guide"
 ---
 
 # CS 6360: Database Design

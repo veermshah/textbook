@@ -27,7 +27,7 @@ The parts are listed in a sensible reading order, but you do not have to go stra
 |---|---|
 | Programming and algorithms | Python, in depth, then Data structures and algorithms in order. Read the discrete math chapter alongside, and Software engineering whenever you like. |
 | Machine learning and AI | Math first (probability, linear algebra, calculus), then Machine learning, Deep learning, Large language models and Modern agentic AI in order. Reinforcement learning, NLP and Computer vision follow Deep learning. GPUs, Distributed training and LLM inference are for when you care how it runs. |
-| Systems | Systems and theory, then Concurrency and networking, then System design. The database and big data chapters in Graduate coursework fit here too. |
+| Systems | Systems and theory, then Concurrency and networking, then System design. The database and big data pages in the UT Dallas graduate courses fit here too. |
 
 <figure>
 <div class="diagram-scroll">
@@ -73,7 +73,7 @@ The parts are listed in a sensible reading order, but you do not have to go stra
   </g>
 </svg>
 </div>
-<figcaption>Solid arrows mean "read this first". Dashed arrows mean "helps, but not required". Software engineering and Graduate coursework draw on all of these.</figcaption>
+<figcaption>Solid arrows mean "read this first". Dashed arrows mean "helps, but not required". Software engineering and the UT Dallas course pages draw on all of these.</figcaption>
 </figure>
 
 ## What each part assumes
@@ -97,7 +97,8 @@ The parts are listed in a sensible reading order, but you do not have to go stra
 | System design | Hashing, trees and queues from the algorithms part. Concurrency and networking helps |
 | Systems and theory | Python, in depth. Some exposure to C helps |
 | Concurrency and networking | Python, in depth. The operating systems chapter helps |
-| Graduate coursework | Varies by chapter; each one says what it builds on |
+| UT Dallas graduate courses | Varies by chapter; each one says what it builds on |
+| UT Dallas undergraduate courses | The chapters each review page links to; read those first |
 | Appendix: Interview skills | Nothing. It is short and stands alone |
 
 ## Conventions

@@ -5,6 +5,8 @@ description: "The GIL, threading, multiprocessing and asyncio compared, with thr
 
 # Concurrency in Python
 
+Python offers three ways to do work concurrently: **threads** (limited by the GIL for CPU-bound code), **processes** (true parallelism, at the cost of copying data) and **asyncio** (one thread, many coroutines). This chapter compares them and shows when to pick each.
+
 ## Where this fits
 
 The earlier chapters in this part were about ideas that apply everywhere: [threads and processes](./threads-and-processes), [locks](./locks-races-deadlocks) and [event loops](./async-and-event-loops). Python adds one fact of its own that changes which tool you pick: in the standard interpreter, only one thread executes Python code at a time. This chapter explains that fact, then turns the three models into a decision you can make quickly, and covers the two patterns you will use most: worker pools and producer-consumer queues.

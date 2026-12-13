@@ -1,9 +1,11 @@
 ---
 title: "Trees and binary search trees"
-description: "Trees from first principles: structure and height, the traversals and why they work, recursion patterns, binary search trees, balance, and lowest common ancestors."
+description: "Trees from first principles: structure and height, traversals and why they work, recursion patterns, binary search trees, balance and lowest common ancestors."
 ---
 
 # Trees and binary search trees
+
+A **tree** is a hierarchy of nodes in which every node except the root has exactly one parent. A **binary search tree** keeps smaller keys in the left subtree and larger keys in the right, so search, insert and delete take time proportional to the tree's height.
 
 ## Where this fits
 

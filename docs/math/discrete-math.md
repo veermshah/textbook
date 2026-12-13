@@ -5,6 +5,8 @@ description: "Logic, proofs, induction, sets, counting, sums and recurrences: th
 
 # Discrete math and proofs
 
+**Discrete math** is the math of separate, countable things: logic, sets, counting, sums and recurrences, plus the proof techniques (such as induction) used to show that an algorithm is correct and to analyze its running time.
+
 ## Where this fits
 
 The [data structures and algorithms chapters](../dsa/big-o) ask you to make two kinds of claims about code: "this is correct" and "this takes $O(n \log n)$ time". Both are mathematical claims, and discrete math is the toolkit for making them precisely. Logic tells you what a statement actually says and what its negation is. Induction is how you prove that a loop or a recursion works for every input size. Counting tells you how many subsets, permutations or paths a search might visit, which is where bounds such as $2^n$ and $n!$ come from. Recurrences turn "this function calls itself twice on half the input" into a running time.

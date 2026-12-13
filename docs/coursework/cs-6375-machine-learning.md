@@ -1,6 +1,7 @@
 ---
 title: "CS 6375: Machine Learning"
-description: "Course page for CS 6375: a map to the machine learning chapters, plus PAC learning, VC dimension, why AdaBoost works and the derivation of EM."
+description: "UT Dallas CS 6375 Machine Learning study guide: a map to the ML chapters, plus PAC learning, VC dimension, why AdaBoost works and the derivation of EM."
+seoTitle: "CS 6375 Machine Learning (UT Dallas): study guide"
 ---
 
 # CS 6375: Machine Learning

@@ -1,9 +1,11 @@
 ---
 title: "Scaling efficiency and fault tolerance"
-description: "Strong and weak scaling, where efficiency is lost, stragglers, failure rates at scale, the optimal checkpoint interval, and the failure modes of large training jobs."
+description: "Strong and weak scaling, where efficiency is lost, stragglers, failure rates at scale, the optimal checkpoint interval, and how large training jobs fail."
 ---
 
 # Scaling efficiency and fault tolerance
+
+**Scaling efficiency** measures how much faster training gets as GPUs are added; communication and stragglers keep it below perfect. **Fault tolerance** is how a long training job survives hardware failures, mainly by checkpointing at the right interval and restarting quickly.
 
 ## Where this fits
 

@@ -5,6 +5,8 @@ description: "A curated list of 164 LeetCode problems grouped by pattern, each w
 
 # Problems to know by heart
 
+A curated list of 164 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
+
 ## Where this fits
 
 The other chapters in this part teach techniques. This one is the practice list that goes with them: 164 problems, grouped by the pattern that solves them, each with a link, its difficulty, the one idea that unlocks it and the complexity of the standard solution. It draws on three well-known public lists, the Blind 75, the Grind 75 and the NeetCode 150, which overlap heavily. A few problems were added because other chapters of this book work through them in detail.

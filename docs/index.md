@@ -1,6 +1,7 @@
 ---
 title: "Veer's Field Guide to CS, ML and AI"
 description: "A free online textbook by Veer Mickey Shah: math, algorithms, machine learning, LLMs, agents and system design, explained from the ground up."
+seoTitle: "Veer's Field Guide to CS, ML and AI: a free online textbook"
 aside: false
 titleTemplate: false
 ---
@@ -23,7 +24,7 @@ The parts build on each other, but each chapter can be read on its own.
 - **Machine learning:** classical ML, deep learning, how GPUs and distributed training make it run, and reinforcement learning.
 - **Language models:** how LLMs work, how they are served, and how agents are built on top of them. Natural language processing and computer vision give the wider context.
 - **Systems:** system design, operating systems and architecture, concurrency and networking.
-- **Graduate coursework** collects course material that does not fit elsewhere (AI, databases, compilers, algorithm theory, big data, statistics) and maps each course to its chapters.
+- **UT Dallas courses:** the graduate course pages collect material that does not fit elsewhere (AI, databases, compilers, algorithm theory, big data, statistics), and the undergraduate pages are exam reviews for the core CS courses. The [course map](./coursework/course-map) links each course to its chapters.
 - **The appendix** is a short guide to interview skills. The rest of the book is the substance; the appendix is about showing it.
 
 ## How each chapter works
