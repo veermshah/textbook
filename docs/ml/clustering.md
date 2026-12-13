@@ -17,7 +17,7 @@ This chapter covers three methods that build on each other:
 2. **Hierarchical clustering:** no need to pick the number of clusters up front. Build a tree of nested groupings and cut it where you like.
 3. **Gaussian mixture models (GMMs):** each cluster is a bell-shaped blob with its own shape, and each point belongs to every cluster with some probability. Fitted with the **EM algorithm**, which turns out to be a soft version of k-means.
 
-**Course mapping.** k-means, hierarchical clustering, mixture models and EM are units of CS 4375 (Introduction to Machine Learning) and CS 6375 (Machine Learning). A fuller EM derivation is planned in [Machine Learning (CS 6375): course extras](../coursework/cs-6375-machine-learning).
+**Course mapping.** k-means, hierarchical clustering, mixture models and EM are units of CS 4375 (Introduction to Machine Learning) and CS 6375 (Machine Learning). For a full derivation of EM, see [Deriving EM](../coursework/cs-6375-machine-learning#deriving-em) in the Machine Learning (CS 6375) course page.
 
 ## k-means
 
@@ -459,7 +459,7 @@ Take a GMM and impose two restrictions: every component has the same spherical c
 - **Choosing $k$.** Likelihood always improves with more components, so penalize complexity. The Bayesian information criterion, $\text{BIC} = p \ln n - 2 \ln \hat{L}$ with $p$ parameters, is the usual choice (lower is better). Held-out log-likelihood also works.
 - **More than clustering.** A fitted GMM is a density estimate. Points with very low density under the model are candidate anomalies, and you can sample new points from it.
 
-EM is far more general than mixtures. It applies to any model with latent variables, including hidden Markov models (see [Sequence labeling and parsing](../coursework/cs-6320-natural-language-processing)).
+EM is far more general than mixtures. It applies to any model with latent variables, including hidden Markov models (see [Hidden Markov models and Baum-Welch](../nlp/pre-transformer-nlp#hidden-markov-models) in Pre-transformer NLP).
 
 ## Other methods worth knowing
 

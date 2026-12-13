@@ -18,7 +18,7 @@ A **decision tree** takes the opposite approach. It makes no assumption about th
 
 Gradient-boosted trees remain the usual first choice for tabular data, so this chapter is as practical as it is conceptual.
 
-**Course mapping.** Decision trees, bagging, random forests and boosting are units of CS 4375 (Introduction to Machine Learning) and CS 6375 (Machine Learning). A more detailed treatment of AdaBoost is planned in [Machine Learning (CS 6375): course extras](../coursework/cs-6375-machine-learning).
+**Course mapping.** Decision trees, bagging, random forests and boosting are units of CS 4375 (Introduction to Machine Learning) and CS 6375 (Machine Learning). For why AdaBoost works, as stagewise minimization of exponential loss, see [Why AdaBoost works](../coursework/cs-6375-machine-learning#why-adaboost-works) in the Machine Learning (CS 6375) course page.
 
 ## Decision trees
 
