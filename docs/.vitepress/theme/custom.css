@@ -110,3 +110,9 @@
 }
 .vp-doc a.download-button:hover { background: var(--vp-c-brand-2); color: #fff; }
 .vp-doc a.download-link { font-family: var(--book-font-sans); font-size: 15px; display: inline-block; padding: 12px 0; }
+
+/* KaTeX keeps a 1px, absolutely positioned MathML copy of every formula for screen readers. Inside a
+   box that scrolls sideways (a wide table, a wide display formula) that copy escaped the box's
+   clipping, because the box was not its containing block, and made the whole page scroll sideways
+   on phones. Making the scrolling boxes positioned keeps it inside. */
+.vp-doc table, .vp-doc .katex-display, .vp-doc .diagram-scroll { position: relative; }

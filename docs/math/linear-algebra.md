@@ -440,7 +440,7 @@ $$
 Applying $A$ repeatedly multiplies each eigen-direction by $\lambda_i^k$. The direction with the largest $\lvert \lambda \rvert$ grows fastest and eventually dominates. This one observation explains:
 
 - **Power iteration and PageRank.** Repeatedly multiplying any starting vector by $A$ converges to the top eigenvector.
-- **Markov chains.** The long-run distribution is the eigenvector of the transition matrix with eigenvalue 1.
+- **Markov chains.** The long-run distribution is the eigenvector of the transition matrix with eigenvalue 1. Markov chains, stationary distributions and PageRank are treated fully in [Bayesian inference, Markov chains and MCMC](./bayesian-inference#markov-chains).
 - **Exploding and vanishing gradients.** Backpropagating through many layers multiplies by many matrices. Factors larger than 1 blow up, and factors smaller than 1 die out (see [Neural networks and backpropagation](../deep-learning/backpropagation)).
 - **Gradient descent speed.** The eigenvalues of the Hessian set the largest stable learning rate and the convergence speed (see [Optimization basics](./optimization)).
 
@@ -709,6 +709,413 @@ residual = ys - design @ coef
 assert np.allclose(design.T @ residual, 0.0)            # the error is orthogonal to every column
 ```
 
+## Numerical linear algebra: solving systems on a real computer
+
+Everything above treated numbers as exact. A computer stores each number in 64 bits, and that changes which formulas are safe to use. Two methods that are identical on paper can differ by ten digits of accuracy in code. This section is about the methods that libraries such as `np.linalg` actually run, why they were chosen, and how to tell when the answer cannot be trusted whatever method you use.
+
+### Floating point in one paragraph
+
+A double-precision float keeps about 16 significant decimal digits ([Mixed precision and numerics](../gpu-performance/mixed-precision) explains the bit layout). Every arithmetic operation rounds its result to the nearest representable number, a relative error of at most about $1.1 \times 10^{-16}$. The gap between 1 and the next float, $2^{-52} \approx 2.2 \times 10^{-16}$, is called **machine epsilon**. So no computed result is better than about 16 digits, and the real question is how much an algorithm *amplifies* the tiny errors made at each step. Good algorithms keep them at the $10^{-16}$ level. Bad ones multiply them by huge factors.
+
+### Do not invert: factor and solve
+
+The formula $\mathbf{x} = A^{-1}\mathbf{b}$ is the right way to think and the wrong way to compute. Three reasons:
+
+- **Cost.** Solving one system by factorization (below) costs about $\tfrac{2}{3}n^3$ arithmetic operations. Computing $A^{-1}$ amounts to solving $n$ systems, one per column of the identity, and costs about $2n^3$: three times as much, before the extra multiplication by $\mathbf{b}$.
+- **Accuracy.** A solver finds an $\hat{\mathbf{x}}$ whose **residual** $A\hat{\mathbf{x}} - \mathbf{b}$ is at rounding level. Going through a computed inverse adds a second round of rounding errors, and the residual can be many orders of magnitude larger. (The error in $\mathbf{x}$ itself is often similar for the two, because on a hard problem the condition number, discussed below, dominates both.)
+- **Structure.** If $A$ is sparse (mostly zeros) or banded, its factors can stay sparse, but $A^{-1}$ is usually completely dense. A sparse matrix with a million rows fits in memory. Its inverse, with $10^{12}$ entries, does not.
+
+The standard hard test case is the **Hilbert matrix**, $H_{ij} = 1/(i + j - 1)$, whose columns are very nearly dependent.
+
+```python
+assert 0.1 + 0.2 != 0.3                                   # each literal is rounded to the nearest double
+machine_eps = np.finfo(np.float64).eps
+assert machine_eps == 2.0 ** -52 and 1.0 + machine_eps / 2 == 1.0
+
+def hilbert(n):
+    """The n x n Hilbert matrix, H[i, j] = 1 / (i + j + 1) with 0-based indices."""
+    idx = np.arange(n)
+    return 1.0 / (idx[:, None] + idx[None, :] + 1.0)
+
+def relative_residual(A, x, b):
+    return np.linalg.norm(A @ x - b) / (np.linalg.norm(A) * np.linalg.norm(x))
+
+H10 = hilbert(10)
+x_known = np.ones(10)
+b_h = H10 @ x_known
+
+x_by_solve = np.linalg.solve(H10, b_h)
+x_by_inverse = np.linalg.inv(H10) @ b_h
+res_solve = relative_residual(H10, x_by_solve, b_h)
+res_inverse = relative_residual(H10, x_by_inverse, b_h)
+assert res_solve < 1e-15                                  # solve: residual at rounding level
+assert res_inverse > 100 * res_solve                      # inverse-then-multiply: far larger residual
+
+# A tiny residual does not mean x is right. Here x is wrong in about the fifth digit,
+# for a reason no algorithm can fix: the condition number (below) is about 1.6e13.
+err_solve = np.linalg.norm(x_by_solve - x_known) / np.linalg.norm(x_known)
+assert 1e-9 < err_solve < 1e-2
+assert np.linalg.cond(H10) > 1e13
+```
+
+### LU with partial pivoting
+
+**Gaussian elimination** is the method from school: subtract multiples of the first equation from the others to eliminate the first unknown, then repeat on the smaller system, until the matrix is upper triangular. The **LU factorization** is the same process with a record kept. The multipliers go into a lower-triangular matrix $L$ with ones on its diagonal, the triangular result is $U$, and $A = LU$.
+
+Triangular systems are easy, which is the point. With $A = LU$, solving $A\mathbf{x} = \mathbf{b}$ splits into $L\mathbf{y} = \mathbf{b}$ (**forward substitution**: the first equation has one unknown, the second then has one new unknown, and so on) and $U\mathbf{x} = \mathbf{y}$ (**back substitution**, the same from the bottom up). Each costs about $n^2$ operations, against $\tfrac{2}{3}n^3$ for the factorization. So factor once and reuse: a thousand right-hand sides cost one factorization plus a thousand cheap triangular solves. That reuse is everything an explicit inverse offers, at a third of the price.
+
+**Why pivoting matters.** Elimination divides by the diagonal entry it is working on, the **pivot**. A zero pivot stops the method, and a tiny pivot is worse because nothing visibly fails. Take
+
+$$
+\begin{bmatrix} 10^{-20} & 1 \\ 1 & 1 \end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} =
+\begin{bmatrix} 1 \\ 2 \end{bmatrix},
+\qquad \text{true solution very close to } (1, 1).
+$$
+
+Eliminating with the pivot $10^{-20}$ uses the multiplier $10^{20}$, and the new second row contains $1 - 10^{20}$, which rounds to $-10^{20}$. The original entry 1 has been wiped out, and the computed answer is $(0, 1)$. The matrix itself is harmless (its condition number is about 2.6). The algorithm caused the damage. **Partial pivoting** prevents it: before each elimination step, swap in the row with the largest entry in the current column, so that every multiplier is at most 1 in size. The swaps are recorded in a permutation matrix $P$, giving $PA = LU$. This is what `np.linalg.solve` runs.
+
+The determinant comes for free: $\det A = \pm \prod_i U_{ii}$, with a minus sign when the number of row swaps is odd.
+
+```python
+def lu_factor(A):
+    """PA = LU by Gaussian elimination with partial pivoting. O(n^3) time, O(n^2) space.
+    Returns (perm, L, U, swaps) with A[perm] == L @ U."""
+    U = np.array(A, dtype=float)
+    n = len(U)
+    L = np.eye(n)
+    perm = np.arange(n)
+    swaps = 0
+    for k in range(n - 1):
+        p = k + int(np.argmax(np.abs(U[k:, k])))          # largest entry in column k, on or below the diagonal
+        if p != k:
+            U[[k, p]] = U[[p, k]]
+            L[[k, p], :k] = L[[p, k], :k]
+            perm[[k, p]] = perm[[p, k]]
+            swaps += 1
+        for i in range(k + 1, n):
+            L[i, k] = U[i, k] / U[k, k]                   # the multiplier, at most 1 in size
+            U[i, k:] -= L[i, k] * U[k, k:]
+    return perm, L, np.triu(U), swaps
+
+def forward_substitution(L, b):
+    """Solve L y = b for lower-triangular L, top row first. O(n^2)."""
+    y = np.zeros(len(b))
+    for i in range(len(b)):
+        y[i] = (b[i] - L[i, :i] @ y[:i]) / L[i, i]
+    return y
+
+def back_substitution(U, y):
+    """Solve U x = y for upper-triangular U, bottom row first. O(n^2)."""
+    x = np.zeros(len(y))
+    for i in range(len(y) - 1, -1, -1):
+        x[i] = (y[i] - U[i, i + 1:] @ x[i + 1:]) / U[i, i]
+    return x
+
+def lu_solve(factors, b):
+    perm, L, U, _ = factors
+    return back_substitution(U, forward_substitution(L, b[perm]))
+
+nla_rng = np.random.default_rng(0)
+A_lu = nla_rng.normal(size=(6, 6))
+lu_factors = lu_factor(A_lu)
+perm_lu, L_lu, U_lu, swaps_lu = lu_factors
+assert np.allclose(A_lu[perm_lu], L_lu @ U_lu)            # PA = LU
+assert np.allclose(L_lu, np.tril(L_lu)) and np.abs(L_lu).max() <= 1.0
+for _ in range(3):                                        # one factorization, many right-hand sides
+    rhs_k = nla_rng.normal(size=6)
+    assert np.allclose(lu_solve(lu_factors, rhs_k), np.linalg.solve(A_lu, rhs_k))
+assert np.isclose((-1) ** swaps_lu * np.prod(np.diag(U_lu)), np.linalg.det(A_lu))
+
+# The tiny-pivot system, eliminated by hand with no row swap.
+A_tiny = np.array([[1e-20, 1.0], [1.0, 1.0]])
+b_tiny = np.array([1.0, 2.0])
+multiplier = A_tiny[1, 0] / A_tiny[0, 0]                  # 1e20
+u22 = A_tiny[1, 1] - multiplier * A_tiny[0, 1]            # 1 - 1e20 rounds to -1e20: the 1 is lost
+x2_bad = (b_tiny[1] - multiplier * b_tiny[0]) / u22
+x1_bad = (b_tiny[0] - A_tiny[0, 1] * x2_bad) / A_tiny[0, 0]
+assert (x1_bad, x2_bad) == (0.0, 1.0)                     # x1 is completely wrong
+assert np.linalg.cond(A_tiny) < 3                         # although the problem is well-conditioned
+assert np.allclose(lu_solve(lu_factor(A_tiny), b_tiny), [1.0, 1.0])   # with the swap: correct
+```
+
+### Cholesky: the factorization for positive definite matrices
+
+When $A$ is symmetric positive definite (covariance matrices, kernel matrices, $X^{\top}X$ with independent columns, Hessians at a strict minimum), elimination can exploit the symmetry. The **Cholesky factorization** writes
+
+$$
+A = L L^{\top}, \qquad L \text{ lower triangular with a positive diagonal.}
+$$
+
+It costs about $\tfrac{1}{3}n^3$ operations, half of LU, and needs **no pivoting**: positive definiteness bounds the entries of $L$ (each row satisfies $\sum_k L_{ik}^2 = A_{ii}$), so nothing can blow up. The algorithm computes one column at a time, and each diagonal entry is the square root of what is left of $A_{jj}$ after removing the part explained by earlier columns.
+
+That square root doubles as a test. The quantity under it is positive at every step exactly when $A$ is positive definite, so **attempting a Cholesky factorization is the standard way to check positive definiteness**, cheaper and more reliable than computing eigenvalues. When it fails on a matrix that should be positive definite in theory (a covariance matrix with duplicated or nearly duplicated rows, say), the usual repair is **jitter**: add a small multiple of the identity, $A + \epsilon I$, which raises every eigenvalue by $\epsilon$.
+
+Where it appears:
+
+- **Sampling a multivariate Gaussian.** If $\Sigma = LL^{\top}$ and $\mathbf{z}$ is standard normal, then $\boldsymbol{\mu} + L\mathbf{z}$ has covariance $\Sigma$ (see [the multivariate normal](./distributions#the-multivariate-normal)).
+- **Gaussian processes.** Fitting and predicting need solves with a kernel matrix and its log-determinant, and both come from one Cholesky factor, since $\log\det A = 2\sum_i \log L_{ii}$. See [Gaussian processes and Bayesian optimization](../ml/gaussian-processes).
+- **The normal equations.** $A^{\top}A$ is symmetric positive definite when $A$ has independent columns, so Cholesky is the fast way to solve them. The next subsection explains when that is unwise.
+
+```python
+def cholesky_lower(A):
+    """A = L L^T for symmetric positive definite A. O(n^3) time (about n^3 / 3 operations).
+    Raises ValueError if a pivot is not positive, which means A is not positive definite."""
+    n = len(A)
+    L = np.zeros((n, n))
+    for j in range(n):
+        pivot = A[j, j] - L[j, :j] @ L[j, :j]
+        if pivot <= 0.0:
+            raise ValueError("matrix is not positive definite")
+        L[j, j] = np.sqrt(pivot)
+        for i in range(j + 1, n):
+            L[i, j] = (A[i, j] - L[i, :j] @ L[j, :j]) / L[j, j]
+    return L
+
+def is_positive_definite(A):
+    try:
+        cholesky_lower(A)
+        return True
+    except ValueError:
+        return False
+
+B_spd = nla_rng.normal(size=(8, 5))
+A_spd = B_spd.T @ B_spd + 0.1 * np.eye(5)                 # symmetric positive definite
+L_chol = cholesky_lower(A_spd)
+assert np.allclose(L_chol @ L_chol.T, A_spd) and np.allclose(L_chol, np.linalg.cholesky(A_spd))
+rhs_spd = nla_rng.normal(size=5)
+x_chol = back_substitution(L_chol.T, forward_substitution(L_chol, rhs_spd))   # two triangular solves
+assert np.allclose(x_chol, np.linalg.solve(A_spd, rhs_spd))
+assert np.isclose(2 * np.log(np.diag(L_chol)).sum(), np.linalg.slogdet(A_spd)[1])
+
+assert is_positive_definite(A_spd)
+assert not is_positive_definite(np.array([[1.0, 2.0], [2.0, 1.0]]))    # eigenvalues 3 and -1
+
+# A kernel matrix with a repeated input is only positive SEMIdefinite: Cholesky breaks down.
+pts = np.array([0.0, 0.5, 0.5, 1.0])
+K_rbf = np.exp(-0.5 * (pts[:, None] - pts[None, :]) ** 2)
+assert not is_positive_definite(K_rbf)
+assert is_positive_definite(K_rbf + 1e-8 * np.eye(4))                  # jitter restores it
+```
+
+### QR and least squares done properly
+
+The **QR factorization** writes a matrix as $A = QR$, with $Q$ having orthonormal columns and $R$ upper triangular. For a tall $m \times n$ matrix the "thin" version has $Q$ of size $m \times n$ and $R$ of size $n \times n$. The columns of $Q$ are an orthonormal basis for the column space of $A$.
+
+**Gram-Schmidt** is the obvious way to build it: take the columns in order, subtract from each its projections onto the $\mathbf{q}$ vectors found so far, and normalize what remains. In floating point the classical version loses orthogonality badly when columns are nearly dependent. Subtracting nearly equal vectors leaves mostly rounding error, and every later column is then projected against directions that are slightly wrong. **Modified Gram-Schmidt** computes each projection coefficient from the partly reduced vector instead of the original column, which is the same algebra and much more accurate, but still not at rounding level. Libraries use **Householder reflections** instead: each step applies one mirror reflection, itself an orthogonal matrix, chosen to zero out a column below the diagonal. A product of exactly orthogonal operations stays orthogonal to machine precision. The cost for an $m \times n$ matrix is about $2mn^2 - \tfrac{2}{3}n^3$ operations.
+
+**Least squares via QR.** The [normal equations](#least-squares-solving-systems-with-no-exact-solution) $A^{\top}A\mathbf{x} = A^{\top}\mathbf{b}$ are correct mathematics and risky numerics, because forming $A^{\top}A$ **squares the condition number** (defined just below): the singular values of $A^{\top}A$ are $\sigma_i^2$, so the ratio of largest to smallest is squared too. A problem that should lose 5 digits loses 10. Substituting $A = QR$ avoids the product entirely:
+
+$$
+A^{\top}A\mathbf{x} = A^{\top}\mathbf{b}
+\;\Longrightarrow\; R^{\top}Q^{\top}Q R\,\mathbf{x} = R^{\top}Q^{\top}\mathbf{b}
+\;\Longrightarrow\; R\,\mathbf{x} = Q^{\top}\mathbf{b},
+$$
+
+one back substitution, working with the condition number of $A$ itself. The normal equations with Cholesky are about twice as fast when $m$ is much larger than $n$, and they are fine for well-conditioned problems. When $A$ is rank-deficient or nearly so, even QR needs care, and the most robust tool is the [SVD](#the-singular-value-decomposition): invert only the singular values above a threshold and treat the rest as zero. That gives the minimum-norm solution, and it is what `np.linalg.lstsq` and `np.linalg.pinv` do.
+
+```python
+def gram_schmidt(A, modified):
+    """Orthonormalize the columns of A. O(m n^2). Classical GS takes every coefficient from
+    the ORIGINAL column; modified GS takes it from the running remainder."""
+    m, n = A.shape
+    Q = np.zeros((m, n))
+    for j in range(n):
+        v = A[:, j].copy()
+        for i in range(j):
+            coeff = Q[:, i] @ (v if modified else A[:, j])
+            v -= coeff * Q[:, i]
+        Q[:, j] = v / np.linalg.norm(v)
+    return Q
+
+def orthogonality_loss(Q):
+    return np.linalg.norm(Q.T @ Q - np.eye(Q.shape[1]))
+
+H8 = hilbert(8)                                           # nearly dependent columns
+loss_classical = orthogonality_loss(gram_schmidt(H8, modified=False))
+loss_modified = orthogonality_loss(gram_schmidt(H8, modified=True))
+loss_householder = orthogonality_loss(np.linalg.qr(H8)[0])
+assert loss_classical > 1.0                               # the "orthonormal" columns are nothing of the kind
+assert loss_modified < 1e-3 * loss_classical              # far better, still well above rounding level
+assert loss_householder < 1e-14                           # orthogonal to machine precision
+
+# Least squares: fit a degree-7 polynomial at 50 points. The exact coefficients are all ones.
+ts = np.linspace(0.0, 1.0, 50)
+V_poly = np.vander(ts, 8, increasing=True)
+coef_true = np.ones(8)
+y_poly = V_poly @ coef_true
+cond_V = np.linalg.cond(V_poly)                           # about 1e5
+assert np.isclose(np.linalg.cond(V_poly.T @ V_poly), cond_V ** 2, rtol=1e-2)   # squared: about 1e10
+
+coef_normal = np.linalg.solve(V_poly.T @ V_poly, V_poly.T @ y_poly)    # normal equations
+Q_v, R_v = np.linalg.qr(V_poly)                                        # thin QR (Householder)
+coef_qr = back_substitution(R_v, Q_v.T @ y_poly)                       # solve R x = Q^T y
+err_normal = np.linalg.norm(coef_normal - coef_true)
+err_qr = np.linalg.norm(coef_qr - coef_true)
+assert err_qr < 1e-7 and err_normal > 100 * err_qr                     # QR keeps far more digits
+```
+
+### The condition number: when no algorithm can save you
+
+The Hilbert example had a residual of $10^{-16}$ and an error in the fifth digit. The explanation is a property of the matrix, not of the solver. The **condition number** is
+
+$$
+\kappa(A) = \frac{\sigma_{\max}}{\sigma_{\min}} = \lVert A \rVert \, \lVert A^{-1} \rVert ,
+$$
+
+the ratio of the largest to the smallest singular value (the two forms agree because the largest stretch of $A^{-1}$ is $1/\sigma_{\min}$). It is 1 for an orthogonal matrix and infinite for a singular one.
+
+**What it bounds.** Perturb the right-hand side: $A\mathbf{x} = \mathbf{b}$ and $A(\mathbf{x} + \delta\mathbf{x}) = \mathbf{b} + \delta\mathbf{b}$. Subtracting gives $\delta\mathbf{x} = A^{-1}\delta\mathbf{b}$, so $\lVert \delta\mathbf{x} \rVert \le \lVert \delta\mathbf{b} \rVert / \sigma_{\min}$. Also $\lVert \mathbf{b} \rVert = \lVert A\mathbf{x} \rVert \le \sigma_{\max}\lVert \mathbf{x} \rVert$, so $1/\lVert \mathbf{x} \rVert \le \sigma_{\max} / \lVert \mathbf{b} \rVert$. Multiplying the two inequalities:
+
+$$
+\frac{\lVert \delta\mathbf{x} \rVert}{\lVert \mathbf{x} \rVert} \;\le\; \kappa(A)\, \frac{\lVert \delta\mathbf{b} \rVert}{\lVert \mathbf{b} \rVert}.
+$$
+
+A relative error in the data can be amplified by up to $\kappa$ in the answer, and a similar bound holds for errors in $A$. Since the data are rounded to about $10^{-16}$ on entry, the **rule of thumb** is that solving a system loses about $\log_{10}\kappa$ of the 16 digits. For the $10 \times 10$ Hilbert matrix, $\kappa \approx 10^{13}$ leaves three or four.
+
+Geometrically, an ill-conditioned $2 \times 2$ system is a pair of nearly parallel lines: a tiny shift of one line moves the intersection a long way. The code below shifts one right-hand side by $10^{-4}$ and the solution jumps from $(1, 1)$ to $(0, 2)$.
+
+**Conditioning versus stability.** These are two separate things, and the two failures in this section are one of each.
+
+- **Conditioning** belongs to the *problem*: how sensitive the true answer is to the input. Nothing done after the data are stored can undo it.
+- **Stability** belongs to the *algorithm*. An algorithm is **backward stable** if the answer it returns is the exact answer to a slightly different problem, with the input changed by a relative amount near $10^{-16}$. LU with partial pivoting (in practice), Cholesky and Householder QR are all backward stable. Elimination without pivoting is not: it wrecked a problem with $\kappa \approx 2.6$.
+
+Put together: error in the answer $\lesssim \kappa \times$ (backward error). A backward stable method on an ill-conditioned problem gives a tiny residual and a possibly poor $\mathbf{x}$, which is the best that is possible. An unstable method can give a poor answer to an easy problem.
+
+**What to do about ill-conditioning.**
+
+- **Rescale.** Columns in wildly different units (metres next to nanometres) inflate $\kappa$ artificially. Standardizing features often removes most of it.
+- **Regularize.** Replacing $A^{\top}A$ by $A^{\top}A + \lambda I$ lifts every eigenvalue by $\lambda$, capping the condition number at $(\sigma_{\max}^2 + \lambda)/(\sigma_{\min}^2 + \lambda)$. This is ridge regression ([Linear models](../ml/linear-models)), and jitter is the same trick.
+- **Change the formulation.** Use QR instead of the normal equations, an orthogonal polynomial basis instead of raw powers, or a truncated SVD that discards the directions the data cannot determine.
+
+The same number governs iterative methods: gradient descent on a quadratic needs a number of steps proportional to the condition number of the Hessian, as shown in [Optimization basics](./optimization#many-dimensions-conditioning-and-the-zigzag).
+
+```python
+A_c = np.array([[1.0, 1.0], [1.0, 1.0001]])               # two nearly parallel lines
+sing_c = np.linalg.svd(A_c, compute_uv=False)
+kappa_c = sing_c[0] / sing_c[-1]
+assert np.isclose(kappa_c, np.linalg.cond(A_c)) and 3e4 < kappa_c < 5e4
+
+b_c = np.array([2.0, 2.0001])                             # exact solution (1, 1)
+db_c = np.array([0.0, 1e-4])                              # nudge one right-hand side
+x_c = np.linalg.solve(A_c, b_c)
+dx_c = np.linalg.solve(A_c, b_c + db_c) - x_c
+rel_in = np.linalg.norm(db_c) / np.linalg.norm(b_c)
+rel_out = np.linalg.norm(dx_c) / np.linalg.norm(x_c)
+assert np.allclose(x_c, [1.0, 1.0]) and np.allclose(x_c + dx_c, [0.0, 2.0])
+assert rel_out > 1e4 * rel_in                             # amplified more than ten-thousand-fold
+assert rel_out <= kappa_c * rel_in                        # and never by more than the condition number
+```
+
+### Power iteration: eigenvectors from matrix-vector products
+
+For a large matrix, a full eigendecomposition ($O(n^3)$) is out of reach and usually unnecessary: you want the top eigenvector or the top few. **Power iteration** gets them using nothing except products $A\mathbf{v}$. Start from a random vector and repeat: multiply by $A$, normalize.
+
+**Why it converges, and how fast.** Let $A$ be diagonalizable with eigenvalues ordered $\lvert\lambda_1\rvert > \lvert\lambda_2\rvert \ge \cdots$ and eigenvectors $\mathbf{q}_i$. Write the start as $\mathbf{v}_0 = \sum_i c_i \mathbf{q}_i$. After $k$ multiplications,
+
+$$
+A^k \mathbf{v}_0 = \sum_i c_i \lambda_i^k \mathbf{q}_i
+= \lambda_1^k \Big( c_1 \mathbf{q}_1 + \sum_{i \ge 2} c_i \Big(\frac{\lambda_i}{\lambda_1}\Big)^{k} \mathbf{q}_i \Big).
+$$
+
+Every unwanted component shrinks relative to the first by its own ratio each step, and the slowest is $\lvert\lambda_2/\lambda_1\rvert$. So the direction error falls like $\lvert\lambda_2/\lambda_1\rvert^k$: a ratio of 0.5 gains a digit every three or four steps, and a ratio of 0.999 needs thousands. A random start has $c_1 \ne 0$ with probability 1.
+
+The eigenvalue estimate is the **Rayleigh quotient** $\mathbf{v}^{\top}A\mathbf{v} / \mathbf{v}^{\top}\mathbf{v}$, the value of $\lambda$ that best fits $A\mathbf{v} \approx \lambda\mathbf{v}$. For a symmetric matrix its error is the *square* of the direction error, so it converges like $\lvert\lambda_2/\lambda_1\rvert^{2k}$, which the code checks.
+
+**More than one vector.** *Deflation* subtracts the found component, $A - \lambda_1\mathbf{q}_1\mathbf{q}_1^{\top}$ for symmetric $A$, and runs again. *Orthogonal iteration* is tidier: iterate a block of $k$ vectors at once and re-orthonormalize with a QR factorization after every multiplication, so they converge to the top $k$ eigenvectors instead of all collapsing onto the first. Run with $k = n$ and rearranged, orthogonal iteration becomes the **QR algorithm**, which (with shifts and other refinements) is how dense eigenvalue routines work. The **Lanczos** method uses the same matrix-vector products but keeps all the iterates and extracts the best estimates from the whole subspace they span, and is the standard choice for large sparse symmetric matrices.
+
+**Uses.** [PageRank](./bayesian-inference#pagerank-the-web-as-a-markov-chain) is power iteration on a web-sized transition matrix. The largest Hessian eigenvalue of a neural network's loss, which sets [the largest stable learning rate](./optimization#the-general-rule-the-limit-is-set-by-curvature), is estimated the same way from Hessian-vector products, without ever forming the Hessian. And the spectral norm $\sigma_{\max}(A)$ is the square root of the top eigenvalue of $A^{\top}A$, so it needs only products with $A$ and $A^{\top}$.
+
+```python
+def power_iteration(matvec, n, steps, seed=0):
+    """Dominant eigenpair using only matrix-vector products. O(steps * cost of one product)."""
+    v = np.random.default_rng(seed).normal(size=n)
+    v /= np.linalg.norm(v)
+    estimates = []
+    for _ in range(steps):
+        w = matvec(v)
+        estimates.append(v @ w)                           # Rayleigh quotient of the current unit vector
+        v = w / np.linalg.norm(w)
+    return v, estimates
+
+Q_rand, _ = np.linalg.qr(nla_rng.normal(size=(6, 6)))
+eigs_known = np.array([5.0, 4.0, 2.0, 1.0, 0.5, 0.1])
+S_sym = Q_rand @ np.diag(eigs_known) @ Q_rand.T           # symmetric, with a known spectrum
+v_top, rayleigh = power_iteration(lambda v: S_sym @ v, 6, steps=60)
+assert np.isclose(abs(v_top @ Q_rand[:, 0]), 1.0, atol=1e-5)
+assert np.isclose(rayleigh[-1], 5.0, atol=1e-8)
+eig_errors = 5.0 - np.array(rayleigh)
+assert np.isclose(eig_errors[30] / eig_errors[29], (4.0 / 5.0) ** 2, atol=0.01)   # (l2 / l1)^2 per step
+
+def orthogonal_iteration(A, k, steps, seed=0):
+    """Top-k eigenvectors of symmetric A: power iteration on k vectors, re-orthonormalized by QR."""
+    Qk, _ = np.linalg.qr(np.random.default_rng(seed).normal(size=(len(A), k)))
+    for _ in range(steps):
+        Qk, _ = np.linalg.qr(A @ Qk)
+    return Qk
+
+Q_top3 = orthogonal_iteration(S_sym, 3, steps=200)
+assert np.allclose(np.diag(Q_top3.T @ S_sym @ Q_top3), [5.0, 4.0, 2.0], atol=1e-6)
+
+# Spectral norm of a rectangular matrix: power iteration on A^T A, never forming it.
+A_rect = nla_rng.normal(size=(40, 15))
+_, sq_estimates = power_iteration(lambda v: A_rect.T @ (A_rect @ v), 15, steps=300)
+assert np.isclose(np.sqrt(sq_estimates[-1]), np.linalg.norm(A_rect, 2), rtol=1e-6)
+```
+
+### Iterative solvers for very large systems
+
+When $n$ is in the millions, even a factorization is too expensive, but the matrix is often sparse or available only as a function that computes $A\mathbf{v}$. **Iterative solvers** improve a guess using only such products. For symmetric positive definite systems the standard one is the **conjugate gradient** method (CG). It minimizes the bowl $\tfrac12\mathbf{x}^{\top}A\mathbf{x} - \mathbf{b}^{\top}\mathbf{x}$, whose minimizer solves $A\mathbf{x} = \mathbf{b}$, but unlike gradient descent it makes each search direction "conjugate" to the earlier ones ($\mathbf{p}_i^{\top}A\mathbf{p}_j = 0$), so progress made along one direction is never undone. In exact arithmetic it finishes in at most $n$ steps, and in practice it is stopped far earlier: the number of steps to a fixed accuracy grows like $\sqrt{\kappa}$, against $\kappa$ for gradient descent. Each step costs one matrix-vector product and $O(n)$ extra memory. A **preconditioner**, a cheap approximate inverse applied at each step, lowers the effective $\kappa$ and is usually what makes CG practical.
+
+```python
+def conjugate_gradient(matvec, b, tol=1e-10, max_iter=1000):
+    """Solve A x = b for symmetric positive definite A using only products A @ v.
+    O(iterations * cost of one product) time, O(n) extra space."""
+    x = np.zeros_like(b)
+    r = b.copy()                                          # residual b - A x
+    p = r.copy()                                          # search direction
+    rs = r @ r
+    for it in range(max_iter):
+        if np.sqrt(rs) <= tol * np.linalg.norm(b):
+            return x, it
+        Ap = matvec(p)
+        alpha = rs / (p @ Ap)
+        x += alpha * p
+        r -= alpha * Ap
+        rs_new = r @ r
+        p = r + (rs_new / rs) * p
+        rs = rs_new
+    return x, max_iter
+
+def laplacian_matvec(v):
+    """The tridiagonal matrix with 2 on the diagonal and -1 beside it, applied in O(n)."""
+    out = 2.0 * v
+    out[1:] -= v[:-1]
+    out[:-1] -= v[1:]
+    return out
+
+n_cg = 200
+b_cg = np.ones(n_cg)
+x_cg, cg_iters = conjugate_gradient(laplacian_matvec, b_cg)
+T_dense = 2 * np.eye(n_cg) - np.eye(n_cg, k=1) - np.eye(n_cg, k=-1)
+assert np.allclose(x_cg, np.linalg.solve(T_dense, b_cg), atol=1e-6)
+assert cg_iters <= n_cg                                   # at most n steps, with the matrix never stored
+```
+
+### Which method for which problem
+
+Costs are leading terms for an $n \times n$ system, or an $m \times n$ least-squares problem with $m \ge n$.
+
+| Problem | Method | Cost | Notes |
+|---|---|---|---|
+| Square system, general $A$ | LU with partial pivoting | $\tfrac23 n^3$, then $n^2$ per solve | `np.linalg.solve` |
+| Symmetric positive definite system | Cholesky | $\tfrac13 n^3$, then $n^2$ per solve | Fails cleanly if not positive definite |
+| Least squares, well-conditioned | Normal equations with Cholesky | $mn^2 + \tfrac13 n^3$ | Squares the condition number |
+| Least squares, general | Householder QR | $2mn^2 - \tfrac23 n^3$ | The safe default |
+| Rank-deficient or nearly so | SVD | $O(mn^2)$, largest constant | `np.linalg.lstsq`, `pinv` |
+| Top few eigenvectors, large $A$ | Power iteration, Lanczos | one product per step | Rate set by the eigenvalue gap |
+| Large sparse positive definite system | Conjugate gradient | one product per step | Steps grow like $\sqrt{\kappa}$ |
+
 ## Where linear algebra shows up in ML
 
 | ML concept | The linear algebra underneath |
@@ -725,6 +1132,8 @@ assert np.allclose(design.T @ residual, 0.0)            # the error is orthogona
 
 Without a nonlinearity between them, stacked linear layers collapse into one, because $W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}$ is a single matrix. That is the linear-algebra reason activation functions exist.
 
+Broadcasting and `einsum`, the array tools for writing these operations, are in [NumPy and PyTorch fundamentals](../deep-learning/numpy-and-pytorch#broadcasting).
+
 ## Common traps
 
 - **Assuming $AB = BA$.** Matrix multiplication is not commutative. $(AB)^{\top} = B^{\top}A^{\top}$ and $(AB)^{-1} = B^{-1}A^{-1}$ both reverse the order.
@@ -737,6 +1146,8 @@ Without a nonlinearity between them, stacked linear layers collapse into one, be
 - **Running PCA without centering,** or without scaling features that have very different units.
 - **Reading "orthogonal" as "independent" in the statistical sense.** Uncorrelated principal components are not necessarily statistically independent.
 - **Assuming dot product and cosine similarity rank things the same way.** They agree only when the vectors are normalized. With unnormalized embeddings, the dot product favors long vectors.
+- **Calling `inv` to solve a system, or forming $X^{\top}X$ for a badly conditioned fit.** The first costs three times as much and leaves a larger residual than `solve`. The second squares the condition number and can throw away half of the available digits. Factor and solve, and use QR or `lstsq` for least squares.
+- **Judging a solve by its residual, or near-singularity by the determinant.** A tiny residual only says the algorithm was stable. The error in $\mathbf{x}$ can still be $\kappa$ times larger. And the determinant measures volume, not conditioning: $0.1 \cdot I$ in 100 dimensions has determinant $10^{-100}$ and a perfect condition number of 1. Look at the condition number.
 
 ## Explain it simply
 
@@ -762,6 +1173,9 @@ A **matrix** is a machine that takes in arrows and gives back arrows, and it is 
 8. A matrix has singular values 10, 5, 0.1 and 0.01. What does that suggest about approximating it, and what is its condition number?
 9. Describe the steps of PCA. Why must the data be centered first?
 10. Why is cosine similarity often preferred over Euclidean distance for comparing text embeddings? When do the two give the same ranking?
+11. You must solve $A\mathbf{x} = \mathbf{b}_k$ for 1,000 different right-hand sides with the same $2000 \times 2000$ matrix. A colleague suggests computing $A^{-1}$ once and multiplying. What do you do instead, and roughly how do the costs compare?
+12. A least-squares design matrix has condition number $10^6$. Working in double precision, about how many correct digits should you expect from the normal equations, and how many from QR? Why the difference?
+13. A symmetric matrix has eigenvalues 10, 9 and 1. About how many power-iteration steps reduce the error in the eigenvector's direction by a factor of $10^6$? What if the eigenvalues were 10, 1 and 1?
 
 ::: details Answers
 1. Dot product: $1 \cdot 1 + 0 \cdot 1 = 1$. Norms: $1$ and $\sqrt{2}$. Cosine similarity: $1/\sqrt{2} \approx 0.707$. Angle: 45°.
@@ -774,6 +1188,9 @@ A **matrix** is a machine that takes in arrows and gives back arrows, and it is 
 8. Two directions carry almost all of the matrix's action, so a rank-2 approximation would be very accurate (the error is governed by the dropped values 0.1 and 0.01). The condition number is $10 / 0.01 = 1000$: the matrix is close to singular, and solving systems with it can amplify errors by up to that factor.
 9. Center each feature (and usually standardize), compute the covariance matrix, find its eigenvectors and eigenvalues (or take the SVD of the centered data), sort by eigenvalue, keep the top $k$ eigenvectors, and project the data onto them. Centering matters because variance is measured around the mean. Without it, the first component tends to point from the origin toward the data's mean, describing where the data are and not how they vary.
 10. Cosine similarity compares direction only and ignores length, and embedding length often reflects things like document length or word frequency and not meaning. For unit-length vectors the two agree, because $\lVert \mathbf{a} - \mathbf{b} \rVert^2 = 2 - 2\,\mathbf{a} \cdot \mathbf{b}$: a smaller distance is exactly a larger cosine.
+11. Factor once with LU ($PA = LU$, about $\tfrac23 n^3 \approx 5 \times 10^9$ operations) and reuse the factors: each right-hand side then needs two triangular solves, about $2n^2 = 8 \times 10^6$ operations in total, so all 1,000 cost about as much again as the factorization. Computing the inverse costs about $2n^3$, three times the factorization, and each multiplication by it costs the same order as the triangular solves, so nothing is gained afterward. The factor-and-solve answers also have smaller residuals.
+12. Double precision carries about 16 digits and a solve loses about $\log_{10}\kappa$ of them. The normal equations work with $A^{\top}A$, whose condition number is $\kappa^2 = 10^{12}$, leaving about 4 digits. QR works with $A$ directly, losing 6 and leaving about 10. Forming $A^{\top}A$ squares every singular value, and the damage is done before any solver runs.
+13. The direction error shrinks by $\lvert\lambda_2/\lambda_1\rvert = 0.9$ per step, so $0.9^k = 10^{-6}$ gives $k = 6\ln 10 / \ln(1/0.9) \approx 131$ steps. With eigenvalues 10, 1, 1 the ratio is 0.1 and 6 steps are enough. Convergence depends on the gap between the top two eigenvalue magnitudes, not on the size of the matrix.
 :::
 
 ```python
@@ -804,6 +1221,19 @@ def test_practice_answers():
     assert np.isclose(np.linalg.norm(u1 - u2) ** 2, 2 - 2 * (u1 @ u2))
 ```
 
+```python
+def test_numerical_practice_answers():
+    n = 2000
+    factor_cost, inverse_cost, solves_cost = 2 * n ** 3 / 3, 2 * n ** 3, 1000 * 2 * n ** 2
+    assert np.isclose(inverse_cost / factor_cost, 3.0) and 1.0 < solves_cost / factor_cost < 2.0
+
+    assert 16 - 2 * 6 == 4 and 16 - 6 == 10                           # digits left: normal equations, QR
+
+    assert int(np.ceil(np.log(1e-6) / np.log(0.9))) == 132            # about 131 steps
+    assert int(np.ceil(np.log(1e-6) / np.log(0.1))) == 6
+    assert np.isclose(np.linalg.det(0.1 * np.eye(100)), 1e-100) and np.isclose(np.linalg.cond(0.1 * np.eye(100)), 1.0)
+```
+
 ## Further reading
 
 - [MIT OpenCourseWare 18.06, Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) (Gilbert Strang, CC BY-NC-SA): the classic lecture series. The lectures on the four subspaces, eigenvalues and the SVD map directly onto this chapter.
@@ -812,3 +1242,7 @@ def test_practice_answers():
 - [Deisenroth, Faisal and Ong, *Mathematics for Machine Learning*](https://mml-book.github.io/) (free PDF from the authors): chapters 2 to 4 on linear algebra, analytic geometry and matrix decompositions, and chapter 10 on PCA.
 - [Jim Hefferon, *Linear Algebra*](https://hefferon.net/linearalgebra/) (free, GFDL / CC BY-SA): a full open textbook with worked exercises.
 - [NumPy documentation: `numpy.linalg`](https://numpy.org/doc/stable/reference/routines.linalg.html).
+- Nicholas J. Higham, [What Is a Condition Number?](https://nhigham.com/2020/03/19/what-is-a-condition-number/), [What Is Backward Error?](https://nhigham.com/2020/03/25/what-is-backward-error/) and [What is Numerical Stability?](https://nhigham.com/2020/08/04/what-is-numerical-stability/) (blog, 2020): short, precise notes by a leading numerical analyst on the three ideas behind "forward error is at most condition number times backward error".
+- John D. Cook, [Don't invert that matrix](https://www.johndcook.com/blog/2010/01/19/dont-invert-that-matrix/) (blog, 2010): the practical case for factor-and-solve, including the sparse example.
+- Alex Druinsky and Sivan Toledo, [How Accurate is inv(A)*b?](https://arxiv.org/abs/1201.6035) (arXiv, 2012): a careful correction to the folklore. Under reasonable assumptions, the error in $\mathbf{x}$ from a well-computed inverse matches that of a backward stable solver, so the case against inverting rests on cost, structure and the residual.
+- Jonathan Richard Shewchuk, [An Introduction to the Conjugate Gradient Method Without the Agonizing Pain](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf) (Carnegie Mellon University, 1994): the standard free introduction to conjugate gradient, built up from steepest descent with pictures.

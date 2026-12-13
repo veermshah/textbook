@@ -585,6 +585,8 @@ Concretely:
 
 **Defense in depth** is the companion idea. No control is perfect, so use several independent ones, each assuming the others may fail. Parameterized queries stop SQL injection. If one is missed, a low-privilege database account limits what the injection can reach. If data is still stolen, encryption of the most sensitive columns limits its value. And logging means you find out.
 
+Cloud IAM roles, workload identity and VPC layout apply this in practice; see [Deploying software](../system-design/deploying-software#cloud-building-blocks).
+
 ## Supply chain security
 
 Very little of the code a modern application runs was written by its own team. A typical project pulls in hundreds of open-source packages, most of them indirectly, through its build tools, base images and CI system. Each is code that runs with your privileges. Attacking a widely used dependency is efficient for an attacker: one compromise reaches every project downstream.

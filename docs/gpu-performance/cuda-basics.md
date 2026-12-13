@@ -298,6 +298,10 @@ Asynchrony has two consequences that surprise people coming from CPU code:
 
 The typical deep learning workload therefore looks like a Python thread issuing a rapid series of kernel launches. When each kernel is large, the GPU is the bottleneck and Python's speed is irrelevant. When each kernel is tiny, the GPU waits for Python, and no amount of kernel tuning helps.
 
+Tensors, devices and the asynchronous behavior of `.item()` are covered from the user's side in [NumPy and PyTorch fundamentals](../deep-learning/numpy-and-pytorch#pytorch-tensors-and-devices).
+
+The fix for the launch overhead of many tiny kernels is [CUDA graphs](../inference-serving/serving-frameworks#cuda-graphs).
+
 ## Common traps
 
 - **Forgetting the bounds guard.** The grid almost always launches more threads than elements. Without `if (i < n)` the extras write past the end of the array.

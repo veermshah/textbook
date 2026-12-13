@@ -311,6 +311,8 @@ Two more consequences are worth remembering.
 
 Tiling is not specific to attention. Blocked matrix multiplication uses the same idea, and it is what justifies the assumption above that each matrix "crosses main memory once". Any kernel whose intermediate results are larger than fast memory but can be consumed in pieces is a candidate.
 
+The causal tiling and the recomputation-based backward pass are derived in [Modern LLM architectures](../llms/modern-architectures#flashattention-the-algorithm).
+
 ## How to use the model
 
 1. **Count $W$ and $Q$** for the kernel as implemented, including every intermediate that is written out and read back.

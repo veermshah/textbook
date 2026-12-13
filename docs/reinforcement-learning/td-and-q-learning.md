@@ -141,6 +141,8 @@ $$
 
 $n = 1$ is TD(0). $n = \infty$ is Monte Carlo. Intermediate $n$ trades bias for variance. **TD($\lambda$)** averages all the $n$-step targets with geometrically decaying weights, controlled by one parameter $\lambda \in [0, 1]$. The same averaging idea returns as generalized advantage estimation in [Actor-critic methods and PPO](./actor-critic-and-ppo).
 
+n-step returns and TD(lambda) are developed in [Model-based RL and search](./model-based-and-search#n-step-returns).
+
 ## From prediction to control
 
 Control means finding a good policy, not just evaluating a given one. The plan is generalized policy iteration from the previous chapter: evaluate, improve greedily, repeat. Two adjustments are needed without a model.
@@ -198,6 +200,8 @@ def test_exploration_strategies():
 ```
 
 In this simulation, pure greedy accumulates about three times the regret of epsilon-greedy, and UCB does better again. In full MDPs with large state spaces, counting visits is not possible directly, and exploration remains one of the hard open problems. Practical deep RL mostly uses epsilon-greedy for value methods and stochastic policies with an entropy bonus for policy methods ([Policy gradients](./policy-gradients)). For sparse-reward problems there are **intrinsic motivation** methods, which add a bonus reward for reaching states the agent finds novel or hard to predict.
+
+[Multi-armed bandits](./bandits) derives these strategies and their regret.
 
 ## SARSA: on-policy TD control
 
@@ -400,6 +404,8 @@ def test_maximization_bias():
     assert np.mean(single) > 0.5                       # badly biased upward (the truth is 0)
     assert abs(np.mean(double)) < 0.05                 # unbiased
 ```
+
+With a fixed dataset this bias is never corrected by new experience; see [offline RL](./imitation-and-offline-rl#why-the-max-breaks).
 
 ## From tables to networks: DQN
 

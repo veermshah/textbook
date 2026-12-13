@@ -506,6 +506,8 @@ for state in (left_to_right, tree):
     assert np.allclose(state[2] / state[1], exact_row)
 ```
 
+The same merge lets [ring attention](../distributed-training/tensor-and-pipeline-parallelism#ring-attention) spread key and value blocks across GPUs.
+
 ### Forward pass with causal tiles
 
 The forward pass loops over tiles of queries. For each, it sweeps tiles of keys and values, merging their states into an accumulator held in fast memory. With a causal mask, any key tile entirely to the right of the query tile contributes nothing and is **skipped**, which halves the work. At the end of a row it writes the output and one extra number, the **log-sum-exp** $\text{LSE}_i = m_i + \ln \ell_i$, which the backward pass will need.

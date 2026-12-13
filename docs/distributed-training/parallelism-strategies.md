@@ -136,6 +136,8 @@ This structure has an obvious way to distribute: **put different experts on diff
 
 What crosses the network is token representations, twice per MoE layer. Expert weights never move.
 
+Router design, auxiliary-loss-free balancing and shared experts are treated as model design in [Modern LLM architectures](../llms/modern-architectures#mixture-of-experts-as-a-model-design).
+
 ### Load imbalance and capacity
 
 Nothing forces the router to spread tokens evenly. If one expert is popular, its GPU receives more tokens than the others. That GPU needs more memory and takes longer, and since the step cannot finish until every GPU has, a single overloaded expert slows everyone.
@@ -254,6 +256,8 @@ assert d == 25 and d * t * p == 1000    # 25 replicas of a 40-GPU model copy
 ```
 
 Real planning has more inputs: activation memory depends on batch and sequence length, pipeline stages should hold equal work, and each axis has its own efficiency curve. The point of the sketch is the order of decisions. Sharded data parallelism (ZeRO or FSDP) is the main alternative to this recipe. It reduces per-GPU model state without splitting layers at all, and for models that fit comfortably that way it is much simpler to operate.
+
+Very long sequences add a fourth axis, [context parallelism](./tensor-and-pipeline-parallelism#context-parallelism-for-long-sequences).
 
 ## Choosing a strategy
 

@@ -79,6 +79,8 @@ def test_pac_bound():
 
 When no hypothesis is perfect (the realistic, **agnostic** case), a similar argument using Hoeffding's inequality shows that training error and true error are close for *every* hypothesis at once, with the gap shrinking like $\sqrt{\ln |H| / m}$. So choosing the hypothesis with the lowest training error (**empirical risk minimization**) is justified once $m$ is large relative to $\ln |H|$.
 
+The agnostic bound and VC dimension are developed in [Learning theory in brief](../ml/supervised-learning#learning-theory-in-brief).
+
 ### VC dimension
 
 Linear classifiers have infinitely many members, so $\ln |H|$ is useless. What matters is how many genuinely different *labelings* a class can produce.

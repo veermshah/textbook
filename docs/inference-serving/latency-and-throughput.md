@@ -78,6 +78,8 @@ def test_request_metrics():
     assert goodput([m], duration=1.0, ttft_slo=0.5, tpot_slo=0.06) == 0.0
 ```
 
+[Error budgets](../software-engineering/observability#slis-slos-and-error-budgets) turn an SLO into alerts.
+
 ## A model of one replica
 
 ### Step time

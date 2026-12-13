@@ -140,6 +140,8 @@ Rotating both vectors by a common angle does not change their dot product, so on
 | Relative bias | Added to attention scores | Offset between tokens | Shaw et al., T5, ALiBi |
 | RoPE | Rotates queries and keys in every layer | Offset between tokens | LLaMA and many later models |
 
+The derivation, and how RoPE is stretched past the training length, are in [Modern LLM architectures](./modern-architectures#rope-derived).
+
 ## Step 3: self-attention
 
 ### The idea
@@ -317,7 +319,7 @@ $$
 \text{MLP}(x) = W_2\, \sigma(W_1 x + b_1) + b_2
 $$
 
-$W_1$ expands the vector to a wider hidden size, classically $4d$, a nonlinearity $\sigma$ is applied, and $W_2$ projects back to $d$. The original transformer used ReLU. GPT-2 and BERT use GELU. Many recent models use a gated variant called SwiGLU (Shazeer, 2020).
+$W_1$ expands the vector to a wider hidden size, classically $4d$, a nonlinearity $\sigma$ is applied, and $W_2$ projects back to $d$. The original transformer used ReLU. GPT-2 and BERT use GELU. Many recent models use a gated variant called SwiGLU (Shazeer, 2020). Why gated MLPs won, and what replaced the MLP in mixture-of-experts models, is covered in [Modern LLM architectures](./modern-architectures#swiglu-a-gated-mlp).
 
 Two things to remember about the MLP:
 
@@ -444,6 +446,8 @@ Later work kept one half or the other:
 | Encoder-decoder | Both, plus cross-attention | Map input text to output text | Translation, summarization | Original transformer, T5 |
 
 A "decoder-only" model is the decoder of the original design with the cross-attention removed, which is the block drawn at the top of this chapter. It won out for general-purpose LLMs largely because next-token prediction over one stream of text is simple, uses every token as a training signal, and expresses any task as "continue this text".
+
+How encoder models are fine-tuned for classification, tagging and question answering is in [Transformer-era NLP](../nlp/transformer-era-nlp).
 
 ## Counting parameters and cost
 

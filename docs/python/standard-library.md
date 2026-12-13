@@ -115,6 +115,8 @@ assert list(window) == [2, 3, 4]
 
 `itertools` functions return lazy iterators. Wrap them in `list(...)` to see the values.
 
+For lazy pipelines built from generators, see [Python language features](./language-features#generators).
+
 ### Combinatorial generators
 
 ```python
@@ -208,6 +210,8 @@ Rules and traps:
 - `@cache` exists from Python 3.9. On older versions use `@lru_cache(maxsize=None)`, which is the same thing. `fib.cache_clear()` empties the cache.
 
 `functools.reduce(f, xs, start)` folds a sequence into one value and is occasionally handy, for example `reduce(operator.xor, nums, 0)`. `functools.cmp_to_key` adapts an old-style comparison function for `sorted`, which is needed for custom orders like [179. Largest Number](https://leetcode.com/problems/largest-number/).
+
+How decorators like `@cache` are built is explained in [Python language features](./language-features#decorators).
 
 ## `heapq`: priority queues
 

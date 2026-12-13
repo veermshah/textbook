@@ -18,6 +18,8 @@ Together they explain how today's multimodal models "see": an image goes through
 
 ## Vision transformers
 
+Video transformers extend patches to tubelets across frames; see [Video](./cnns-detection-and-segmentation#video).
+
 ### Intuition
 
 A transformer takes a sequence of vectors and lets every one of them look at every other one. Text arrives as a sequence already. An image does not, so the only real design question is: **what are the tokens?** Individual pixels are too many (a 224 by 224 image has 50,176, and attention compares all pairs). The ViT answer is to cut the image into a grid of square **patches** and treat each patch as one token, the way a sentence is a sequence of words.
@@ -82,6 +84,8 @@ def test_patchify():
 ```
 
 Patch size is the main knob. Halving it from 16 to 8 quadruples the number of tokens, and since self-attention costs $O(n^2)$ in the sequence length, the attention cost goes up about sixteen times. Smaller patches see finer detail and cost much more.
+
+The contrastive loss is derived in [Representation learning and distillation](../deep-learning/representation-learning#infonce-as-a-classification-problem).
 
 ### CNN versus ViT: inductive bias
 
@@ -199,6 +203,8 @@ Limits worth knowing:
 - **Prompt sensitivity.** "A photo of a dog" works better than "dog"; results shift with wording.
 - **Inherited bias.** Web image-caption pairs carry the web's stereotypes and gaps.
 - **Not a generator.** CLIP scores how well an image and a text match. It does not produce captions or images on its own.
+
+The connector designs and training recipe that turn an image encoder into a model that can answer questions are in [Vision-language models](./vision-language-models#connecting-vision-to-language).
 
 ## Common traps
 

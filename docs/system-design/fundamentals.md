@@ -250,6 +250,8 @@ A server is **stateless** if it keeps nothing between requests that another serv
 
 The usual offender is session data held in a server's memory. If server 1 remembers that you are logged in and your next request lands on server 2, you are logged out. The fix is to move state out of the app servers: into a shared store such as Redis or the database, or into a signed token the client sends with every request. The app tier becomes stateless and the hard problem, scaling state, is concentrated in the data tier where the rest of this chapter deals with it.
 
+[Deploying software](./deploying-software#kubernetes-from-the-ground-up) shows how containers and Kubernetes run and autoscale stateless replicas.
+
 ## Load balancing
 
 A **load balancer** sits in front of a group of servers and spreads requests across them. It gives you three things: more capacity than one server, the ability to survive a server failure, and the ability to deploy without downtime by taking servers out one at a time.
@@ -274,6 +276,8 @@ A **load balancer** sits in front of a group of servers and spreads requests acr
 The balancer calls a health endpoint on each server every few seconds and stops sending traffic to servers that fail. This is what turns "we have three servers" into "we survive losing one".
 
 The balancer itself must not be a single point of failure. Run at least two, either active-passive (a standby takes over the address when the primary fails) or active-active (both serve traffic, with DNS or the network spreading load between them).
+
+Kubernetes turns these into readiness and liveness probes; see [Deploying software](./deploying-software#kubernetes-from-the-ground-up).
 
 ## Caching
 
@@ -446,7 +450,7 @@ Without an index, finding rows means reading the whole table: $O(n)$. An **index
 
 - A **B-tree** index keeps keys sorted in a shallow, wide tree. Lookups are $O(\log n)$ and, because keys are sorted, range queries (`WHERE created_at > ...`) and `ORDER BY` are efficient too. This is the default index in PostgreSQL and MySQL.
 - A **hash index** gives $O(1)$ lookups by exact key but cannot serve range queries.
-- An **LSM tree** (log-structured merge tree) turns every write into an append: writes go to an in-memory table, which is flushed to sorted files on disk and merged in the background. Writes are very fast. Reads may need to check several files, and Bloom filters are used to skip files that cannot contain the key. Cassandra, HBase and RocksDB use LSM trees.
+- An **LSM tree** (log-structured merge tree) turns every write into an append: writes go to an in-memory table, which is flushed to sorted files on disk and merged in the background. Writes are very fast. Reads may need to check several files, and Bloom filters are used to skip files that cannot contain the key. Cassandra, HBase and RocksDB use LSM trees. [Storage engines](./storage-engines) builds LSM trees and B-trees from scratch and compares their write, read and space costs.
 
 Two things to remember:
 
@@ -507,7 +511,7 @@ Most systems replicate asynchronously, or keep one synchronous follower and the 
 
 Asynchronous followers are slightly behind the leader. This lag causes a well-known bug: a user saves a change, the page reloads from a follower that has not received it yet, and the change appears to be lost. The fix is **read-your-writes**: for a short time after a user writes, send that user's reads to the leader.
 
-When the leader fails, a follower is promoted. This is **failover**. It is harder than it sounds: the system must be sure the old leader is really dead, pick the most up-to-date follower, and prevent the old leader from accepting writes if it comes back (two leaders at once is called split brain).
+When the leader fails, a follower is promoted. This is **failover**. It is harder than it sounds: the system must be sure the old leader is really dead, pick the most up-to-date follower, and prevent the old leader from accepting writes if it comes back (two leaders at once is called split brain). How a cluster elects a new leader without split brain is covered in [Distributed systems](./distributed-systems#leader-election) and its [Raft section](./distributed-systems#raft).
 
 ### Other topologies
 
@@ -714,6 +718,8 @@ This buys three things:
 
 The price is that the result is no longer immediate, and the user-facing design must account for that ("your export is being prepared").
 
+What consumers do with a log (windows, joins, exactly-once processing) is in [Batch and stream processing](./batch-and-stream-processing).
+
 ### Queues and logs
 
 <figure>
@@ -798,6 +804,8 @@ Once data lives on several machines, a new question appears: if I write a value 
 
 The word "consistency" is overloaded. In ACID it means that the data satisfies your constraints. In distributed systems it means the replicas agree. This section is about the second meaning.
 
+Precise definitions of linearizability, serializability and strict serializability are in [Distributed systems](./distributed-systems#consistency-models-what-clients-are-promised).
+
 ### CAP
 
 The CAP theorem considers three properties of a system that replicates data:
@@ -827,6 +835,8 @@ Apply this per piece of data, not per system: "the payment record needs strong c
 ## Rate limiting
 
 A **rate limiter** caps how many requests a client may make in a period. It protects the system from abuse, from buggy clients stuck in retry loops, and from one heavy user degrading service for everyone else. A request over the limit is rejected with HTTP status `429 Too Many Requests`, usually with a `Retry-After` header that tells the client when to try again.
+
+An in-process limiter class with an injectable clock is designed in [Low-level design](./low-level-design#worked-design-a-rate-limiter-class).
 
 ### Algorithms
 
@@ -917,6 +927,8 @@ Payment APIs work this way, which is why retrying a charge does not charge the c
 
 Idempotency is what makes the rest of this chapter safe to combine. Retries, at-least-once queues and failover all produce duplicates. A system whose handlers are idempotent can use all of them freely. Two refinements complete the picture: clients should retry with **exponential backoff** (wait 1 second, then 2, then 4) and with random **jitter**, so that a thousand clients that failed together do not all retry at the same instant.
 
+Idempotency keys in payments, notifications and job schedulers are worked through in [More worked designs](./more-worked-designs). Why the dedup record must be written atomically with the effect, and how exactly-once works in Kafka, is in [Distributed systems](./distributed-systems#idempotency-keys-and-the-exactly-once-myth).
+
 ## Observability
 
 A distributed system fails in parts, and often quietly. **Observability** is the ability to tell what is happening inside from the outside. It rests on three kinds of data:
@@ -928,6 +940,8 @@ A distributed system fails in parts, and often quietly. **Observability** is the
 | Traces | The path of one request through every service, with timing per hop | Where is the time going? |
 
 A trace works by giving each incoming request an ID and passing that ID along on every downstream call, so the pieces can be joined up afterwards.
+
+[Observability and operations](../software-engineering/observability) builds each signal from the ground up, and covers burn-rate [alerting](../software-engineering/observability#alerting) and incident response.
 
 ### What to measure
 

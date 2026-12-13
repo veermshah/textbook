@@ -231,6 +231,8 @@ Device memory is separate from host RAM. A tensor created on the CPU must be cop
 - Use **pinned** (page-locked) host memory for input batches. The operating system cannot move pinned pages, so the driver can copy them directly without an intermediate staging copy.
 - Transfers can overlap with computation if they are issued asynchronously, which is how data loaders keep the GPU fed.
 
+On multi-socket hosts, which socket the memory sits on matters too; see [NUMA](../systems-and-theory/operating-systems#numa).
+
 ## Putting the picture together
 
 When you call a GPU operation from Python, this happens:

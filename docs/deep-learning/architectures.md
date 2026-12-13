@@ -232,6 +232,8 @@ CNNs remain strong and efficient for images, audio spectrograms and other grid-l
 
 ## Recurrent neural networks
 
+Recurrent and transformer models for forecasting are surveyed in [Time series and forecasting](../ml/time-series#deep-forecasters-briefly).
+
 ### Sequences need a different shape
 
 Text, speech and time series have two properties a CNN or MLP does not handle naturally: the length varies, and the meaning of an element depends on what came before it, sometimes long before.

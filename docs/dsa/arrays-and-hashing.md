@@ -116,6 +116,8 @@ assert "".join(sorted("cab")) == "abc"
 
 Comparing two strings with `==` costs $O(k)$ for strings of length $k$, and so does hashing one. This matters for complexity: a dictionary lookup with a string key is $O(k)$, not $O(1)$, in terms of the key length.
 
+Substring search, rolling hashes and other string algorithms are covered in [String algorithms](./string-algorithms).
+
 ## Hash tables
 
 Suppose you want to know whether a value is in a collection. In a list you have to look at every element. A **hash table** gets the answer in about one step, using this idea:
@@ -179,6 +181,8 @@ The worst case is $O(n)$ per operation: if every key lands in one bucket, the ta
 A hash function has two jobs. It must be **deterministic** (the same key always gives the same number, or you could never find it again), and it should **spread** keys evenly, so that similar keys do not pile into the same bucket. A function such as "length of the string" is deterministic but spreads terribly: all five-letter words collide. Good hash functions mix every part of the key into the result.
 
 This is also why a hash table gives up **order**. The whole point is to send keys to unpredictable positions. If you need the smallest key, the keys in a range, or the next key after a given one, a hash table cannot help, and you want a sorted array with [binary search](./binary-search), a [heap](./heaps) or a balanced [search tree](./trees) instead. That trade, $O(1)$ lookup in exchange for no ordering, is the main thing to remember about hashing.
+
+Universal hashing makes this guarantee precise; see [Randomized algorithms](./randomized-algorithms#hashing-as-randomness).
 
 ### A hash map in 30 lines
 

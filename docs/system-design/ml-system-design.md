@@ -277,6 +277,8 @@ A new model is a change to production behavior that no unit test can fully cover
 
 Check metrics by segment, not only overall. A model can improve the average while getting worse for new users or for one country.
 
+The same rolling, blue-green, canary and shadow strategies for ordinary services are covered in [Deploying software](./deploying-software#deploy-strategies-and-rollbacks).
+
 ## Monitoring and drift
 
 A deployed model starts to age at once, because the world it was trained on keeps changing. Monitoring has three layers, from easiest to hardest.
@@ -288,6 +290,8 @@ A deployed model starts to age at once, because the world it was trained on keep
 **Model quality.** The actual metric, such as accuracy or calibration, computed once the true labels arrive.
 
 The third layer is the one that matters and the one that arrives late. Fraud labels can take weeks. This is why the second layer exists: input and output distributions are available immediately and serve as an early warning.
+
+See also [Observability for ML and LLM systems](../software-engineering/observability#observability-for-ml-and-llm-systems).
 
 ### Kinds of drift
 
@@ -339,6 +343,8 @@ A deployed model influences the data it will later be trained on. A recommender 
 
 The usual remedy is deliberate **exploration**: show a small share of items chosen at random or from outside the model's top picks, and log that this was done. That traffic costs a little quality today and buys unbiased data for every future model.
 
+Exploration strategies are compared in [Recommender systems](../ml/recommender-systems#exploration).
+
 ## A worked example: recommending videos
 
 **Goal.** A home page of 20 videos for each user, from a catalog of 10 million, in under 200 ms.
@@ -384,6 +390,8 @@ The usual remedy is deliberate **exploration**: show a small share of items chos
 **Monitoring.** Service latency at p99 for each stage. Null rates and PSI on the top features. The distribution of predicted scores. Watch time and the guardrail metrics by user segment. An alert if the daily training set shrinks unexpectedly.
 
 **Trade-offs.** The funnel can only rank what candidate generation retrieves, so a weak first stage caps the quality of the whole system. New videos have no watch history (the **cold-start** problem) and need content-based features and exploration traffic to get their first views. Optimizing watch time alone can favor content that holds attention without being good for users, which is why the guardrail metrics exist.
+
+Five more systems designed the same way are in [ML system design cases](./ml-design-cases), and the ranking models are developed in [Recommender systems and learning to rank](../ml/recommender-systems).
 
 ## Common traps
 

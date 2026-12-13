@@ -455,7 +455,7 @@ def test_hand_gradients_match_finite_differences():
         assert abs(slope - grad_w2[k]) < 1e-6
 ```
 
-This is too slow for training (two forward passes per parameter), which is the very inefficiency backpropagation avoids. As a test of a backpropagation implementation it is the standard tool. See [gradient checking](./training-and-debugging#gradient-checking).
+This is too slow for training (two forward passes per parameter), which is the very inefficiency backpropagation avoids. As a test of a backpropagation implementation it is the standard tool. See [gradient checking](./training-and-debugging#_4-gradient-checking).
 
 ### The general equations
 
@@ -580,6 +580,8 @@ If every weight starts at zero (or at any shared value), all the neurons in a hi
 Nobody derives backward passes by hand for real models. Frameworks such as PyTorch and JAX record the computation graph as the forward pass runs, and each primitive operation (matrix multiply, add, ReLU, and so on) knows its own local derivative. Calling the backward function walks the recorded graph in reverse, applying exactly the multiply-and-pass-back rule from this chapter. That is **automatic differentiation**. It is exact, not a numerical approximation, and it is why you can change an architecture without redoing any calculus.
 
 Understanding the manual version still pays off: it tells you why training needs memory for activations, why a saturated or dead unit stops learning, and how to read a gradient that is zero, huge or NaN.
+
+To see exactly what the framework does, [NumPy and PyTorch fundamentals](./numpy-and-pytorch#build-a-tiny-autograd-engine) builds a small reverse-mode engine and tests it against numerical gradients.
 
 ## Common traps
 

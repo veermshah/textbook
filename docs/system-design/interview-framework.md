@@ -109,6 +109,8 @@ Now find the part that breaks first and fix it properly. The estimates and non-f
 | Correctness-critical (money, inventory) | Transactions, idempotency, strong consistency |
 | Storage-heavy (media, logs) | Object storage, tiering, retention |
 
+[More worked designs](./more-worked-designs) has a deep dive for each row, and [Low-level design](./low-level-design) applies the same discipline to classes.
+
 ### 7. Trade-offs
 
 Close by naming what the design gives up. For each data store and each box, ask what happens when it fails. Say what you would measure in production, and what would have to change if the load grew tenfold. No design is free of weaknesses. A design whose weaknesses are known and chosen is a good one.

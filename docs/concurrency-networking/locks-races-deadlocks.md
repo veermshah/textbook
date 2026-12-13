@@ -19,6 +19,8 @@ A **race condition** is a bug where the result depends on how threads happen to 
 
 Then comes the price of locking: deadlock, where threads wait on each other forever. The examples use Python's `threading` module, but the ideas are the same in every language and inside database engines (see [Database internals](../coursework/cs-6360-database-design) for locks on rows and tables).
 
+Locks across machines, where a holder can pause past its lease, are covered in [Distributed systems](../system-design/distributed-systems#leases-and-fencing-tokens).
+
 ## Mutexes
 
 A **mutex** (mutual exclusion lock) has two operations. `acquire` takes the lock if it is free, and otherwise blocks the calling thread until it is. `release` frees it and lets one waiting thread proceed. Code between the two is a critical section: at most one thread runs it at a time.
@@ -367,6 +369,111 @@ This is depth-first search for a back edge, $O(V + E)$ time (see [Graph traversa
 
 One big lock around everything (a **coarse-grained** lock) is simple and hard to get wrong, but it serializes all work. Many small locks (**fine-grained**) allow more parallelism and bring lock-ordering problems and more overhead. Start coarse. Split a lock only when measurement shows it is contended. Better yet, avoid the shared state: a queue between threads replaces most hand-written locking.
 
+## False sharing and cache coherence
+
+Everything so far has been about correctness. This section is about a cost that correct code pays without any sign of it in the source: threads that share no variable at all can still slow each other down, because of how processor caches keep their copies consistent.
+
+### Lines and ownership
+
+A cache does not hold individual bytes. It holds **cache lines**, fixed blocks of 64 bytes on most current processors (some ARM chips use 128). Touching one byte brings its whole line into the core's private cache, which is what makes sequential access fast (see [caches and the memory hierarchy](../systems-and-theory/computer-architecture-and-digital-logic#caches-and-the-memory-hierarchy); [GPU architecture](../gpu-performance/gpu-architecture#the-memory-hierarchy) shows the same hierarchy on a different chip).
+
+Each core has its own cache, so one line of memory can have copies in several cores. A **coherence protocol** keeps those copies from disagreeing. The standard one is named MESI after the four states a core's copy of a line can be in:
+
+| State | Meaning | What the core may do |
+|---|---|---|
+| Modified | Only copy, and it differs from memory | Read and write freely |
+| Exclusive | Only copy, same as memory | Read; write by silently moving to Modified |
+| Shared | Other cores may have copies too | Read only |
+| Invalid | This copy is stale | Nothing: must fetch the line again |
+
+The rule that matters: **to write a line, a core must own it exclusively.** A core holding a Shared copy must first broadcast an invalidation and wait for every other core to drop its copy to Invalid. The next time one of those cores touches the line, even just to read it, it misses and has to get the current contents from the core that modified it. That transfer between cores costs far more than a hit in the core's own cache.
+
+### True and false sharing
+
+If two threads write the same variable, the line holding it moves back and forth between their cores on every write. That is **true sharing**, and it is inherent in the program: the threads really are communicating.
+
+**False sharing** is the same traffic with no communication behind it. Two threads write *different* variables that happen to sit within the same 64 bytes. Logically they are independent, and no lock is needed. But ownership is tracked per line, so each write by one thread invalidates the other's copy, and the line bounces exactly as if they shared a variable.
+
+The classic way to write it by accident is one counter per thread, stored in an array:
+
+```c
+#include <stdalign.h>
+
+#define CACHE_LINE 64
+#define NTHREADS 8
+
+/* Unpadded: 8 counters of 8 bytes each fill exactly one 64-byte line.
+   Thread i only ever writes hits[i], yet all 8 threads fight over the line. */
+long hits[NTHREADS];
+
+/* Padded: alignas makes the struct 64 bytes long and 64-byte aligned,
+   so each counter has a line to itself. */
+struct padded_counter {
+    alignas(CACHE_LINE) long value;
+};
+struct padded_counter padded_hits[NTHREADS];
+
+_Static_assert(sizeof(struct padded_counter) == CACHE_LINE, "one counter per line");
+
+void *worker(void *arg) {
+    long id = (long)arg;
+    for (long i = 0; i < 100000000; i++) {
+        padded_hits[id].value++;   /* with hits[id]++ instead, more threads can mean less speed */
+    }
+    return 0;
+}
+```
+
+The symptom is **negative scaling**: the unpadded version can take longer with eight threads than with one, though each thread does the same work on its own data. Profiles show time in innocent-looking stores.
+
+Python cannot show this effect. The interpreter lock lets only one thread run bytecode at a time ([Python concurrency](./python-concurrency)), and a Python integer is a heap object, not eight bytes in an array. What can be run here is the protocol's bookkeeping: replay a sequence of writes and count how often a line has to change owner.
+
+```python
+def ownership_transfers(writes, line_size=64):
+    """writes: list of (core, byte_address). Count writes that must take the line from another core."""
+    owner = {}                                  # line number -> core holding it in Modified state
+    transfers = 0
+    for core, address in writes:
+        line = address // line_size
+        if line in owner and owner[line] != core:
+            transfers += 1                      # invalidate the other copy, fetch the line
+        owner[line] = core
+    return transfers
+
+
+def test_false_sharing_model():
+    rounds = 1000
+    unpadded = [(core, 8 * core) for _ in range(rounds) for core in (0, 1)]    # addresses 0 and 8
+    padded = [(core, 64 * core) for _ in range(rounds) for core in (0, 1)]     # addresses 0 and 64
+    assert ownership_transfers(unpadded) == 2 * rounds - 1     # every write but the first steals the line
+    assert ownership_transfers(padded) == 0                    # each core keeps its own line
+    batched = [(0, 0)] * rounds + [(1, 8)] * rounds            # same line, but no interleaving
+    assert ownership_transfers(batched) == 1
+```
+
+The third case hints at the fixes: sharing a line is only expensive when the writes interleave.
+
+### Fixes
+
+- **Pad and align.** Give each thread's hot data its own line, as above. C11 has `alignas`; C++17 offers `std::hardware_destructive_interference_size` as the portable constant. The cost is memory: 64 bytes for an 8-byte counter.
+- **Accumulate locally, merge once.** Count in a local variable, which lives in a register or on the thread's own stack, and write the shared slot once at the end. This removes the stores instead of spreading them out, and it is usually the best fix.
+- **Lay out structs by access pattern.** Keep fields that are written often away from fields that many threads only read. One frequently updated statistic placed next to a read-mostly pointer makes every reader miss, although no reader ever looks at the statistic.
+
+### Locks and atomics are cache lines too
+
+This changes how to think about the cost of locking. A lock is a word in memory, and acquiring it is a write to that word. When eight threads contend for one lock, the line holding the lock word bounces between eight cores, and it does so even if the critical section is empty. That is part of why a spinlock should read the flag and attempt the atomic swap only when it looks free: reads can share the line, attempted writes cannot. It is also why a read-write lock can disappoint under pure read load: each reader still writes the reader count.
+
+The same applies to lock-free code. An atomic increment has no lock and never blocks, but it still needs the line exclusively, so one atomic counter updated by every thread is true sharing at full price. Atomics remove blocking and deadlock. They do not remove coherence traffic. The designs that scale are the ones where threads mostly write memory nobody else touches: per-thread counters summed on demand, and a queue per worker.
+
+### Detecting it
+
+Guessing rarely finds false sharing, because the two variables involved may be declared far apart. On Linux, `perf c2c` ("cache to cache") samples memory accesses and reports the lines with the most loads that hit a line modified in another core's cache, together with the offsets inside the line and the code that touched each offset. Several threads writing different offsets of one line is the signature.
+
+```bash
+perf c2c record ./my_program      # sample loads and stores while the program runs
+perf c2c report                   # hottest contended cache lines, by offset and function
+```
+
 ## Common traps
 
 - **Using `if` instead of `while` around `wait()`.** The condition may be false again by the time the thread runs.
@@ -376,6 +483,7 @@ One big lock around everything (a **coarse-grained** lock) is simple and hard to
 - **Different locks for the same data.** Two methods guarding the same list with two different locks do not exclude each other.
 - **Atomic pieces, non-atomic whole.** A thread-safe dictionary does not make `if k not in d: d[k] = v` safe. The compound action needs its own lock.
 - **Releasing a lock you do not hold,** for example in a `finally` that runs even though `acquire` failed.
+- **Assuming threads that share no data cannot slow each other down.** Per-thread variables packed into one cache line make that line bounce between cores (false sharing). Pad them apart, or accumulate locally and merge at the end.
 
 ## Explain it simply
 
@@ -392,6 +500,8 @@ A lock is the key to a single-person bathroom: whoever has the key is inside, ev
 7. What is the difference between deadlock, livelock and starvation?
 8. Why is a spinlock a poor choice on a single-core machine?
 9. A bounded buffer uses one condition variable for both "not full" and "not empty" and calls `notify()`. What can go wrong?
+10. Eight threads each increment only their own element of `long hits[8]`, with no locks. The program is correct but runs slower with eight threads than with one. Why, and what are two fixes?
+11. A team replaces a mutex-protected counter with an atomic increment and it still does not scale past a few cores. Why not, and what design would?
 
 ::: details Answers
 1. Otherwise another thread can change the balance between the check and the update, so the update acts on a stale check and can overdraw. The invariant spans both steps, so both must be atomic together.
@@ -403,6 +513,8 @@ A lock is the key to a single-person bathroom: whoever has the key is inside, ev
 7. Deadlock: threads are blocked forever waiting on each other. Livelock: threads keep running and reacting to each other but make no progress. Starvation: the system as a whole progresses, but one thread never gets its turn.
 8. If the lock is held, the holder is not running (there is only one core), so spinning cannot see the lock released until the spinner's time slice ends. The spin is pure waste. Blocking lets the holder run.
 9. A `notify()` meant for a consumer can wake another producer (or the reverse). That thread re-checks, finds its condition false and goes back to sleep, and the wake-up is consumed with nobody able to proceed. Every thread can end up asleep. Use two condition variables or `notify_all()`.
+10. The eight 8-byte counters occupy a single 64-byte cache line. A core must own a line exclusively to write it, so every increment invalidates the line in the other seven cores and the line bounces between them: false sharing. Fix by padding and aligning each counter to its own cache line, or better, by counting in a local variable and storing to the array once at the end.
+11. An atomic increment still writes the counter, and a write needs exclusive ownership of the cache line, so the line moves from core to core on every increment just as the lock word did. The atomic removed blocking, not the coherence traffic. Give each thread its own padded counter and sum them when the total is read.
 :::
 
 ## Further reading
@@ -411,3 +523,6 @@ A lock is the key to a single-person bathroom: whoever has the key is inside, ev
 - [Python documentation: `threading`](https://docs.python.org/3/library/threading.html), sections on Lock, RLock, Condition, Semaphore and Barrier.
 - Allen B. Downey, [The Little Book of Semaphores](https://greenteapress.com/wp/semaphores/), free under CC BY-NC-SA 4.0. A large collection of synchronization puzzles.
 - E. G. Coffman, M. Elphick and A. Shoshani, "System Deadlocks", ACM Computing Surveys, 1971. The origin of the four conditions.
+- [False sharing](https://www.kernel.org/doc/html/v6.8/kernel-hacking/false-sharing.html), Linux kernel documentation. How the kernel developers find and mitigate it, with real examples.
+- [perf-c2c(1), Linux manual page](https://man7.org/linux/man-pages/man1/perf-c2c.1.html). The tool for locating contended cache lines.
+- Ulrich Drepper, [What every programmer should know about memory](https://lwn.net/Articles/250967/), LWN, 2007. Free series covering cache lines, coherence and multi-threaded access patterns.

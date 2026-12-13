@@ -160,6 +160,8 @@ assert count_inversions([3, 2, 1])[1] == 3
 assert count_inversions([1, 2, 3])[1] == 0
 ```
 
+Inversions can also be counted with a Fenwick tree; see [Segment trees, Fenwick trees and sparse tables](./segment-and-fenwick-trees#coordinate-compression-and-counting).
+
 ## Quicksort
 
 Merge sort does the easy part first (split down the middle) and the real work afterwards (merge). Quicksort does the work first: **partition** the list around a chosen **pivot** so that smaller elements are on the left and larger ones on the right. The pivot is then in its final position, and the two sides can be sorted independently with nothing to merge.
@@ -290,6 +292,8 @@ n + \frac{n}{2} + \frac{n}{4} + \dots < 2n .
 $$
 
 A geometric series again, as in the [amortized analysis of dynamic arrays](./big-o#amortized-cost). The worst case is still $O(n^2)$ with unlucky pivots. The alternative for top-k problems is a [heap](./heaps), at $O(n \log k)$.
+
+The expected-time bounds are proved in [Randomized algorithms](./randomized-algorithms#analyzing-randomized-quickselect-and-quicksort).
 
 ## Why comparison sorts cannot beat n log n
 

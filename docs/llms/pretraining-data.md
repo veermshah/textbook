@@ -403,6 +403,8 @@ $$
 
 So with $k$ independent hash functions, the fraction of signature positions that agree is an unbiased estimate of $J$, with standard error about $\sqrt{J(1-J)/k}$. A document of thousands of shingles becomes a fixed vector of, say, 112 numbers.
 
+Related sketches (Bloom filters, Count-Min, HyperLogLog) are compared in [Randomized algorithms and probabilistic data structures](../dsa/randomized-algorithms#choosing-a-structure).
+
 ### LSH: finding candidate pairs without comparing everything
 
 Signatures are small, but comparing every pair of a billion documents is still $10^{18}$ comparisons. **Locality-sensitive hashing** (LSH) avoids that. Split each signature of $b \cdot r$ values into $b$ **bands** of $r$ rows. Hash each band. Two documents become a **candidate pair** if they collide in at least one band.
@@ -690,6 +692,8 @@ The risks:
 - **Hidden contamination.** A generator that saw a benchmark can reproduce its items or close paraphrases, which n-gram checks will miss.
 - **Terms of use.** Some model providers' terms restrict using their outputs to train competing models.
 - **The web itself is filling with model-generated text,** so "human data" crawled today is increasingly synthetic whether you intended it or not.
+
+Building instruction data this way is covered in [Fine-tuning](./fine-tuning#building-sft-data).
 
 ## Running out of data: repetition and scaling
 

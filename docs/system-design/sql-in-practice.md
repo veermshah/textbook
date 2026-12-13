@@ -591,6 +591,8 @@ Things worth knowing about real systems:
 - **Stronger levels can fail your transaction.** At serializable, the database may abort a transaction it cannot fit into a serial order. The application must be ready to retry it.
 - **Keep transactions short.** A transaction that waits for a user or a network call holds locks and old row versions the whole time.
 
+[Storage engines](./storage-engines#mvcc-and-how-isolation-levels-are-implemented) shows how MVCC, snapshot isolation and serializable snapshot isolation are implemented, with runnable write-skew code.
+
 ## Common traps
 
 - **A condition on the right table in `WHERE`** after a `LEFT JOIN`. It removes the unmatched rows you joined to keep.

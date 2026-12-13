@@ -640,7 +640,139 @@ When you know only the mean, or the mean and variance, you can still bound tail 
 - **Markov.** For a non-negative $X$ and $a > 0$: $P(X \ge a) \le \dfrac{E[X]}{a}$.
 - **Chebyshev.** For any $X$ and $k > 0$: $P(\lvert X - \mu \rvert \ge k\sigma) \le \dfrac{1}{k^2}$.
 
-Chebyshev says at most a quarter of any distribution lies two or more standard deviations from its mean. For a normal distribution the true figure is about 5%, so these bounds are loose, but they need no assumptions.
+Chebyshev says at most a quarter of any distribution lies two or more standard deviations from its mean. For a normal distribution the true figure is about 5%, so these bounds are loose, but they need no assumptions. The [next section](#concentration-markov-chebyshev-and-hoeffding) proves both and adds a far sharper bound for averages.
+
+## Concentration: Markov, Chebyshev and Hoeffding
+
+The CLT says an average is *approximately* normal for *large* $n$. Neither word is a guarantee. A **concentration inequality** is a guarantee: an upper bound on the probability that a random quantity lands far from its mean, valid for every $n$ and every distribution that meets its conditions. The three below form a ladder. Each assumes more than the one before and returns a much smaller bound. The previous section stated the first two; here are their proofs, and the rung that most of machine learning theory stands on.
+
+**Markov: only the mean.** Take $X \ge 0$ and $a > 0$. The variable $a \cdot \mathbf{1}[X \ge a]$ equals $a$ when $X \ge a$ and 0 otherwise, so it never exceeds $X$. Take expectations of both sides:
+
+$$
+a \, P(X \ge a) \le E[X]
+\qquad\Longrightarrow\qquad
+P(X \ge a) \le \frac{E[X]}{a}
+$$
+
+If the mean response time is 100 ms, at most 10% of requests can take a second or longer, whatever the distribution. Otherwise those requests alone would push the mean above 100 ms.
+
+**Chebyshev: Markov on the squared deviation.** $(X - \mu)^2$ is non-negative with mean $\sigma^2$, and $\lvert X - \mu \rvert \ge t$ is the same event as $(X - \mu)^2 \ge t^2$. Markov gives
+
+$$
+P(\lvert X - \mu \rvert \ge t) \le \frac{\sigma^2}{t^2}
+$$
+
+Apply it to an average of $n$ independent draws, whose variance is $\sigma^2 / n$, and you get $P(\lvert \bar{X}_n - \mu \rvert \ge t) \le \sigma^2 / (n t^2)$. The right side goes to 0 as $n$ grows, which is a complete proof of the law of large numbers for variables with finite variance.
+
+**Why these two are loose.** Each uses one number about the distribution and must hold for the worst distribution with that number. Markov is exact only for a variable that sits at 0 or at $a$. Chebyshev's bound for an average shrinks like $1/n$, while the CLT says the true tail shrinks like $e^{-c n}$. For 100 fair coin flips, the chance that the fraction of heads misses 0.5 by 0.15 or more is about 0.004. Chebyshev can only promise 0.11.
+
+### Hoeffding's inequality
+
+**Statement.** Let $X_1, \ldots, X_n$ be independent with each $X_i$ confined to an interval of width $c$ (for example $[0, 1]$, so $c = 1$), and let $\mu = E[\bar{X}_n]$. Then for every $t > 0$:
+
+$$
+P(\bar{X}_n - \mu \ge t) \le e^{-2 n t^2 / c^2},
+\qquad
+P(\lvert \bar{X}_n - \mu \rvert \ge t) \le 2 e^{-2 n t^2 / c^2}
+$$
+
+The bound falls exponentially in $n$, as the CLT predicts, but it holds for every $n$ with no approximation. For the coin example it gives $2e^{-4.5} \approx 0.022$, five times better than Chebyshev, and the advantage grows fast in the tail: at a deviation of 0.25 Chebyshev says 0.04 and Hoeffding says $7.5 \times 10^{-6}$.
+
+**Proof idea.** Apply Markov to an exponential of the sum instead of its square. Write $S = \sum_i (X_i - E[X_i])$. For any $s > 0$, the event $S \ge nt$ is the same as $e^{sS} \ge e^{snt}$, so
+
+$$
+P(S \ge nt) \le e^{-snt} \, E\big[e^{sS}\big] = e^{-snt} \prod_{i=1}^{n} E\big[e^{s(X_i - E[X_i])}\big]
+$$
+
+The product is where **independence** is used: the expectation of a product of independent variables is the product of expectations. Each factor is a [moment generating function](./distributions#moment-generating-functions), and **Hoeffding's lemma** (not proved here) bounds it for a mean-zero variable in a range of width $c$ by $e^{s^2 c^2 / 8}$. That leaves $e^{-snt + n s^2 c^2 / 8}$, which is smallest at $s = 4t / c^2$, where it equals $e^{-2nt^2/c^2}$. This exponential-moment trick is called the Chernoff method. Squaring looks at one moment; the exponential weighs all of them, which is why the result is so much sharper.
+
+**What it buys: sample sizes.** Set the two-sided bound equal to a failure probability $\delta$ and solve, taking $c = 1$:
+
+$$
+n \ge \frac{\ln(2/\delta)}{2 t^2}
+\qquad\text{or equivalently}\qquad
+\lvert \bar{X}_n - \mu \rvert \le \sqrt{\frac{\ln(2/\delta)}{2n}} \ \text{ with probability at least } 1 - \delta
+$$
+
+| Accuracy $t$ | Confidence $1 - \delta$ | Hoeffding $n$ | Chebyshev $n$ |
+|---|---|---|---|
+| 0.05 | 95% | 738 | 2,000 |
+| 0.05 | 99.9% | 1,521 | 100,000 |
+| 0.01 | 95% | 18,445 | 50,000 |
+
+Accuracy is expensive (halving $t$ quadruples $n$) and confidence is nearly free (it enters through a logarithm). The Chebyshev column uses $n \ge \sigma^2 / (\delta t^2)$ with the largest variance a $[0, 1]$ variable can have, $1/4$; it pays $1/\delta$ where Hoeffding pays $\ln(1/\delta)$.
+
+**Its partner, the union bound.** Hoeffding controls one average. Most uses need many at once: every arm of a bandit, every candidate model, every counter in a sketch. The union bound from the table of rules at the start of this chapter says the chance that any of $k$ bad events happens is at most the sum of their chances. Give each event a budget of $\delta / k$ and all $k$ averages are within $\sqrt{\ln(2k/\delta) / (2n)}$ of their means at once. Because $k$ sits inside the logarithm, a million simultaneous guarantees cost only about 2.2 times the interval width of one.
+
+**Limits.** Hoeffding needs independence and a known bounded range, and it ignores the variance, so it is pessimistic for variables that rarely move (Bernstein's inequality fixes that). Compared with the CLT interval $1.96 \, \sigma / \sqrt{n}$, its 95% interval for a proportion is about 39% wider. That is the price of a guarantee over an approximation.
+
+**Where it is used.**
+
+- [Confidence intervals](./statistics#confidence-intervals) that hold at small $n$ and without normality.
+- The exploration bonus of UCB in [bandits](../reinforcement-learning/bandits): pull the arm whose Hoeffding upper bound is highest.
+- Generalization bounds: test error is an average of bounded losses, and Hoeffding plus the union bound over a hypothesis class is the first theorem of [learning theory](../ml/supervised-learning#learning-theory-in-brief).
+- Error guarantees for sampling and sketching in [randomized algorithms](../dsa/randomized-algorithms).
+
+```python
+import math
+
+import numpy as np
+
+
+def binom_two_sided_tail(n_flips, dev):
+    """Exact P(|heads / n - 1/2| >= dev) for a fair coin."""
+    hits = sum(math.comb(n_flips, k) for k in range(n_flips + 1) if abs(k / n_flips - 0.5) >= dev - 1e-12)
+    return hits / 2 ** n_flips
+
+
+def chebyshev_bound(variance, n_draws, dev):
+    return min(1.0, variance / (n_draws * dev ** 2))
+
+
+def hoeffding_bound(n_draws, dev, width=1.0):
+    return min(1.0, 2 * math.exp(-2 * n_draws * dev ** 2 / width ** 2))
+
+
+def hoeffding_sample_size(dev, delta, width=1.0):
+    return math.ceil(width ** 2 * math.log(2 / delta) / (2 * dev ** 2))
+
+
+# Exact tails of 100 fair flips never exceed either bound, at any deviation.
+for dev_c in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3):
+    exact_tail = binom_two_sided_tail(100, dev_c)
+    assert exact_tail <= chebyshev_bound(0.25, 100, dev_c)
+    assert exact_tail <= hoeffding_bound(100, dev_c)
+assert round(binom_two_sided_tail(100, 0.15), 4) == 0.0035
+assert round(chebyshev_bound(0.25, 100, 0.15), 3) == 0.111
+assert round(hoeffding_bound(100, 0.15), 3) == 0.022
+assert chebyshev_bound(0.25, 100, 0.25) == 0.04 and hoeffding_bound(100, 0.25) < 1e-5
+
+# The same check by simulation, on a skewed bounded variable: X = U^3 for U uniform on (0, 1).
+conc_rng = np.random.default_rng(0)
+cubes = conc_rng.random((100_000, 50)) ** 3          # mean 1/4, variance 1/7 - 1/16
+cube_means = cubes.mean(axis=1)
+for dev_c in (0.05, 0.1, 0.15, 0.2):
+    freq = float(np.mean(np.abs(cube_means - 0.25) >= dev_c))
+    assert freq <= chebyshev_bound(1 / 7 - 1 / 16, 50, dev_c)
+    assert freq <= hoeffding_bound(50, dev_c)
+
+# Markov on single draws (mean 1/4): the tail frequency never exceeds mean / a.
+for a_c in (0.3, 0.5, 0.75, 0.9):
+    assert float(np.mean(cubes >= a_c)) <= 0.25 / a_c
+
+# Sample sizes from the table, and the cost of a union bound over a million events.
+assert hoeffding_sample_size(0.05, 0.05) == 738
+assert hoeffding_sample_size(0.05, 0.001) == 1521
+assert hoeffding_sample_size(0.01, 0.05) == 18445
+assert math.ceil(0.25 / (0.001 * 0.05 ** 2)) == 100_000
+assert round(math.sqrt(math.log(2 * 10 ** 6 / 0.05) / math.log(2 / 0.05)), 1) == 2.2
+assert round(math.sqrt(math.log(40) / 2) / (1.96 * 0.5), 2) == 1.39       # Hoeffding vs CLT width
+
+# Practice questions 15 and 16.
+assert 80 / 400 == 0.2 and (40 / 320) ** 2 == 1 / 64
+assert hoeffding_sample_size(0.02, 0.01) == 6623
+assert hoeffding_sample_size(0.02, 0.01 / 20) == 10368
+```
 
 ## Classic interview puzzles
 
@@ -703,6 +835,8 @@ Substituting the second equation into the first gives $E_0 = \tfrac32 + \tfrac34
 By the same method, the expected number of flips until the pattern HT appears is 4, not 6. After the first head you can never lose your progress when waiting for HT (another head still leaves you one flip away), whereas for HH a tail sends you back to the start.
 
 Writing one equation per state like this is the foundation of Markov chains, and of the value functions in reinforcement learning.
+
+These first-step equations are the absorbing Markov chain calculation in [Bayesian inference, Markov chains and MCMC](./bayesian-inference#markov-chains).
 
 ### Coupon collector: add up geometric waits
 
@@ -831,6 +965,8 @@ assert Fraction(any_boy.count(("B", "B")), len(any_boy)) == Fraction(1, 3)
 - **Reading zero correlation as independence.** Correlation only measures linear association.
 - **Thinking the CLT says data become normal.** It says **averages** (and sums) of many independent draws are approximately normal. The raw data keep whatever distribution they have.
 - **Reading a density as a probability.** A PDF can exceed 1. Only its integral over a range is a probability.
+- **Using Hoeffding's inequality on dependent or unbounded data.** The proof multiplies expectations, which needs independence, and it needs a known range. Rows from one user, consecutive time steps, or heavy-tailed values break it.
+- **Reading a concentration bound as an estimate.** Markov, Chebyshev and Hoeffding give ceilings on a tail probability, often far above the true value. They tell you what cannot happen, not what will.
 
 ## Explain it simply
 
@@ -858,6 +994,8 @@ Probability is a way of keeping score when you do not know what will happen. Ima
 12. $X$ is Uniform(0, 1). Find the density of $Y = -\ln X$.
 13. $X$ and $Y$ have variances 4 and 9 and correlation 0.5. What is $\operatorname{Var}(X + Y)$? What is $\operatorname{Var}(X - Y)$?
 14. Three independent Uniform(0, 1) numbers are drawn. What is the probability that the largest is below 0.8, and what is the expected value of the largest?
+15. A service has mean latency 80 ms. What does Markov's inequality say about the fraction of requests that take 400 ms or more? If the standard deviation is 40 ms, what does Chebyshev say?
+16. Using Hoeffding's inequality, how many test examples guarantee that a classifier's measured accuracy is within 0.02 of its true accuracy with probability at least 99%? What if you need that for 20 classifiers at once?
 
 ::: details Answers
 1. Complement: $1 - (5/6)^2 = 11/36 \approx 0.306$.
@@ -874,6 +1012,8 @@ Probability is a way of keeping score when you do not know what will happen. Ima
 12. CDF method. For $y \ge 0$: $P(-\ln X \le y) = P(X \ge e^{-y}) = 1 - e^{-y}$. Differentiating gives $f_Y(y) = e^{-y}$, the Exponential(1) density. (This is how exponential samples are generated from uniform ones.)
 13. $\operatorname{Cov}(X, Y) = \rho \, \sigma_X \sigma_Y = 0.5 \cdot 2 \cdot 3 = 3$. So $\operatorname{Var}(X + Y) = 4 + 9 + 2 \cdot 3 = 19$ and $\operatorname{Var}(X - Y) = 4 + 9 - 2 \cdot 3 = 7$.
 14. $P(\max \le 0.8) = 0.8^3 = 0.512$, and $E[\max] = \frac{3}{4}$.
+15. Markov: at most $80 / 400 = 0.2$. Chebyshev: 400 ms is $320 = 8\sigma$ above the mean, so at most $1/8^2 = 1/64 \approx 0.016$. Knowing the variance tightened the bound more than tenfold.
+16. Each example's correctness is a 0/1 variable, so $n \ge \ln(2/\delta) / (2t^2) = \ln(200) / 0.0008 \approx 6{,}623$. For 20 classifiers, give each a failure budget of $0.01 / 20$ (union bound): $n \ge \ln(4000) / 0.0008 \approx 10{,}368$. Twenty guarantees cost about 57% more data, not 20 times more.
 :::
 
 ```python
@@ -902,4 +1042,6 @@ def test_practice_answers():
 - [Blitzstein and Hwang, *Introduction to Probability*](https://stat110.hsites.harvard.edu/) (Harvard Stat 110): free book and lecture videos, strong on intuition and "story proofs".
 - [Grinstead and Snell, *Introduction to Probability*](https://math.dartmouth.edu/~prob/prob/prob.pdf): a free textbook with many simulation-based examples.
 - [OpenStax, *Introductory Statistics 2e*](https://openstax.org/details/books/introductory-statistics-2e), chapters 3 to 7: probability topics, discrete and continuous random variables, the normal distribution and the central limit theorem.
+- [Carnegie Mellon 36-705 (Intermediate Statistics), Lecture Notes 2](https://www.stat.cmu.edu/%7Elarry/=stat705/Lecture2.pdf): Markov, Chebyshev, the Chernoff method and Hoeffding's bound with proofs. Its Hoeffding statement uses a weaker constant than the standard one given in this chapter.
+- [*Concentration Inequalities*](https://ai.stanford.edu/~gwthomas/notes/concentration.html), notes hosted by the Stanford AI Lab: the same ladder of bounds, including a proof of Hoeffding's lemma.
 - [Python documentation: `statistics.NormalDist`](https://docs.python.org/3/library/statistics.html#normaldist-objects) and [`random`](https://docs.python.org/3/library/random.html).

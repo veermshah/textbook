@@ -257,6 +257,8 @@ The fix is **forwarding** (bypassing): the result already exists at the output o
 
 ## Caches and the memory hierarchy
 
+What caches do to multithreaded code is covered in [False sharing and cache coherence](../concurrency-networking/locks-races-deadlocks#false-sharing-and-cache-coherence).
+
 ### Intuition
 
 Processors are fast and main memory is slow: a memory access costs on the order of a hundred times a register operation. Fast memory is expensive and therefore small. The way out is that programs do not use memory at random. They show **locality**:

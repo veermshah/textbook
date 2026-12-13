@@ -132,6 +132,8 @@ Each edge causes at most one push, so the heap holds at most $E$ entries, and ea
 
 To recover the path itself and not only its cost, record `parent[v] = u` whenever an edge is relaxed, exactly as with BFS.
 
+Bellman-Ford, 0-1 BFS and A* are taught in full in [Advanced graph algorithms](./advanced-graphs).
+
 ## Topological sort: ordering by dependencies
 
 Given a directed graph where an edge $u \to v$ means "$u$ must come before $v$", a **topological order** lists the vertices so that every edge points forward. Build systems, course prerequisites and spreadsheet recalculation all need one.

@@ -546,6 +546,8 @@ Three ways to compute $\pi$, all used in practice:
 
 **How fast does power iteration converge?** Write the starting distribution in terms of $P$'s eigenvectors. Each step multiplies the component along eigenvalue $\lambda_k$ by $\lambda_k$. The $\lambda = 1$ component is $\pi$ and stays; the others decay like $\lvert \lambda_2 \rvert^t$, where $\lambda_2$ is the second-largest eigenvalue in absolute value. The **spectral gap** $1 - \lvert \lambda_2 \rvert$ sets the speed. For the weather chain $\lvert \lambda_2 \rvert \approx 0.47$, so the error shrinks by about half each day and the starting weather is forgotten within a week or two.
 
+Why repeated multiplication converges, and how fast, is derived in [power iteration](./linear-algebra#power-iteration-eigenvectors-from-matrix-vector-products).
+
 ### When is the long run well behaved?
 
 Two things can go wrong.
@@ -1305,6 +1307,10 @@ for seed in range(5):
     assert (pulls_ts[-1_000:] == 2).mean() > 0.85          # settles on the best arm
     assert regret_ts < 0.25 * regret_random
 ```
+
+Expected improvement is derived, with a runnable loop, in [Gaussian processes and Bayesian optimization](../ml/gaussian-processes#bayesian-optimization).
+
+Thompson sampling is compared with epsilon-greedy and UCB, with regret analysis, in [Multi-armed bandits](../reinforcement-learning/bandits#thompson-sampling).
 
 ## Common traps
 

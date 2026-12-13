@@ -274,6 +274,8 @@ def test_bloom_filter_matches_the_formula():
 
 The trick in `_positions` (deriving $k$ hash values as $h_1 + i h_2$ from two real ones) is standard and loses almost nothing in accuracy. Bloom filters only answer point lookups. A range query still has to consult every file whose key range overlaps the range.
 
+The optimal number of hash functions is derived, and counting variants are covered, in [Randomized algorithms and probabilistic data structures](../dsa/randomized-algorithms#bloom-filters).
+
 ### A toy LSM tree
 
 The code below puts the pieces together: a memtable, flushes to immutable sorted tables, Bloom filters, tombstones, and a compaction that merges everything into one table.
@@ -1236,6 +1238,8 @@ def test_sequential_flooding():
 Engines defend against this in several ways. PostgreSQL gives large sequential scans a small private ring of buffers, so a scan recycles its own few frames. InnoDB inserts newly read pages into the middle of its LRU list, not the head, so a page must be accessed again before it can displace established hot pages. Policies such as **LRU-K** rank pages by the time of their $K$-th most recent access, which a once-read scan page never has.
 
 A last design question is whether to use the operating system's page cache at all. InnoDB is usually configured with direct I/O and manages all of its memory itself. PostgreSQL deliberately uses buffered I/O and relies on the OS cache as a second level. Mapping the database file into memory with `mmap` and letting the OS do everything is tempting and simple, but it takes away control of when pages are written (which the WAL rule needs) and which are evicted, and most engine designers avoid it for that reason. LMDB is the notable exception, made workable by its copy-on-write design.
+
+The operating-system side of this choice is in [The page cache and mmap](../systems-and-theory/operating-systems#the-page-cache-and-mmap).
 
 ## Putting it together
 

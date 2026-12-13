@@ -434,6 +434,8 @@ assert cache.get("c") == -1 and cache.get("a") == 10 and cache.get("d") == 4
 
 Python's `collections.OrderedDict` is this structure ready-made (`move_to_end` and `popitem(last=False)`), and `functools.lru_cache` applies the idea to function results.
 
+[Low-level design](../system-design/low-level-design#worked-design-an-lru-cache-class) turns this into a thread-safe class with eviction callbacks and invariant checks.
+
 ## Common traps
 
 - **Losing the rest of the list.** Overwriting `node.next` before saving what it pointed at. Save first.

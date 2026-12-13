@@ -551,7 +551,7 @@ The manual version of mutation testing is the habit from the checklist: break th
 
 ## Keeping the suite useful
 
-- **Continuous integration (CI)** runs the checks automatically on every proposed change, on a clean machine, and blocks merging on failure. It removes "works on my machine" and makes the tests a gate instead of a suggestion. Order the stages fastest first, so most failures arrive in seconds.
+- **Continuous integration (CI)** runs the checks automatically on every proposed change, on a clean machine, and blocks merging on failure. It removes "works on my machine" and makes the tests a gate instead of a suggestion. Order the stages fastest first, so most failures arrive in seconds. How tests fit into a build, artifact and deploy pipeline is covered in [Deploying software](../system-design/deploying-software#ci-cd-from-commit-to-production).
 - **Flaky tests,** which pass and fail without any code change, are poison. People learn to re-run and ignore failures, and then real failures are ignored too. Usual causes: real time and sleeps, test order dependence, shared state, unseeded randomness, real network calls, and genuine race conditions ([Locks, races and deadlocks](../concurrency-networking/locks-races-deadlocks)). Fix or quarantine a flaky test immediately. Inject clocks, seed generators and isolate state.
 - **Speed is a feature.** A suite that takes twenty minutes is run rarely. Keep the bulk in fast unit tests, and run the slow layers less often.
 

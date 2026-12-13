@@ -314,6 +314,8 @@ assert has_cycle_directed({"a": ["b"], "b": ["c"], "c": ["a"]}, "abc") is True
 
 Why gray is the right test: if `v` is gray when we look at edge `u -> v`, then `v` is an ancestor of `u` in the recursion, so there is a path from `v` down to `u`, and the edge closes it into a cycle. Conversely, if a cycle exists, consider the first of its vertices that DFS visits. Everything else on the cycle is reachable from it and unvisited, so DFS will walk around the cycle and arrive back while that first vertex is still gray.
 
+For strongly connected components, bridges and articulation points, see [Advanced graph algorithms](./advanced-graphs).
+
 ## Grids are graphs
 
 A grid of cells is a graph whose vertices are cells and whose edges join cells that share a side. Nothing is built. The neighbors of `(r, c)` are computed on the spot, with a bounds check.

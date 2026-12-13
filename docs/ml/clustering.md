@@ -460,7 +460,7 @@ Take a GMM and impose two restrictions: every component has the same spherical c
 - **Collapsing components.** If a component centers itself on a single data point and shrinks its variance toward 0, the density at that point goes to infinity and so does the likelihood. This is a degenerate solution, not a good fit. Implementations add a small constant to the variances or covariance diagonals to prevent it.
 - **Covariance type.** A full covariance matrix has $d(d+1)/2$ parameters per component, which is a lot in high dimensions. Restricting to diagonal or spherical covariances trades flexibility for stability.
 - **Choosing $k$.** Likelihood always improves with more components, so penalize complexity. The Bayesian information criterion, $\text{BIC} = p \ln n - 2 \ln \hat{L}$ with $p$ parameters, is the usual choice (lower is better). Held-out log-likelihood also works.
-- **More than clustering.** A fitted GMM is a density estimate. Points with very low density under the model are candidate anomalies, and you can sample new points from it.
+- **More than clustering.** A fitted GMM is a density estimate. Points with very low density under the model are candidate anomalies (see [Anomaly detection](#anomaly-detection)), and you can sample new points from it.
 
 EM is far more general than mixtures. It applies to any model with latent variables, including hidden Markov models (see [Hidden Markov models and Baum-Welch](../nlp/pre-transformer-nlp#hidden-markov-models) in Pre-transformer NLP).
 
@@ -479,6 +479,230 @@ Without labels there is no single correct score. The options:
 - **Stability.** Recluster after resampling the data or changing the seed. Structure that disappears was probably not real.
 - **Usefulness.** Can a person look at the clusters and name them? Do they improve the downstream task they were made for? In practice this is the test that counts.
 
+## Anomaly detection
+
+**Anomaly detection** (or outlier detection) looks for the few observations that do not fit the pattern of the rest: a fraudulent transaction, a failing machine, a corrupted record. It is usually unsupervised, and it starts from the question clustering asks: what does the bulk of the data look like?
+
+### What counts as an anomaly
+
+Three kinds are worth separating, because they need different features.
+
+- A **point anomaly** is unusual on its own: a 50,000 dollar purchase on a card that normally spends 50.
+- A **contextual anomaly** is ordinary in general and unusual in its context: 30°C is a normal temperature, but not in January in Oslo. The context (time, location, user) must be part of the features.
+- A **collective anomaly** is a group of individually normal points that is unusual together: a heartbeat trace that goes flat for ten seconds, where each reading is a value seen all the time.
+
+Why not train a classifier? With thousands of labeled anomalies you should (see [imbalanced data](./evaluation-metrics#imbalanced-data)). Usually labels are few or absent, because confirming an anomaly takes an investigation. And anomalies are **heterogeneous**: a classifier learns the kinds of fraud it has seen, while the next fraud will be a new kind. So turn the problem around: model what normal looks like, which you have plenty of data for, and score each point by how badly it fits. The methods below differ in what "fits" means.
+
+### Distance and density baselines
+
+**Z-scores.** Standardize each feature and flag values more than about 3 standard deviations from the mean. This assumes one roughly bell-shaped clump. With two modes it fails completely: a point in the empty gap between them sits near the overall mean and gets a z-score near zero.
+
+**Mahalanobis distance.** Per-feature z-scores also miss points that are ordinary in every coordinate and unusual in combination, such as a person 190 cm tall who weighs 50 kg. The [Mahalanobis distance](../math/distributions#the-multivariate-normal), $\sqrt{(x - \mu)^\top \Sigma^{-1} (x - \mu)}$, measures distance from the mean in standard deviations along the data's own correlated directions. It still assumes a single elliptical clump, and outliers distort the mean and covariance it relies on.
+
+**GMM likelihood.** For several clumps, fit a [Gaussian mixture](#gaussian-mixture-models-and-em) and score each point by its density $p(x)$ under the model. This generalizes Mahalanobis distance to several ellipses.
+
+**k-NN distance.** Make no shape assumption: score each point by the distance to its $k$-th nearest neighbor. Isolated points have distant neighbors.
+
+```python
+def precision_at_k(scores, is_anomaly, k):
+    """Of the k highest-scoring points, the fraction that are true anomalies."""
+    return float(np.mean(is_anomaly[np.argsort(-scores)[:k]]))
+
+
+base_rng = np.random.default_rng(7)
+two_modes = np.concatenate([base_rng.normal(-5, 1, 500), base_rng.normal(5, 1, 500), [0.0]])
+z_scores = np.abs(two_modes - two_modes.mean()) / two_modes.std()
+assert z_scores[-1] < 0.05 and z_scores[-1] == z_scores.min()   # the gap point looks like the most normal one
+
+mix_means, mix_vars, mix_weights, _ = em_gmm_1d(
+    two_modes, means=np.array([-1.0, 1.0]), variances=np.array([1.0, 1.0]), weights=np.array([0.5, 0.5])
+)
+density = (mix_weights * gaussian_pdf(two_modes[:, None], mix_means, mix_vars)).sum(axis=1)
+assert np.argmin(density) == len(two_modes) - 1                 # under the mixture it is the least likely
+
+
+def mahalanobis(X):
+    centered = X - X.mean(axis=0)
+    inv_cov = np.linalg.inv(np.cov(X, rowvar=False))
+    return np.sqrt(np.einsum("ij,jk,ik->i", centered, inv_cov, centered))
+
+
+X_corr = base_rng.multivariate_normal([0, 0], [[1.0, 0.9], [0.9, 1.0]], 1000)
+X_corr = np.vstack([X_corr, [1.5, -1.5]])                        # each coordinate is only 1.5 sd out
+per_feature_z = np.abs((X_corr - X_corr.mean(axis=0)) / X_corr.std(axis=0)).max(axis=1)
+assert np.sum(per_feature_z > per_feature_z[-1]) > 100           # over 100 points look more extreme
+assert np.argmax(mahalanobis(X_corr)) == len(X_corr) - 1         # Mahalanobis distance 6.3: the clear maximum
+```
+
+### Local outlier factor
+
+k-NN distance uses one global scale, which breaks when clusters have different densities. A point 2 units from a tight cluster is far out of place, while inside a diffuse cluster neighbors 2 units apart are routine. No single cutoff handles both. The **local outlier factor (LOF)** fixes this by comparing each point's density with the density *of its own neighbors*.
+
+With $N_k(p)$ the $k$ nearest neighbors of $p$ and $k\text{-dist}(o)$ the distance from $o$ to its $k$-th neighbor:
+
+1. The **reachability distance** from $p$ to a neighbor $o$ is $\max\bigl(k\text{-dist}(o),\ d(p, o)\bigr)$: the true distance, but never less than $o$'s own neighborhood radius. This smooths out the noise among points that are all close together.
+2. The **local reachability density** of $p$ is the inverse of its mean reachability distance to its neighbors: $\operatorname{lrd}(p) = 1 \big/ \operatorname{mean}_{o \in N_k(p)} \operatorname{reach}(p, o)$.
+3. The score is the ratio of the neighbors' density to the point's own:
+
+$$
+\operatorname{LOF}(p) = \frac{1}{k} \sum_{o \in N_k(p)} \frac{\operatorname{lrd}(o)}{\operatorname{lrd}(p)}
+$$
+
+A point deep inside any cluster, dense or diffuse, has about the same density as its neighbors, so its LOF is near 1. A point whose neighbors are much denser than it is has a LOF well above 1. The brute-force version below takes $O(n^2)$ time and memory for the distance matrix.
+
+```python
+def lof_scores(X, k):
+    D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))
+    np.fill_diagonal(D, np.inf)
+    nbrs = np.argsort(D, axis=1)[:, :k]                      # each point's k nearest neighbors
+    k_dist = D[np.arange(len(X)), nbrs[:, -1]]               # distance to the k-th neighbor
+    reach = np.maximum(k_dist[nbrs], np.take_along_axis(D, nbrs, axis=1))
+    lrd = 1 / reach.mean(axis=1)
+    return lrd[nbrs].mean(axis=1) / lrd, k_dist
+
+
+lof_rng = np.random.default_rng(1)
+tight = lof_rng.normal([0, 0], 0.3, (150, 2))
+diffuse = lof_rng.normal([10, 0], 2.5, (150, 2))
+X_lof = np.vstack([tight, diffuse, [[1.8, 1.8]]])            # planted: just outside the tight cluster
+lof, k_dist = lof_scores(X_lof, k=10)
+
+assert np.argmax(lof) == 300 and lof[300] > 9                # LOF 9.9, the highest by a wide margin
+assert abs(np.median(lof[:150]) - 1) < 0.1 and abs(np.median(lof[150:300]) - 1) < 0.1   # both clusters near 1
+assert np.sum(k_dist > k_dist[300]) >= 10                    # plain k-NN distance ranks 16 diffuse points above it
+```
+
+### Isolation forest
+
+The **isolation forest** (Liu, Ting and Zhou, 2008) skips distances and densities. Its observation: anomalies are few and different, so they are **easy to separate from everything else with random cuts**. Build a tree by picking a random feature and a random split value between that feature's minimum and maximum, and recurse on both sides until every point is alone. A point far from the crowd tends to be cut off within the first few splits. A point in the middle of a cluster needs many splits before it is alone. The **path length** $h(x)$, the depth at which $x$ is isolated, is the raw signal, averaged over many random trees.
+
+To make depths comparable across sample sizes, divide by $c(n)$, the average depth at which such a tree isolates a point among $n$. The tree has the structure of a binary search tree built from random insertions, which gives
+
+$$
+c(n) = 2 H_{n-1} - \frac{2(n - 1)}{n}, \qquad s(x) = 2^{-\,\mathbb{E}[h(x)] \,/\, c(n)}
+$$
+
+where $H_i$ is the harmonic number $1 + \frac{1}{2} + \dots + \frac{1}{i} \approx \ln i + 0.577$. A point isolated almost immediately scores near 1, a point of average depth scores exactly 0.5, and points deep in the crowd score below that.
+
+Two details make it fast. Each tree is built on a small random **subsample** of size $\psi$ (256 in the original paper), and trees stop growing at depth $\lceil \log_2 \psi \rceil$, since only short paths matter. A leaf that still holds $m$ points adds $c(m)$ to the depth as an estimate of the unbuilt subtree. Building $t$ trees costs $O(t\,\psi \log \psi)$ and scoring a point costs $O(t \log \psi)$, independent of the dataset size.
+
+```python
+def c_factor(n):
+    return 0.0 if n <= 1 else 2 * sum(1 / i for i in range(1, n)) - 2 * (n - 1) / n
+
+
+def expected_isolation_depths(n_max):
+    """E[depth] by recurrence: one of the n - 1 gaps is cut uniformly, and the point lands on a side."""
+    E = [0.0, 0.0]
+    for n in range(2, n_max + 1):
+        E.append(1 + sum((i / n) * E[i] + ((n - i) / n) * E[n - i] for i in range(1, n)) / (n - 1))
+    return E
+
+
+depths = expected_isolation_depths(60)
+assert all(abs(depths[n] - c_factor(n)) < 1e-9 for n in range(2, 61))    # the formula matches the recurrence
+
+
+def grow_itree(X, rng, depth, max_depth):
+    if len(X) <= 1 or depth >= max_depth or np.all(X == X[0]):
+        return len(X)                                        # leaf: how many points stopped here
+    f = rng.choice(np.flatnonzero(X.max(axis=0) > X.min(axis=0)))
+    split = rng.uniform(X[:, f].min(), X[:, f].max())
+    left = X[:, f] < split
+    return f, split, grow_itree(X[left], rng, depth + 1, max_depth), grow_itree(X[~left], rng, depth + 1, max_depth)
+
+
+def path_lengths(X, tree, depth=0):
+    if not isinstance(tree, tuple):
+        return np.full(len(X), depth + c_factor(tree))
+    f, split, left_tree, right_tree = tree
+    out = np.empty(len(X))
+    left = X[:, f] < split
+    out[left] = path_lengths(X[left], left_tree, depth + 1)
+    out[~left] = path_lengths(X[~left], right_tree, depth + 1)
+    return out
+
+
+def isolation_forest_scores(X, n_trees=100, sample_size=256, seed=0):
+    rng = np.random.default_rng(seed)
+    m = min(sample_size, len(X))
+    max_depth = int(np.ceil(np.log2(m)))
+    total = np.zeros(len(X))
+    for _ in range(n_trees):
+        sample = X[rng.choice(len(X), m, replace=False)]
+        total += path_lengths(X, grow_itree(sample, rng, 0, max_depth))
+    return 2 ** (-(total / n_trees) / c_factor(m))
+
+
+if_rng = np.random.default_rng(3)
+X_if = np.vstack([
+    if_rng.normal([0, 0], 1, (300, 2)), if_rng.normal([8, 8], 1, (300, 2)),      # two normal clusters
+    [[-6, 8], [14, 0], [0, 12], [9, -5], [15, 15]],                              # five planted outliers
+])
+planted = np.arange(len(X_if)) >= 600
+if_scores = isolation_forest_scores(X_if)
+assert precision_at_k(if_scores, planted, 5) == 1.0          # the five planted points score highest
+assert if_scores[planted].min() > 0.7 and np.median(if_scores) < 0.5
+```
+
+### Reconstruction error
+
+A third idea: learn to **compress** normal data, and flag what compresses badly. An [autoencoder](../deep-learning/generative-models#from-autoencoders-to-vaes) squeezes each input through a narrow bottleneck and reconstructs it. Trained on mostly normal data it learns the regularities of normal data, so an input that breaks them comes back distorted, and the reconstruction error $\lVert x - \hat{x} \rVert^2$ is the score.
+
+[PCA](./features-and-dimensionality#dimensionality-reduction-with-pca) is the linear special case: project onto the top $k$ principal components and back. The error is the squared distance from the point to the subspace where the data lives. Below, the data lies near a 2D plane inside 6 dimensions, and the anomalies sit off the plane while staying ordinary in every single coordinate.
+
+```python
+def pca_reconstruction_error(X, k):
+    mean = X.mean(axis=0)
+    _, _, Vt = np.linalg.svd(X - mean, full_matrices=False)
+    V = Vt[:k].T                                             # top k principal directions
+    reconstruction = (X - mean) @ V @ V.T + mean
+    return ((X - reconstruction) ** 2).sum(axis=1)
+
+
+pca_rng = np.random.default_rng(5)
+plane = pca_rng.normal(size=(2, 6))
+X_plane = pca_rng.normal(size=(500, 2)) @ plane + pca_rng.normal(0, 0.1, (500, 6))
+off_plane_dirs = np.linalg.svd(plane)[2][2:]                 # unit directions orthogonal to the plane
+X_off = 0.5 * pca_rng.normal(size=(5, 2)) @ plane + 1.2 * off_plane_dirs[pca_rng.integers(4, size=5)]
+X_pca = np.vstack([X_plane, X_off])
+off_plane = np.arange(len(X_pca)) >= 500
+
+largest_z = np.abs((X_pca - X_pca.mean(axis=0)) / X_pca.std(axis=0)).max(axis=1)
+assert precision_at_k(largest_z, off_plane, 5) == 0.0                         # z-scores find none of them
+assert precision_at_k(pca_reconstruction_error(X_pca, 2), off_plane, 5) == 1.0
+assert pca_reconstruction_error(X_pca, 6).max() < 1e-20                       # too much capacity: no signal
+```
+
+The last line is the failure mode. A model with too much capacity reconstructs **everything** well, anomalies included: with all 6 components PCA is the identity, and a large autoencoder can learn something close to it. Training data that contains many anomalies has the same effect, since the model learns them as normal.
+
+One more name to recognize: the **one-class SVM** fits a boundary, usually with an RBF [kernel](./svm-and-knn#kernels), that encloses most of the training data and flags points outside it.
+
+| Method | Scores a point by | Strong when | Weak when |
+|---|---|---|---|
+| Z-score, Mahalanobis | Distance from the mean in standard deviations | One elliptical clump, few features | Several modes, outliers distorting the estimates |
+| GMM likelihood | Density under a fitted mixture | A few elliptical clumps | High dimensions, wrong number of components |
+| k-NN distance, LOF | Distance to neighbors, or density relative to neighbors | Clusters of different density (LOF), any shape | Large $n$ (quadratic cost), high dimensions |
+| Isolation forest | How few random splits isolate it | Large tabular data, little tuning | Anomalies visible only in combinations of features, since splits are axis-aligned |
+| Reconstruction error | How badly a compressor reproduces it | Structured data (images, sensors, correlated features) | Too much capacity, contaminated training data |
+
+### Evaluating without labels
+
+A detector that has never been checked against reality is untested, however sensible its scores look. What can be done:
+
+- **Label a small audit set.** Have an expert review the top 100 scores and a random 100 of the rest. The first gives **precision at k** (of the $k$ alerts raised, how many were real), which matches how alerts are consumed. The second hints at what is being missed.
+- **Inject synthetic anomalies.** Corrupt some normal records in realistic ways (swap fields, scale a value by 10) and measure how many are recovered. This tests only the kinds of anomaly you thought of.
+- **Check stability.** Refit with another seed, subsample or $k$. If the top-ranked points change completely, the ranking is noise.
+- **Treat the contamination parameter as a guess.** Libraries ask for the expected fraction of anomalies and turn it into a score threshold. Set it to 1% and 1% of points are flagged, whether or not any are anomalous.
+- **Use an alert budget.** In practice capacity sets the threshold: if analysts can review 50 cases a day, send the top 50 and track their precision over time.
+
+### Practical issues
+
+- **Scale the features.** Distance and density methods inherit every [scaling](./features-and-dimensionality#scaling) problem of k-means. Isolation forests are far less sensitive, since each split looks at one feature's own range.
+- **Seasonality.** In [time series](./time-series), high traffic at noon on a Monday is not an anomaly. Model the expected pattern (trend, daily and weekly cycles) and run detection on the residuals.
+- **Concept drift.** Normal changes: new products, new user behavior, a new sensor. Refit on a rolling window and monitor the alert rate.
+- **Feedback loops.** Once analysts act on alerts, new labels come only from flagged cases, so you learn nothing about what the detector misses. Keep reviewing a small random sample of unflagged cases.
+
 ## Common traps
 
 - **"k-means finds the best clustering."** It finds a local minimum of its objective. Use k-means++ and restarts.
@@ -489,6 +713,8 @@ Without labels there is no single correct score. The options:
 - **"EM finds the maximum likelihood solution."** It finds a local maximum, and the true maximum of a GMM likelihood is a degenerate collapsed component anyway.
 - **"Cluster 0 means the same thing across runs."** Labels are arbitrary and can permute from run to run.
 - **"Hierarchical clustering avoids choosing k."** It postpones the choice. You still choose where to cut, and you choose the linkage.
+- **"The detector flagged 1% of the data, so 1% is anomalous."** The contamination setting decided that number before the detector saw any data. An anomaly score is a ranking. Whether the top of the ranking is real has to be checked on labeled cases.
+- **Using z-scores on data that is not one clump.** With several modes or correlated features, the strangest points can have unremarkable z-scores. Use a density, neighbor or isolation method that matches the shape of the data.
 
 ## Explain it simply
 
@@ -514,6 +740,8 @@ In every case there is no answer key. The sorting is good if it is useful to you
 8. Describe the E-step and the M-step for a Gaussian mixture model.
 9. In what sense is k-means a special case of EM for GMMs?
 10. Why can the likelihood of a GMM become infinite, and what is done about it?
+11. A dataset has one tight cluster and one diffuse cluster. Why can k-NN distance miss an outlier sitting just outside the tight cluster, and how does the local outlier factor catch it?
+12. In an isolation forest, why do anomalies have short path lengths, and what does a score of 0.5 mean?
 
 ::: details Answers
 1. Minimize the total squared distance from each point to its assigned centroid. Assignment step: assign each point to the nearest centroid. Update step: move each centroid to the mean of its assigned points. Repeat until assignments stop changing.
@@ -526,6 +754,8 @@ In every case there is no answer key. The sorting is good if it is useful to you
 8. E-step: with parameters fixed, compute each point's responsibilities, the posterior probability that each component generated it, by Bayes' rule. M-step: with responsibilities fixed, re-estimate each component's mean, covariance and mixing weight as responsibility-weighted averages.
 9. With equal mixing weights and a shared spherical covariance whose variance goes to 0, responsibilities become 0 or 1 (all weight to the nearest mean). The E-step becomes nearest-centroid assignment and the M-step becomes averaging the assigned points.
 10. A component can place its mean exactly on one data point and shrink its variance toward 0, sending the density at that point to infinity. Implementations add a small regularization term to the covariances, and the degenerate solutions are avoided in favor of a sensible local maximum.
+11. k-NN distance applies one global scale. Ordinary points in the diffuse cluster have larger neighbor distances than the outlier does, so they outrank it. LOF divides the density of a point's neighbors by the point's own density. Inside either cluster that ratio is about 1, while the outlier's neighbors (members of the tight cluster) are far denser than it is, so its ratio is large.
+12. Each tree splits on a random feature at a random value. A point far from the rest is likely to be cut off alone after a few splits, while a point inside a cluster needs many splits to be separated from its close neighbors. The score is $2^{-\mathbb{E}[h(x)]/c(n)}$, so 0.5 means the average path length equals $c(n)$, the expected isolation depth for a sample of that size: an unremarkable point. Scores near 1 mean very short paths.
 :::
 
 ## Further reading
@@ -535,4 +765,8 @@ In every case there is no answer key. The sorting is good if it is useful to you
 - [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), the chapters on k-means, mixtures of Gaussians and the general EM algorithm with the lower-bound derivation.
 - Arthur and Vassilvitskii, [k-means++: The Advantages of Careful Seeding](https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf) (2007).
 - Ester, Kriegel, Sander and Xu, [A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise](https://cdn.aaai.org/KDD/1996/KDD96-037.pdf) (1996), the DBSCAN paper.
+- Chandola, Banerjee and Kumar, [Anomaly Detection: A Survey](https://www-users.cse.umn.edu/~kumar001/papers/anomaly-survey.php) (ACM Computing Surveys, 2009), the standard taxonomy of point, contextual and collective anomalies.
+- Breunig, Kriegel, Ng and Sander, [LOF: Identifying Density-Based Local Outliers](https://cs.fit.edu/~pkc/ml/related/breunig00sigmod.pdf) (SIGMOD 2000).
+- Liu, Ting and Zhou, Isolation Forest (ICDM 2008). The Wikipedia article [Isolation forest](https://en.wikipedia.org/wiki/Isolation_forest) summarizes the algorithm and its score.
+- [scikit-learn user guide: Novelty and outlier detection](https://scikit-learn.org/stable/modules/outlier_detection.html), covering isolation forest, LOF, one-class SVM and robust covariance.
 - [scikit-learn user guide: Clustering](https://scikit-learn.org/stable/modules/clustering.html), with a side-by-side picture of each algorithm on differently shaped data, and [Gaussian mixture models](https://scikit-learn.org/stable/modules/mixture.html).

@@ -1,15 +1,15 @@
 ---
 title: "Problems to know by heart"
-description: "A curated list of 164 LeetCode problems grouped by pattern, each with its key idea and complexity, and a top-priority subset of 59."
+description: "A curated list of 176 LeetCode problems grouped by pattern, each with its key idea and complexity, and a top-priority subset of 59."
 ---
 
 # Problems to know by heart
 
-A curated list of 164 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
+A curated list of 176 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
 
 ## Where this fits
 
-The other chapters in this part teach techniques. This one is the practice list that goes with them: 164 problems, grouped by the pattern that solves them, each with a link, its difficulty, the one idea that unlocks it and the complexity of the standard solution. It draws on three well-known public lists, the Blind 75, the Grind 75 and the NeetCode 150, which overlap heavily. A few problems were added because other chapters of this book work through them in detail.
+The other chapters in this part teach techniques. This one is the practice list that goes with them: 176 problems, grouped by the pattern that solves them, each with a link, its difficulty, the one idea that unlocks it and the complexity of the standard solution. It draws on three well-known public lists, the Blind 75, the Grind 75 and the NeetCode 150, which overlap heavily. A few problems were added because other chapters of this book work through them in detail.
 
 "By heart" does not mean memorizing code. It means that for each problem you can say, without looking, **which pattern it is, why that pattern applies, and what the key step is**. If you can do that, you can rebuild the code, and you can recognize the same idea when it turns up in a problem you have never seen. That is the real purpose of the list: a small number of ideas cover a very large number of problems.
 
@@ -224,8 +224,8 @@ Chapter: [Dynamic programming](./dynamic-programming). Define the state in one s
 | [746. Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | E | Cost to reach a step = its cost + the cheaper of the two before | $O(n)$ / $O(1)$ |
 | ★ [198. House Robber](https://leetcode.com/problems/house-robber/) | M | At each house: skip it, or take it plus the best from two back | $O(n)$ / $O(1)$ |
 | [213. House Robber II](https://leetcode.com/problems/house-robber-ii/) | M | Run House Robber twice: without the first, without the last | $O(n)$ / $O(1)$ |
-| [5. Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) | M | Expand around each of the 2n - 1 centers | $O(n^2)$ / $O(1)$ |
-| [647. Palindromic Substrings](https://leetcode.com/problems/palindromic-substrings/) | M | Expand around centers, counting | $O(n^2)$ / $O(1)$ |
+| [5. Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) | M | Expand around each of the 2n - 1 centers (the $O(n)$ alternative, Manacher, is in [String algorithms](./string-algorithms#palindromes)) | $O(n^2)$ / $O(1)$ |
+| [647. Palindromic Substrings](https://leetcode.com/problems/palindromic-substrings/) | M | Expand around centers, counting (Manacher does it in $O(n)$: [String algorithms](./string-algorithms#palindromes)) | $O(n^2)$ / $O(1)$ |
 | [91. Decode Ways](https://leetcode.com/problems/decode-ways/) | M | ways(i) uses one digit, or two digits if they form 10 to 26 | $O(n)$ / $O(1)$ |
 | ★ [322. Coin Change](https://leetcode.com/problems/coin-change/) | M | fewest(a) = 1 + min over coins of fewest(a - coin) | $O(\text{amount} \cdot \text{coins})$ / $O(\text{amount})$ |
 | [152. Maximum Product Subarray](https://leetcode.com/problems/maximum-product-subarray/) | M | Track both the max and the min product ending here | $O(n)$ / $O(1)$ |
@@ -308,6 +308,281 @@ Chapter: [Arrays, strings and hashing](./arrays-and-hashing). Careful index work
 | [50. Pow(x, n)](https://leetcode.com/problems/powx-n/) | M | Square the base and halve the exponent | $O(\log n)$ / $O(1)$ |
 | [43. Multiply Strings](https://leetcode.com/problems/multiply-strings/) | M | Digit i times digit j lands in position i + j | $O(mn)$ / $O(m + n)$ |
 
+## Matrix
+
+More grid index work, beyond the three matrix problems in the table above (48, 54 and 73). The rotation and spiral techniques are worked through in [Geometry and matrix tools](#geometry-and-matrix-tools) below.
+
+| Problem | Level | Key idea | Time / space |
+|---|---|---|---|
+| [240. Search a 2D Matrix II](https://leetcode.com/problems/search-a-2d-matrix-ii/) | M | Start at the top-right corner: step left if the value is too big, down if too small | $O(m + n)$ / $O(1)$ |
+| [289. Game of Life](https://leetcode.com/problems/game-of-life/) | M | Keep the old state in bit 0 and write the new state into bit 1 of the same cell, then shift | $O(mn)$ / $O(1)$ |
+| [59. Spiral Matrix II](https://leetcode.com/problems/spiral-matrix-ii/) | M | The four shrinking boundaries of 54, writing 1, 2, 3, ... instead of reading | $O(n^2)$ / $O(1)$ extra |
+
+## Geometry and math
+
+Points, rectangles and integer arithmetic. No chapter of this book is devoted to geometry, so the few tools these problems need are taught in [Geometry and matrix tools](#geometry-and-matrix-tools) below. The shared lesson is to stay in integers: compare cross products and squared distances instead of dividing or taking square roots.
+
+| Problem | Level | Key idea | Time / space |
+|---|---|---|---|
+| [149. Max Points on a Line](https://leetcode.com/problems/max-points-on-a-line/) | H | For each anchor point, count the others by slope, stored as a gcd-reduced (dy, dx) pair | $O(n^2 \log C)$ / $O(n)$, coordinates up to $C$ |
+| [223. Rectangle Area](https://leetcode.com/problems/rectangle-area/) | M | Both areas minus the overlap; overlap width is max(0, smaller right edge - larger left edge), same for height | $O(1)$ |
+| [836. Rectangle Overlap](https://leetcode.com/problems/rectangle-overlap/) | E | Two rectangles overlap exactly when their x-intervals overlap and their y-intervals overlap | $O(1)$ |
+| [593. Valid Square](https://leetcode.com/problems/valid-square/) | M | Six squared pairwise distances: four equal non-zero sides and two equal diagonals | $O(1)$ |
+| [939. Minimum Area Rectangle](https://leetcode.com/problems/minimum-area-rectangle/) | M | Points in a set; treat each pair as a diagonal and look up the other two corners | $O(n^2)$ / $O(n)$ |
+| [963. Minimum Area Rectangle II](https://leetcode.com/problems/minimum-area-rectangle-ii/) | M | Group point pairs by (midpoint, squared length): two pairs in one group are the diagonals of a rectangle | $O(n^2)$ pairs plus work inside groups / $O(n^2)$ |
+| [587. Erect the Fence](https://leetcode.com/problems/erect-the-fence/) | H | Convex hull by monotone chain, popping only on a strict right turn so collinear boundary points stay | $O(n \log n)$ / $O(n)$ |
+| [69. Sqrt(x)](https://leetcode.com/problems/sqrtx/) | E | Binary search for the largest r with r * r at most x | $O(\log x)$ / $O(1)$ |
+| [204. Count Primes](https://leetcode.com/problems/count-primes/) | M | Sieve of Eratosthenes: for each prime p, cross off multiples starting at p * p | $O(n \log \log n)$ / $O(n)$ |
+
+## Geometry and matrix tools
+
+The two sections above lean on a handful of small tools that the other chapters do not cover. Each is a few lines long, and all of them work in exact integer arithmetic.
+
+### The cross product as an orientation test
+
+Almost every geometry problem here reduces to one question: walking from point $o$ to point $a$ and then on to point $b$, do you turn left, turn right, or go straight? The answer is the sign of one number, the **cross product** of the vectors $a - o$ and $b - o$:
+
+$$
+\operatorname{cross}(o, a, b) = (a_x - o_x)(b_y - o_y) - (a_y - o_y)(b_x - o_x)
+$$
+
+It is positive for a left (counterclockwise) turn, negative for a right turn, and zero when the three points are collinear. Its absolute value is twice the area of the triangle $o, a, b$, which is why it vanishes exactly when the triangle is flat. A small check: from $(0,0)$ to $(1,0)$ to $(1,1)$ gives $1 \cdot 1 - 0 \cdot 1 = 1$, a left turn.
+
+With integer coordinates the result is an exact integer. That is the point. The tempting alternative, comparing slopes computed as `dy / dx`, breaks twice: vertical lines divide by zero, and two slopes that are mathematically equal can differ in their last floating-point bit. "Are these three points collinear?" should be `cross(o, a, b) == 0`, with no division.
+
+When a slope is needed as a dictionary key (149 counts points by slope from an anchor), store it as a fraction in lowest terms: divide `dy` and `dx` by their greatest common divisor and fix the sign so that each direction has one representation.
+
+```python
+from math import gcd
+import random
+
+
+def cross(o, a, b):
+    """> 0: o->a->b turns left. < 0: turns right. 0: collinear. Twice the signed triangle area."""
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def slope_key(p, q):
+    """The direction of the line through distinct points p and q as a reduced (dy, dx) pair."""
+    dy, dx = q[1] - p[1], q[0] - p[0]
+    g = gcd(dy, dx)                              # gcd ignores signs; g > 0 because p != q
+    dy, dx = dy // g, dx // g
+    if dx < 0 or (dx == 0 and dy < 0):           # one sign convention per direction
+        dy, dx = -dy, -dx
+    return dy, dx
+
+
+assert cross((0, 0), (1, 0), (1, 1)) > 0         # left turn
+assert cross((0, 0), (1, 0), (1, -1)) < 0        # right turn
+assert cross((0, 0), (2, 2), (5, 5)) == 0        # collinear
+assert slope_key((0, 0), (2, 4)) == slope_key((3, 6), (1, 2)) == (2, 1)
+assert slope_key((1, 5), (1, -3)) == (1, 0)      # vertical line: no division by zero
+assert slope_key((4, 7), (9, 7)) == (0, 1)       # horizontal
+assert 0.1 + 0.2 != 0.3                          # why floats are the wrong tool for equality
+```
+
+### Segment intersection
+
+Segments $p_1p_2$ and $p_3p_4$ cross when each one separates the endpoints of the other: $p_3$ and $p_4$ lie on opposite sides of the line through $p_1p_2$, and $p_1$ and $p_2$ lie on opposite sides of the line through $p_3p_4$. "Opposite sides" means the two orientation signs differ. The only extra care is for a zero: an endpoint collinear with the other segment touches it only if it also falls inside that segment's bounding box. Four cross products, $O(1)$.
+
+```python
+def turn(o, a, b):
+    c = cross(o, a, b)
+    return (c > 0) - (c < 0)                     # +1 left, -1 right, 0 collinear
+
+
+def within_box(p, q, r):
+    """Given r collinear with segment pq: is r on the segment?"""
+    return min(p[0], q[0]) <= r[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= r[1] <= max(p[1], q[1])
+
+
+def segments_intersect(p1, p2, p3, p4):
+    d1, d2 = turn(p1, p2, p3), turn(p1, p2, p4)
+    d3, d4 = turn(p3, p4, p1), turn(p3, p4, p2)
+    if d1 != d2 and d3 != d4:
+        return True                              # each segment straddles the other's line
+    return ((d1 == 0 and within_box(p1, p2, p3)) or (d2 == 0 and within_box(p1, p2, p4))
+            or (d3 == 0 and within_box(p3, p4, p1)) or (d4 == 0 and within_box(p3, p4, p2)))
+
+
+assert segments_intersect((0, 0), (4, 4), (0, 4), (4, 0))          # an X
+assert not segments_intersect((0, 0), (1, 1), (2, 2), (3, 3))      # collinear, apart
+assert segments_intersect((0, 0), (2, 2), (1, 1), (3, 3))          # collinear, overlapping
+assert segments_intersect((0, 0), (2, 0), (1, 0), (1, 5))          # T: an endpoint on the other segment
+assert not segments_intersect((0, 0), (2, 0), (0, 1), (2, 1))      # parallel
+assert not segments_intersect((0, 0), (1, 0), (2, -1), (2, 1))     # one straddles, the other does not
+```
+
+### The shoelace formula
+
+The area of a simple polygon (one whose edges do not cross) with vertices listed in order is half the sum of the cross products of consecutive vertices, each taken as a vector from the origin:
+
+$$
+2 \cdot \text{area} = \sum_{i=0}^{n-1} \left( x_i \, y_{i+1} - x_{i+1} \, y_i \right), \qquad \text{indices taken mod } n
+$$
+
+Each term is twice the signed area of the triangle formed by the origin and one edge. Summed around the polygon, the parts outside it cancel, because they are swept once in each direction. The total is positive for counterclockwise order and negative for clockwise, so it doubles as an orientation test for a whole polygon. Keeping the doubled value keeps everything in integers. $O(n)$ time.
+
+```python
+def twice_area(polygon):
+    """Twice the signed area: positive when the vertices are in counterclockwise order."""
+    n = len(polygon)
+    return sum(polygon[i][0] * polygon[(i + 1) % n][1] - polygon[(i + 1) % n][0] * polygon[i][1]
+               for i in range(n))
+
+
+assert twice_area([(0, 0), (4, 0), (4, 3), (0, 3)]) == 24          # 4 by 3 rectangle, counterclockwise
+assert twice_area([(0, 3), (4, 3), (4, 0), (0, 0)]) == -24         # same rectangle, clockwise
+assert twice_area([(0, 0), (4, 0), (0, 3)]) == 12                  # right triangle of area 6
+assert twice_area([(0, 0), (2, 0), (2, 1), (1, 1), (1, 2), (0, 2)]) == 6     # L-shape of three unit squares
+```
+
+### Convex hull by monotone chain
+
+The **convex hull** of a set of points is the smallest convex polygon containing all of them: the shape a rubber band takes when stretched around nails at the points. Andrew's monotone chain algorithm builds it with nothing but sorting and the orientation test.
+
+Sort the points by $x$, then $y$. Sweep left to right keeping a stack that is the lower boundary so far. Before pushing a point, pop while the last two stack points and the new one do **not** make a left turn: a right turn or a straight line means the middle point is inside or on the boundary, so it cannot be a corner. The left-to-right pass yields the lower hull. The same pass over the points in reverse yields the upper hull, and the two joined give the hull in counterclockwise order.
+
+Each point is pushed once and popped at most once per pass, so after the $O(n \log n)$ sort the sweep is $O(n)$. Total $O(n \log n)$ time, $O(n)$ space.
+
+One character decides what happens to collinear points. Popping when the cross product is `<= 0` keeps corners only. Popping only when it is `< 0` keeps every point that lies on the boundary, which is what 587 asks for.
+
+```python
+def convex_hull(points):
+    """Corners of the convex hull in counterclockwise order, starting from the leftmost point."""
+    pts = sorted(set(points))
+    if len(pts) <= 2:
+        return pts
+
+    def half_hull(sequence):
+        chain = []
+        for p in sequence:
+            while len(chain) >= 2 and cross(chain[-2], chain[-1], p) <= 0:
+                chain.pop()                      # chain[-1] is not a corner
+            chain.append(p)
+        return chain
+
+    lower, upper = half_hull(pts), half_hull(reversed(pts))
+    return lower[:-1] + upper[:-1]               # each half ends where the other begins
+
+
+def hull_corners_brute(points):
+    """From the definition: p is a corner unless it lies on a segment or in a triangle of other points."""
+    pts = sorted(set(points))
+    corners = set()
+    for p in pts:
+        rest = [q for q in pts if q != p]
+        on_segment = any(cross(a, b, p) == 0 and within_box(a, b, p)
+                         for i, a in enumerate(rest) for b in rest[i + 1:])
+        in_triangle = False
+        for i, a in enumerate(rest):
+            for j in range(i + 1, len(rest)):
+                for c in rest[j + 1:]:
+                    b = rest[j]
+                    if cross(a, b, c) == 0:
+                        continue                 # a flat triangle is covered by the segment test
+                    signs = {turn(a, b, p), turn(b, c, p), turn(c, a, p)}
+                    if not (1 in signs and -1 in signs):
+                        in_triangle = True       # never strictly on both sides: inside or on an edge
+        if not (on_segment or in_triangle):
+            corners.add(p)
+    return corners
+
+
+def test_convex_hull_matches_brute_force():
+    assert convex_hull([(0, 0), (2, 0), (2, 2), (0, 2), (1, 1), (1, 0)]) == [(0, 0), (2, 0), (2, 2), (0, 2)]
+    assert convex_hull([(0, 0), (1, 1), (2, 2), (3, 3)]) == [(0, 0), (3, 3)]     # all collinear
+    rng = random.Random(7)
+    for _ in range(300):
+        points = [(rng.randint(0, 6), rng.randint(0, 6)) for _ in range(rng.randint(1, 9))]
+        hull = convex_hull(points)
+        assert set(hull) == hull_corners_brute(points)
+        assert len(hull) == len(set(hull))
+        if len(hull) >= 3:
+            n = len(hull)
+            assert all(cross(hull[i], hull[(i + 1) % n], hull[(i + 2) % n]) > 0 for i in range(n))
+            assert twice_area(hull) > 0          # counterclockwise, by the shoelace formula
+```
+
+The small coordinate range in the test is deliberate: it produces many duplicate and collinear points, which is where hull code usually goes wrong.
+
+### Two views of rotating a matrix, and spiral order
+
+Rotating an $n \times n$ matrix a quarter turn clockwise sends the entry at row $r$, column $c$ to row $c$, column $n - 1 - r$. There are two ways to do that in place.
+
+**Transpose, then reverse each row.** Transposing swaps $(r, c)$ with $(c, r)$. Reversing a row sends column $c$ to $n - 1 - c$. Together: $(r, c) \to (c, r) \to (c, n - 1 - r)$, which is the rotation. Both steps are simple in-place swaps.
+
+**Layer by layer.** The matrix is a set of nested square rings. Within a ring the rotation moves entries in cycles of four (top to right, right to bottom, bottom to left, left to top), so each cycle can be rotated with one temporary variable.
+
+Spiral order uses the same ring picture with four boundaries, `top`, `bottom`, `left` and `right`. Walk the top row, the right column, the bottom row and the left column, moving the matching boundary inward after each. The two checks in the middle stop a single remaining row or column from being walked twice. All three functions take $O(n^2)$ time (or $O(mn)$) and $O(1)$ extra space besides the output.
+
+```python
+def rotate_by_transpose(m):
+    n = len(m)
+    for r in range(n):
+        for c in range(r + 1, n):
+            m[r][c], m[c][r] = m[c][r], m[r][c]
+    for row in m:
+        row.reverse()
+
+
+def rotate_by_layers(m):
+    n = len(m)
+    for layer in range(n // 2):
+        last = n - 1 - layer
+        for i in range(layer, last):
+            j = n - 1 - i                        # the mirror of i
+            saved = m[layer][i]                  # top
+            m[layer][i] = m[j][layer]            # left   -> top
+            m[j][layer] = m[last][j]             # bottom -> left
+            m[last][j] = m[i][last]              # right  -> bottom
+            m[i][last] = saved                   # top    -> right
+
+
+def spiral_order(m):
+    out = []
+    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1
+    while top <= bottom and left <= right:
+        out += [m[top][c] for c in range(left, right + 1)]
+        top += 1
+        out += [m[r][right] for r in range(top, bottom + 1)]
+        right -= 1
+        if top <= bottom:
+            out += [m[bottom][c] for c in range(right, left - 1, -1)]
+            bottom -= 1
+        if left <= right:
+            out += [m[r][left] for r in range(bottom, top - 1, -1)]
+            left += 1
+    return out
+
+
+def spiral_by_peeling(m):
+    """Reference: take the first row, turn the rest a quarter turn counterclockwise, repeat."""
+    m, out = [list(row) for row in m], []
+    while m:
+        out += m.pop(0)
+        m = [list(row) for row in zip(*m)][::-1]
+    return out
+
+
+def test_rotation_and_spiral():
+    assert spiral_order([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [1, 2, 3, 6, 9, 8, 7, 4, 5]
+    assert spiral_order([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]) == [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
+    for n in range(1, 7):
+        original = [[r * n + c for c in range(n)] for r in range(n)]
+        expected = [list(row) for row in zip(*original[::-1])]      # reversed rows, read as columns
+        a = [row[:] for row in original]
+        b = [row[:] for row in original]
+        rotate_by_transpose(a)
+        rotate_by_layers(b)
+        assert a == expected and b == expected
+        assert all(expected[c][n - 1 - r] == original[r][c] for r in range(n) for c in range(n))
+    for rows in range(1, 6):
+        for cols in range(1, 6):
+            grid = [[r * cols + c for c in range(cols)] for r in range(rows)]
+            assert spiral_order(grid) == spiral_by_peeling(grid)
+```
+
 ## The top-priority subset at a glance
 
 The 59 starred problems, by section, for a first pass:
@@ -339,6 +614,7 @@ The 59 starred problems, by section, for a first pass:
 - **Never revisiting.** A problem solved once and never seen again is usually forgotten within weeks. Spaced repetition is what moves it into long-term memory.
 - **Doing only one pattern at a time.** Mixing sections forces you to practice the hardest step, which is recognizing the pattern without being told what it is.
 - **Skipping the complexity analysis and the tests.** State the cost and walk through a small example and an edge case every time (see [Unit testing in Python](../python/unit-testing)).
+- **Reaching for floating point in geometry.** Slopes from division and distances from square roots make equal things compare unequal. Compare cross products, reduced fractions and squared distances, which are exact in integers.
 - **Counting problems instead of understanding.** Sixty problems you can explain are worth more than three hundred you once got accepted.
 
 ## Explain it simply
@@ -361,6 +637,8 @@ These check that you can recognize patterns, which is the skill the list is mean
 8. "For each element, find the next element to its right that is larger." Which pattern gives $O(n)$?
 9. Intervals must be merged in one problem and a maximum set of non-overlapping ones chosen in another. What do you sort by in each?
 10. Every number appears twice except one, and extra memory must be constant. Which identity solves it?
+11. A problem asks whether three points with integer coordinates lie on one line. What do you compute, and why not compare slopes?
+12. A problem asks for the smallest fence enclosing a set of points. What is the structure called, which algorithm builds it, and what does it cost?
 
 ::: details Answers
 1. Two pointers from both ends. The sorted order tells you which pointer to move, so it needs $O(1)$ extra space instead of $O(n)$.
@@ -373,6 +651,8 @@ These check that you can recognize patterns, which is the skill the list is mean
 8. A monotonic stack holding the elements still waiting for their answer.
 9. Merging sorts by start. Choosing the most non-overlapping intervals sorts by end.
 10. XOR: a value XORed with itself is 0, so XORing everything leaves the unpaired number.
+11. The cross product of the two difference vectors from one of the points; it is zero exactly when they are collinear. Slopes need a division, which fails for vertical lines and can make equal slopes differ by floating-point rounding. The cross product is exact integer arithmetic.
+12. The convex hull. Monotone chain: sort the points, then sweep once for the lower boundary and once for the upper, popping any point that does not make a left turn. $O(n \log n)$ time for the sort and $O(n)$ for the sweeps.
 :::
 
 ## Further reading
@@ -383,3 +663,8 @@ The three source lists. All are free to view. This chapter uses them for coverag
 - [Grind 75](https://www.techinterviewhandbook.org/grind75/) from the Tech Interview Handbook by Yangshun Tay (MIT license). A customizable successor to the Blind 75, ordered by priority.
 - [NeetCode 150](https://neetcode.io/practice) by NeetCode. The Blind 75 plus 75 more, grouped by pattern.
 - [Tech Interview Handbook: algorithms study cheatsheet](https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/) (MIT license). Per-topic notes that pair well with the sections above.
+
+For the geometry tools:
+
+- [Convex hull construction](https://cp-algorithms.com/geometry/convex-hull.html), cp-algorithms. Graham scan and monotone chain with the orientation test.
+- Jeff Erickson, [Convex hulls](https://jeffe.cs.illinois.edu/teaching/compgeom/2008/notes/01-convexhull.pdf), computational geometry lecture notes, University of Illinois, 2008. Free notes that derive several hull algorithms and their running times.

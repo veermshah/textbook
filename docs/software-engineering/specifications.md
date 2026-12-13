@@ -359,6 +359,8 @@ Two practical notes. Use exceptions, not `assert`, to reject bad input from outs
 
 For designs where the difficulty is in the interleavings, such as a locking protocol or a distributed commit, you can write the spec in a formal language (TLA+ and Alloy are common) and have a model checker explore every reachable state. It is the same idea as enumerating all schedules in [Threads, processes and shared state](../concurrency-networking/threads-and-processes), done by a tool at scale. Most everyday work does not need it. It is worth knowing that the rung exists for the cases where "we tested it a lot" is not good enough.
 
+[Distributed systems](../system-design/distributed-systems#raft) shows the safety properties such models are used to check, for Raft.
+
 ## Anatomy of a written spec
 
 For a task bigger than one function, a one-page document in this shape is usually enough:

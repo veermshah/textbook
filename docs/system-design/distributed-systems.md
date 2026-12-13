@@ -1348,6 +1348,8 @@ Apache Kafka is a replicated log, and nearly every idea in this chapter appears 
 - **Consensus for metadata.** The controller's own state, such as which broker leads which partition, used to live in ZooKeeper. In **KRaft** mode it lives in a Raft-replicated metadata log among controller nodes. Kafka 4.0, released in March 2025, was the first major release to run entirely without ZooKeeper.
 - **Exactly-once.** As described above, idempotent producers and transactions give exactly-once effect for read-process-write pipelines within Kafka.
 
+Checkpoints and transactional sinks in stream processors are in [Batch and stream processing](./batch-and-stream-processing#what-exactly-once-really-means).
+
 ## Common traps
 
 - **Treating a timeout as proof of death.** It only means "no answer yet". Design so that a wrongly suspected node cannot do harm when it comes back.

@@ -226,7 +226,7 @@ The common kernels:
 
 The **RBF kernel** is best read as a similarity score: 1 when the two points coincide, falling to 0 as they move apart. The prediction $\sum_i \alpha_i y_i K(x_i, x)$ is then a weighted vote of the support vectors, with nearby ones counting more. $\gamma$ sets how fast similarity fades. Large $\gamma$ means each support vector influences only its immediate surroundings, which gives a wiggly boundary and overfitting. Small $\gamma$ gives a smooth, nearly linear boundary. $\gamma$ and $C$ are tuned together.
 
-To see the trick work with very little code, here is the **kernel perceptron**. It is not an SVM (it does not maximize the margin), but it has the same dual form: one coefficient per training point, with the data touched only through $K$. Each time a point is misclassified, its coefficient goes up by one.
+To see the trick work with very little code, here is the **kernel perceptron**. It is not an SVM (it does not maximize the margin), but it has the same dual form: one coefficient per training point, with the data touched only through $K$. Each time a point is misclassified, its coefficient goes up by one. The SVM's own dual is derived step by step in [Constrained optimization and duality](../math/constrained-optimization#the-svm-dual-derived).
 
 ```python
 def rbf_kernel(A, B, gamma):
@@ -273,6 +273,8 @@ pred = np.sign((alpha * y_circle) @ rbf_kernel(X_circle, X_circle_test, 2.0))
 assert np.mean(pred == y_circle_test) > 0.95
 assert (alpha > 0).sum() < 100          # most training points have coefficient 0 and are never used
 ```
+
+The same kernels act as covariance functions in [Gaussian processes](./gaussian-processes#kernels-as-covariance).
 
 ### SVMs in practice
 
@@ -581,6 +583,8 @@ Training is one pass of counting, $O(\text{total words})$. Prediction is one add
 
 The pattern is the bias-variance tradeoff again. Naive Bayes reaches its (higher) error floor quickly. Logistic regression needs more data but ends up lower.
 
+The same contrast for Gaussian class models is worked out in [Gaussian discriminant analysis](./linear-models#generative-versus-discriminative-gaussian-discriminant-analysis).
+
 ## Choosing among them
 
 | Situation | Reasonable choice |
@@ -643,7 +647,7 @@ The pattern is the bias-variance tradeoff again. Naive Bayes reaches its (higher
 
 ## Further reading
 
-- [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), the chapters on generative learning algorithms (naive Bayes), kernel methods and support vector machines, including the dual derivation skipped here.
+- [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), the chapters on generative learning algorithms (naive Bayes), kernel methods and support vector machines, including the dual derivation, which this book works through in [Constrained optimization and duality](../math/constrained-optimization#the-svm-dual-derived).
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), free PDF. Chapter 2 contrasts least squares with nearest neighbors and explains the curse of dimensionality. Chapter 12 covers SVMs. Chapter 13 covers nearest-neighbor methods.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), Chapter 9 (support vector machines), free PDF.
 - Cortes and Vapnik, [Support-Vector Networks](https://doi.org/10.1007/BF00994018) (1995), the soft-margin SVM paper, open access.

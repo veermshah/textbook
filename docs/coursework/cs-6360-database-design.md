@@ -284,6 +284,8 @@ The main alternative is **multiversion concurrency control (MVCC)**: keep severa
 
 ## Recovery
 
+For the engineering view (group commit, torn pages, LSM vs B-tree), see [Storage engines](../system-design/storage-engines#write-ahead-logging-and-crash-recovery).
+
 ### Intuition
 
 Two things must survive a crash. A committed transaction's changes must not be lost (durability), and an unfinished transaction's changes must not remain (atomicity). But for speed, the database keeps modified pages in memory and writes them to disk whenever convenient. At the moment of a crash, the disk may be missing committed changes and may contain uncommitted ones.
