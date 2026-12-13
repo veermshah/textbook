@@ -1,9 +1,9 @@
 ---
-title: "Design and Analysis of Algorithms (CS 6363): proofs, recurrences and amortized analysis"
-description: "Planned chapter: Design and Analysis of Algorithms (CS 6363): proofs, recurrences and amortized analysis."
+title: "Design and Analysis of Computer Algorithms (CS 6363): proofs, recurrences and amortized analysis"
+description: "Planned chapter: Design and Analysis of Computer Algorithms (CS 6363): proofs, recurrences and amortized analysis."
 ---
 
-# Design and Analysis of Algorithms (CS 6363): proofs, recurrences and amortized analysis
+# Design and Analysis of Computer Algorithms (CS 6363): proofs, recurrences and amortized analysis
 
 <StatusBadge status="outline" />
 

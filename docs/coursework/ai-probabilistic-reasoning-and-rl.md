@@ -1,9 +1,9 @@
 ---
-title: "Artificial Intelligence: probabilistic reasoning and reinforcement learning"
-description: "Planned chapter: Artificial Intelligence: probabilistic reasoning and reinforcement learning."
+title: "Artificial Intelligence (CS 6364): probabilistic reasoning and reinforcement learning"
+description: "Planned chapter: Artificial Intelligence (CS 6364): probabilistic reasoning and reinforcement learning."
 ---
 
-# Artificial Intelligence: probabilistic reasoning and reinforcement learning
+# Artificial Intelligence (CS 6364): probabilistic reasoning and reinforcement learning
 
 <StatusBadge status="outline" />
 

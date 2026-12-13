@@ -1,9 +1,9 @@
 ---
-title: "Artificial Intelligence: search and games"
-description: "Planned chapter: Artificial Intelligence: search and games."
+title: "Artificial Intelligence (CS 6364): search and games"
+description: "Planned chapter: Artificial Intelligence (CS 6364): search and games."
 ---
 
-# Artificial Intelligence: search and games
+# Artificial Intelligence (CS 6364): search and games
 
 <StatusBadge status="outline" />
 

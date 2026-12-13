@@ -1,9 +1,9 @@
 ---
-title: "Artificial Intelligence: constraints, logic and planning"
-description: "Planned chapter: Artificial Intelligence: constraints, logic and planning."
+title: "Artificial Intelligence (CS 6364): constraints, logic and planning"
+description: "Planned chapter: Artificial Intelligence (CS 6364): constraints, logic and planning."
 ---
 
-# Artificial Intelligence: constraints, logic and planning
+# Artificial Intelligence (CS 6364): constraints, logic and planning
 
 <StatusBadge status="outline" />
 

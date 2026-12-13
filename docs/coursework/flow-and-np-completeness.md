@@ -1,9 +1,9 @@
 ---
-title: "Design and Analysis of Algorithms (CS 6363): network flow and NP-completeness"
-description: "Planned chapter: Design and Analysis of Algorithms (CS 6363): network flow and NP-completeness."
+title: "Design and Analysis of Computer Algorithms (CS 6363): network flow and NP-completeness"
+description: "Planned chapter: Design and Analysis of Computer Algorithms (CS 6363): network flow and NP-completeness."
 ---
 
-# Design and Analysis of Algorithms (CS 6363): network flow and NP-completeness
+# Design and Analysis of Computer Algorithms (CS 6363): network flow and NP-completeness
 
 <StatusBadge status="outline" />
 
