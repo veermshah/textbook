@@ -20,7 +20,7 @@ export const parts: Part[] = [
     dir: 'python', title: 'Part 2: Python for interviews',
     blurb: 'The parts of Python that cause bugs under time pressure, and the tools that save time.',
     chapters: [
-      { slug: 'references-and-copies', title: 'References, copies and mutation', status: 'outline', topics: 'Names and objects, path[:], shallow vs deep copies, mutable default arguments, augmented assignment' },
+      { slug: 'references-and-copies', title: 'References, copies and mutation', status: 'complete', topics: 'Names and objects, path[:], shallow vs deep copies, mutable default arguments, augmented assignment' },
       { slug: 'numbers-and-truthiness', title: 'Numbers, truthiness and equality', status: 'outline', topics: 'Truthiness of 0 and empty containers, // vs /, rounding, float equality' },
       { slug: 'iteration-and-scope', title: 'Iteration, scope and containers', status: 'outline', topics: 'Modifying while iterating, recursion limit, nonlocal vs global vs self, hashable keys, pop(index) vs remove(value), comprehensions' },
       { slug: 'operation-costs', title: 'What common operations cost', status: 'outline', topics: 'in on list vs set, pop(0) vs deque.popleft, string concatenation, slicing, sorting' },
