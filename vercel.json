@@ -7,12 +7,56 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/", "destination": "/textbook", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/textbook",
+      "permanent": false
+    },
+    {
+      "source": "/textbook/fundamentals/optimizing-code",
+      "destination": "/textbook/dsa/optimizing-code",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/fundamentals/unit-testing",
+      "destination": "/textbook/python/unit-testing",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/fundamentals/how-interviews-work",
+      "destination": "/textbook/appendix/coding-interviews",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/fundamentals/communicating",
+      "destination": "/textbook/appendix/coding-interviews",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/fundamentals/ai-assisted-interviews",
+      "destination": "/textbook/appendix/ai-assisted-interviews",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/behavioral/star-stories",
+      "destination": "/textbook/appendix/behavioral-interviews",
+      "permanent": true
+    },
+    {
+      "source": "/textbook/behavioral/common-questions",
+      "destination": "/textbook/appendix/behavioral-interviews",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/textbook/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

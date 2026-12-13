@@ -1,13 +1,13 @@
 ---
 title: "Unit testing in Python"
-description: "Testing for interviews and real work: plain assert, unittest and pytest, how to choose test cases, and how to test against a brute-force oracle."
+description: "Testing in Python: plain assert, unittest and pytest, how to choose test cases, and how to test against a brute-force oracle."
 ---
 
 # Unit testing in Python
 
 ## Where this fits
 
-Verification is one of the four things an interviewer scores (see [How coding interviews work](./how-interviews-work)), and in [AI-assisted interviews](./ai-assisted-interviews) it is most of the job. A unit test is verification written down: a small piece of code that calls your function with a known input and checks the output. This chapter covers the three tools you will meet in Python, from lightest to heaviest: the `assert` statement, the `unittest` module and `pytest`. It also covers the harder skill, which is choosing what to test.
+The earlier chapters in this part explained how Python behaves. This one is about proving that your own code behaves the way you think it does. Every code sample in this book is checked by tests, and the same habit is what makes real software safe to change. A unit test is verification written down: a small piece of code that calls your function with a known input and checks the output. This chapter covers the three tools you will meet in Python, from lightest to heaviest: the `assert` statement, the `unittest` module and `pytest`. It also covers the harder skill, which is choosing what to test.
 
 ## `assert`: the 20-second test
 
@@ -25,7 +25,7 @@ assert clamp(99, 0, 10) == 10
 assert clamp(10, 0, 10) == 10, "upper boundary should be included"
 ```
 
-This is the right tool in a shared editor during an interview: no imports, no setup, and each line documents a case.
+This is the right tool for a quick check in a script, a notebook or a shared editor: no imports, no setup, and each line documents a case.
 
 Three things to know:
 
@@ -33,7 +33,7 @@ Three things to know:
 - **Do not put parentheses around the condition and message together.** `assert (x == 1, "msg")` asserts a non-empty tuple, which is always true. Python warns about it, but the test can never fail.
 - **Asserts are for tests and internal sanity checks, not for validating user input.** Running Python with the `-O` flag removes all `assert` statements.
 
-For floating-point results, do not use `==` (see [Numbers, truthiness and equality](../python/numbers-and-truthiness)). Use `math.isclose`:
+For floating-point results, do not use `==` (see [Numbers, truthiness and equality](./numbers-and-truthiness)). Use `math.isclose`:
 
 ```python
 import math
@@ -172,8 +172,8 @@ def test_top_scorer(sample_scores):
 
 | Situation | Use |
 |---|---|
-| Shared editor in an interview, no test runner | plain `assert` lines |
-| The interview environment or codebase already uses one framework | that framework |
+| Quick check in a script or shared editor, no test runner | plain `assert` lines |
+| The codebase already uses one framework | that framework |
 | New project, your choice | `pytest` |
 | Cannot install packages | `unittest` |
 
@@ -282,6 +282,10 @@ Why it works well:
 - **Comparing order when order does not matter.** Compare `sorted(result)` or sets when the function may return items in any order.
 - **A `unittest` method not starting with `test`.** It is silently never run.
 - **Catching the exception yourself.** A `try/except` that swallows the error makes the test pass when it should fail. Use `assertRaises` or `pytest.raises`.
+
+## Explain it simply
+
+A test is a small program that calls your code with an input you chose and checks that the output is what you worked out by hand. One test proves little. A handful that cover the normal case, the empty case, the boundaries and the weird values catches most bugs. When you have a slow but obviously correct version and a fast clever one, run both on lots of small random inputs and make sure they always agree.
 
 ## Practice questions
 

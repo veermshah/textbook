@@ -7,7 +7,7 @@ description: "How to work with an AI assistant in a coding interview: decide the
 
 ## Where this fits
 
-Some companies now run coding rounds where an AI assistant is allowed or even required. The problem is usually larger than a classic algorithm puzzle: extend a small codebase, fix a bug, or build a feature in an hour. The earlier chapters still apply. You still clarify, plan, communicate and verify. What changes is where the points are. Typing speed is worth nothing when a model can type for you. Judgment is worth everything: knowing what to build, breaking it into pieces, and proving the result is correct.
+Some companies now run coding rounds where an AI assistant is allowed or even required. The problem is usually larger than a classic algorithm puzzle: extend a small codebase, fix a bug, or build a feature in an hour. Everything in [Coding interviews: process and communication](./coding-interviews) still applies. You still clarify, plan, communicate and verify. What changes is where the points are. Typing speed is worth nothing when a model can type for you. Judgment is worth everything: knowing what to build, breaking it into pieces, and proving the result is correct.
 
 This chapter gives a working method with three rules:
 
@@ -44,7 +44,7 @@ Say this out loud to the interviewer. Only then involve the assistant.
 Why this order matters:
 
 - **You can only judge output if you know what you wanted.** Without a plan, any plausible code looks fine.
-- **Models tend to produce a reasonable-looking first idea, not necessarily the right one for your constraints.** If the input size demands $O(n \log n)$ and the model writes a clean $O(n^2)$ loop, you have to be the one who notices. The [complexity budget](./optimizing-code) is yours to enforce.
+- **Models tend to produce a reasonable-looking first idea, not necessarily the right one for your constraints.** If the input size demands $O(n \log n)$ and the model writes a clean $O(n^2)$ loop, you have to be the one who notices. The [complexity budget](../dsa/optimizing-code) is yours to enforce.
 - **The design is what is being graded.** If the model made the design decisions, the interviewer has learned nothing about you.
 
 It is fine to use the assistant as a sounding board during planning, for example "what are the tradeoffs between a heap and a sorted list here?" Make the decision yourself and say why.
@@ -78,7 +78,7 @@ Generated code is a draft. Treat it as unverified until it passes tests that you
 3. **Run the tests.** Actually run them. If they fail, read the failure before asking for a fix.
 4. **Check the tests too.** A generated test can be wrong, or can assert whatever the code happens to do. Compute at least one expected value by hand.
 
-The [next chapter](./unit-testing) covers writing tests in Python quickly.
+[Unit testing in Python](../python/unit-testing) covers writing tests quickly.
 
 ## A worked example
 
@@ -158,6 +158,10 @@ When this happens, do not ask the same broad question again and hope. Find the s
 - **Arguing with the model in a loop.** After two failed attempts, take over and write it yourself.
 - **Pasting secrets or private code** into a tool where that is not allowed. In a real job this matters even more than in an interview.
 
+## Explain it simply
+
+Treat the assistant like a fast junior teammate who types well and is sometimes confidently wrong. You decide what to build and how. You hand it small, clearly specified pieces. You read what comes back and test it against cases you chose. If you could not explain or defend a line, it does not go in.
+
 ## Practice questions
 
 1. What are the three rules of this chapter?
@@ -180,4 +184,4 @@ When this happens, do not ask the same broad question again and hope. Find the s
 
 - [Python documentation: `collections.Counter`](https://docs.python.org/3/library/collections.html#collections.Counter). The tool used in the worked example.
 - [pytest documentation: getting started](https://docs.pytest.org/en/stable/getting-started.html). For running the tests you ask for.
-- The chapters on [evaluating agents, safety and prompt injection](../agents/evaluation-and-safety) in Part 8 explain why model output should be treated as untrusted until checked.
+- [Evaluating agents, safety and prompt injection](../agents/evaluation-and-safety) explains why model output should be treated as untrusted until checked.

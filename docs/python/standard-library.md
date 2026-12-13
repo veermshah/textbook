@@ -1,13 +1,13 @@
 ---
 title: "The standard-library toolkit"
-description: "The Python standard library for interviews: Counter, defaultdict, deque, itertools, functools.cache, heapq and bisect, with costs and traps."
+description: "The Python standard library tools worth knowing well: Counter, defaultdict, deque, itertools, functools.cache, heapq and bisect, with costs and traps."
 ---
 
 # The standard-library toolkit
 
 ## Where this fits
 
-The [previous chapter](./operation-costs) listed what built-in operations cost. This chapter covers the five standard-library modules that replace hand-written code in interviews: `collections`, `itertools`, `functools`, `heapq` and `bisect`. Each one maps onto a technique from Part 3:
+The [previous chapter](./operation-costs) listed what built-in operations cost. This chapter covers the five standard-library modules that most often replace hand-written code: `collections`, `itertools`, `functools`, `heapq` and `bisect`. Each one maps onto a technique from the algorithms part:
 
 | Module | What it gives you | Where it is used |
 |---|---|---|
@@ -17,7 +17,7 @@ The [previous chapter](./operation-costs) listed what built-in operations cost. 
 | `heapq` | a binary min-heap | [heaps and top-k](../dsa/heaps), [Dijkstra](../dsa/graph-algorithms) |
 | `bisect` | binary search on sorted lists | [binary search](../dsa/binary-search) |
 
-Knowing these saves minutes per problem and removes whole classes of bugs. You should still be able to explain how each works underneath, because interviewers ask.
+Knowing these saves time and removes whole classes of bugs. You should still be able to explain how each works underneath; the linked chapters cover that.
 
 ## `collections`
 
@@ -143,7 +143,7 @@ assert all_subsets([1, 2]) == [(), (1,), (2,), (1, 2)]
 These are perfect for brute-force oracles in tests and for problems with tiny inputs. Two cautions:
 
 - They work by **position,** not value. `permutations([1, 1, 2])` yields duplicates.
-- In an interview where generating subsets or permutations **is** the problem, you are expected to write the [backtracking](../dsa/backtracking) yourself. Mention that `itertools` exists, then implement it.
+- When generating subsets or permutations **is** the problem, you should be able to write the [backtracking](../dsa/backtracking) yourself. `itertools` is the shortcut, not the understanding.
 
 ### Everyday helpers
 
@@ -375,6 +375,10 @@ assert all(x > 0 for x in []) and not any(x > 0 for x in [])   # empty: all is T
 - **Forgetting to negate** on the way out of a simulated max-heap.
 - **`bisect` on an unsorted list.** No error, wrong answer.
 - **Using the result of `bisect_left` as an index without a bounds check.**
+
+## Explain it simply
+
+Python ships with ready-made tools for the jobs that come up constantly. Counter counts things. defaultdict groups things without checking whether a key exists yet. deque is a line you can join or leave at either end. itertools lists every combination or ordering. cache remembers answers a function has already worked out. heapq always hands you the smallest item next. bisect finds where something belongs in a sorted list.
 
 ## Practice questions
 

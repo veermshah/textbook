@@ -23,7 +23,8 @@ npm run build      # static site in dist/textbook
 
 1. Add an entry to `docs/.vitepress/chapters.ts`.
 2. Create `docs/<part>/<slug>.md` with `title` and `description` frontmatter (or run `python3 scripts/make_stubs.py` to create an Outline page).
-3. Put `<StatusBadge status="draft" />` under the title while the chapter is a draft.
+3. Put `<StatusBadge status="draft" />` under the title while the chapter is a draft, then run `python3 scripts/sync_status.py`.
+4. Follow `CONVENTIONS.md`, and lint with `python3 scripts/check_chapters.py`.
 
 ### Code samples are tested
 

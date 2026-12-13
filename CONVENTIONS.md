@@ -17,8 +17,9 @@ description: "One sentence, under 160 characters, for search engines."
 ## Where this fits        why it matters, links to earlier chapters
 ## ...teaching sections   ground up, small worked examples
 ## Common traps
-## Practice questions     5 to 10 numbered questions, then answers inside  ::: details Answers ... :::
-## Suggested problems     LeetCode by number and name, linked as https://leetcode.com/problems/<slug>/
+## Explain it simply      the whole chapter in a few plain sentences, as if to a friend outside the field
+## Practice questions     5 to 10 numbered self-check questions, then answers inside  ::: details Answers ... :::
+## Suggested problems     (algorithm chapters) LeetCode by number and name, linked as https://leetcode.com/problems/<slug>/
 ## Further reading        free sources only, with author and license where known
 ```
 
@@ -28,6 +29,8 @@ description: "One sentence, under 160 characters, for search engines."
 - No em dashes. Plain, direct sentences.
 - No private information about the author (grades, IDs, transcript details). Course numbers and titles are fine.
 - Do not invent facts, benchmarks, dates or citations. If unsure, leave it out.
+- The book teaches the subject itself. Do not frame chapters as interview tips; interview process lives only in `docs/appendix/`.
+- Do not refer to parts by number ("Part 3"); link to chapters instead.
 - Links between chapters are relative, without `.md`: `[Heaps](../dsa/heaps)` or `[Big-O](./big-o)`.
 
 ## Code

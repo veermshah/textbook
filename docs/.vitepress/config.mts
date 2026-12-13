@@ -53,10 +53,10 @@ export default defineConfig({
       { text: 'veermickey.com', link: 'https://www.veermickey.com/' },
     ],
     sidebar: [
-      { text: 'Introduction', items: [{ text: 'About this book', link: '/' }] },
+      { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }] },
       ...parts.map((p, i) => ({
         text: p.title,
-        collapsed: i > 2,
+        collapsed: i > 1,
         items: p.chapters.map((c) => ({ text: label(c.title, c.status), link: `/${p.dir}/${c.slug}` })),
       })),
     ],

@@ -7,7 +7,7 @@ description: "Time complexity of everyday Python operations on lists, dicts, set
 
 ## Where this fits
 
-Complexity analysis ([Big-O and complexity analysis](../dsa/big-o)) counts steps. To count them you need to know what a line of Python actually costs, and Python hides a lot behind short syntax: `x in items`, `items.pop(0)` and `s += ch` each look like one step and can each be a full pass over the data. This chapter is the price list. It is the reference behind question 4, "wrong data structure", of the [optimization checklist](../fundamentals/optimizing-code).
+Complexity analysis ([Big-O and complexity analysis](../dsa/big-o)) counts steps. To count them you need to know what a line of Python actually costs, and Python hides a lot behind short syntax: `x in items`, `items.pop(0)` and `s += ch` each look like one step and can each be a full pass over the data. This chapter is the price list. It is the reference behind question 4, "wrong data structure", of the [optimization checklist](../dsa/optimizing-code).
 
 Throughout, $n$ is the size of the container and $k$ is the size of a slice or second argument.
 
@@ -194,7 +194,7 @@ def build_fast(n):
 assert build_slow(25) == build_fast(25) == "0123456789012345678901234"
 ```
 
-CPython has an optimization that often makes `s += piece` run in place when no other reference to `s` exists, so a timing test may not show the quadratic behavior. It is an implementation detail and it does not apply in every situation, so in an interview say: "strings are immutable, so I will append to a list and join at the end for guaranteed linear time."
+CPython has an optimization that often makes `s += piece` run in place when no other reference to `s` exists, so a timing test may not show the quadratic behavior. It is an implementation detail and it does not apply in every situation. Strings are immutable, so append to a list and join at the end for guaranteed linear time.
 
 For the same reason, treat "modify one character" as $O(n)$. If you need many in-place edits, convert to a list of characters first (`chars = list(s)`), edit, then `"".join(chars)`.
 
@@ -238,9 +238,9 @@ Both are covered in [The standard-library toolkit](./standard-library), and in d
 - **Integer arithmetic is $O(1)$ for machine-sized numbers.** For very large ints (hundreds of digits) the cost grows with the number of digits.
 - **`copy.deepcopy`** costs time proportional to everything reachable from the object.
 
-## How to use this in an interview
+## Reading code for hidden costs
 
-When you state a complexity, scan each line inside your loops for hidden passes:
+When you work out a complexity, scan each line inside your loops for hidden passes:
 
 ```python
 def first_unique_slow(s):
@@ -263,7 +263,7 @@ for word, want in [("leetcode", 0), ("loveleetcode", 2), ("aabb", -1), ("", -1)]
     assert first_unique_slow(word) == first_unique_fast(word) == want
 ```
 
-The slow version reads as a single loop but is quadratic. This is exactly the kind of thing an interviewer probes with "what is the complexity of `count`?"
+The slow version reads as a single loop but is quadratic. Whenever a built-in is called inside a loop, ask what that built-in costs.
 
 ## Common traps
 
@@ -278,6 +278,10 @@ The slow version reads as a single loop but is quadratic. This is exactly the ki
 - **Ignoring key length.** Hashing and comparing long strings or tuples costs their length.
 - **`bisect.insort` is $O(n)$,** not $O(\log n)$.
 - **Forgetting space.** Slices, `sorted`, `set(...)` and comprehensions all allocate $O(n)$.
+
+## Explain it simply
+
+Short Python lines can hide long loops. Asking whether something is in a list checks every element; asking a set or dictionary jumps almost straight to the answer. Taking from the end of a list is instant, but taking from the front makes everything shuffle down, which is why queues use a deque. Strings cannot be changed, so gluing one together piece by piece keeps recopying it; collect the pieces and join them once.
 
 ## Practice questions
 

@@ -1,13 +1,13 @@
 ---
 title: "Iteration, scope and containers"
-description: "Python traps in loops and functions: modifying while iterating, the recursion limit, nonlocal vs global vs self, hashable keys, pop vs remove, and comprehensions."
+description: "Python loops and functions in depth: modifying while iterating, the recursion limit, nonlocal vs global vs self, hashable keys, and comprehensions."
 ---
 
 # Iteration, scope and containers
 
 ## Where this fits
 
-The first two chapters of this part covered [references](./references-and-copies) and [values](./numbers-and-truthiness). This chapter covers control: how loops interact with the containers they walk over, how nested functions see variables, and how deep recursion can go. These are the rules behind the helper functions you write in almost every solution in Part 3: a DFS that updates a counter, a backtracking function that records results, a loop that filters a list.
+The first two chapters of this part covered [references](./references-and-copies) and [values](./numbers-and-truthiness). This chapter covers control: how loops interact with the containers they walk over, how nested functions see variables, and how deep recursion can go. These are the rules behind the helper functions in almost every algorithm later in the book: a DFS that updates a counter, a backtracking function that records results, a loop that filters a list.
 
 ## Modifying a container while iterating over it
 
@@ -64,7 +64,7 @@ for i in range(len(nums) - 1, -1, -1):
 assert nums == [1, 3]
 ```
 
-For in-place interview problems ("remove duplicates from a sorted array in $O(1)$ extra space"), the right tool is a write pointer, covered in [Two pointers and sliding window](../dsa/two-pointers-and-sliding-window):
+For in-place problems ("remove duplicates from a sorted array in $O(1)$ extra space"), the right tool is a write pointer, covered in [Two pointers and sliding window](../dsa/two-pointers-and-sliding-window):
 
 ```python
 def remove_value(nums, val):
@@ -143,7 +143,7 @@ What this means in practice:
 Options when depth can be large:
 
 1. **Raise the limit** at the top of the program: `sys.setrecursionlimit(10**6)`. This is common in online judges. Very deep recursion can still crash the interpreter at the operating-system level, so treat it as a workaround.
-2. **Convert to iteration** with an explicit stack (DFS) or a queue (BFS), or write the DP bottom-up. This is the robust answer and worth saying in an interview: "the recursion depth could reach $n$, so I will use an explicit stack."
+2. **Convert to iteration** with an explicit stack (DFS) or a queue (BFS), or write the DP bottom-up. This is the robust answer whenever the recursion depth could reach $n$.
 
 ```python
 def depth_iterative(n):
@@ -246,7 +246,7 @@ That is why backtracking code can do `result.append(path[:])` freely but needs `
 
 ### `global`
 
-`global name` does the same for module-level variables. It is rarely the right choice in interviews: state that lives in module globals survives between calls, so a second test case starts with the first one's leftovers. Keep state inside the function (with `nonlocal`) or on an object.
+`global name` does the same for module-level variables. It is rarely the right choice: state that lives in module globals survives between calls, so a second test case starts with the first one's leftovers. Keep state inside the function (with `nonlocal`) or on an object.
 
 ### `self`
 
@@ -442,6 +442,10 @@ A comprehension has its own scope, so its loop variable does not leak out. Keep 
 - **`[a if c for x in xs]`.** A choice needs `else`. A filter goes after the `for`.
 - **Reusing a generator** after it has been consumed.
 - **Lambdas in a loop all seeing the last value** of the loop variable.
+
+## Explain it simply
+
+Do not change the size of a container while a loop is walking over it; build a new one instead. Python only lets function calls nest about a thousand deep, so recursion that goes as deep as the input is large needs a loop and your own stack. A function inside another function can read the outer variables freely, but to reassign one it must say `nonlocal`. And anything used as a dictionary key has to be something that can never change, like a number, a string or a tuple.
 
 ## Practice questions
 

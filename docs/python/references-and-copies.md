@@ -7,9 +7,9 @@ description: "How Python names refer to objects, why path[:] matters in backtrac
 
 ## Where this fits
 
-Part 1 was about process. Part 2 is about the language you will write in. Python is a good interview language because it is short and readable, but a handful of its rules cause bugs that are hard to see under time pressure. Most of those bugs come from one idea: **a variable in Python is a name that refers to an object, and several names can refer to the same object.** This chapter builds that model and then uses it to explain four classic traps: aliasing, forgetting to copy a path in backtracking, mutable default arguments, and augmented assignment.
+This part is about the language the rest of the book is written in. Python is short and readable, but a handful of its rules cause bugs that are hard to see, even for experienced programmers. Most of those bugs come from one idea: **a variable in Python is a name that refers to an object, and several names can refer to the same object.** This chapter builds that model and then uses it to explain four classic traps: aliasing, forgetting to copy a path in backtracking, mutable default arguments, and augmented assignment.
 
-Everything in Part 3 that builds a list of results, especially [backtracking](../dsa/backtracking), depends on this chapter.
+Every algorithm later in the book that builds a list of results, especially [backtracking](../dsa/backtracking), depends on this chapter.
 
 ## Names refer to objects
 
@@ -154,7 +154,7 @@ assert subsets_buggy([1, 2]) == [[], [], [], []]            # four references to
 assert subsets_fixed([1, 2]) == [[1, 2], [1], [2], []]
 ```
 
-The buggy version is one of the most common interview bugs in Python. The symptom is always the same: the right number of results, all empty or all identical.
+The buggy version is one of the most common bugs in recursive Python code. The symptom is always the same: the right number of results, all empty or all identical.
 
 ### Shallow versus deep copies
 
@@ -221,7 +221,7 @@ assert add_item("a") == ["a"]
 assert add_item("b") == ["b"]
 ```
 
-This matters in interviews for recursive helpers written like `def dfs(node, path=[])` or `def solve(i, memo={})`. A shared `memo` default silently keeps results between separate top-level calls, which can produce wrong answers when the function is called again with different input. Test harnesses that call your function many times will expose it.
+This matters for recursive helpers written like `def dfs(node, path=[])` or `def solve(i, memo={})`. A shared `memo` default silently keeps results between separate top-level calls, which can produce wrong answers when the function is called again with different input. Test harnesses that call your function many times will expose it.
 
 ## Augmented assignment: `+=` is not always `= ... +`
 
@@ -294,6 +294,10 @@ Integers and strings are immutable, so `count += 1` and `s += "x"` always rebind
 - **Shallow-copying nested data** and then modifying the inner lists.
 - **Sorting surprises.** `nums.sort()` mutates and returns `None`. `sorted(nums)` returns a new list and leaves `nums` alone. Writing `nums = nums.sort()` sets `nums` to `None`.
 - **Using `is` to compare values.** `a is b` can be `False` for equal lists, and its result for small integers and strings depends on interpreter details. Use `==`.
+
+## Explain it simply
+
+A Python variable is a name tag, not a box. Assignment sticks a tag on an object; it never copies the object. If two tags are on the same list, a change made through one tag is seen through the other. So when you want an independent list, you have to ask for a copy, and when your list contains other lists, a simple copy still shares the inner ones.
 
 ## Practice questions
 

@@ -1,6 +1,6 @@
 ---
 title: "Numbers, truthiness and equality"
-description: "Python number traps for interviews: truthiness of 0 and empty containers, floor division vs true division, rounding, and comparing floats."
+description: "How Python treats truth values and numbers: truthiness of 0 and empty containers, floor vs true division, rounding, and comparing floats."
 ---
 
 # Numbers, truthiness and equality
@@ -123,7 +123,7 @@ assert 7 % -2 == -1
 assert int(-7 / 2) == -3      # int() truncates toward zero
 ```
 
-Two consequences for interviews:
+Two consequences:
 
 **Indices must be ints.** `mid = (lo + hi) / 2` produces a float and `nums[mid]` raises `TypeError`. Use `//`.
 
@@ -275,6 +275,10 @@ assert 0 <= i < n
 - **`math.sqrt` for perfect-square tests on big ints.** Use `math.isqrt(n) ** 2 == n`.
 - **Comparing numeric strings.** `"10" < "9"` is `True`.
 - **Initializing a maximum with 0** when all values can be negative. Use `float("-inf")` or the first element.
+
+## Explain it simply
+
+Python treats zero and anything empty as false, so "is it false?" and "is it missing?" are different questions; when zero is a real answer, ask "is it None?" instead. Division comes in two kinds: one slash gives a decimal, two slashes round down, even for negative numbers. And decimals in a computer are slightly off, so never ask whether two computed decimals are exactly equal; ask whether they are close.
 
 ## Practice questions
 

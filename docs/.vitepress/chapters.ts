@@ -6,32 +6,23 @@ export interface Part { dir: string; title: string; blurb: string; chapters: Cha
 
 export const parts: Part[] = [
   {
-    dir: 'fundamentals', title: 'Part 1: Interview fundamentals',
-    blurb: 'How coding interviews work and the habits that carry every other part.',
-    chapters: [
-      { slug: 'how-interviews-work', title: 'How coding interviews work', status: 'complete' },
-      { slug: 'communicating', title: 'Communicating while you solve', status: 'complete' },
-      { slug: 'optimizing-code', title: 'Optimizing unfamiliar code', status: 'complete' },
-      { slug: 'ai-assisted-interviews', title: 'AI-assisted coding interviews', status: 'complete' },
-      { slug: 'unit-testing', title: 'Unit testing in Python', status: 'complete' },
-    ],
-  },
-  {
-    dir: 'python', title: 'Part 2: Python for interviews',
-    blurb: 'The parts of Python that cause bugs under time pressure, and the tools that save time.',
+    dir: 'python', title: 'Part 1: Python, in depth',
+    blurb: 'How Python actually behaves: its data model, its semantics, what operations cost, and how to test what you write.',
     chapters: [
       { slug: 'references-and-copies', title: 'References, copies and mutation', status: 'complete', topics: 'Names and objects, path[:], shallow vs deep copies, mutable default arguments, augmented assignment' },
       { slug: 'numbers-and-truthiness', title: 'Numbers, truthiness and equality', status: 'complete', topics: 'Truthiness of 0 and empty containers, // vs /, rounding, float equality' },
       { slug: 'iteration-and-scope', title: 'Iteration, scope and containers', status: 'complete', topics: 'Modifying while iterating, recursion limit, nonlocal vs global vs self, hashable keys, pop(index) vs remove(value), comprehensions' },
       { slug: 'operation-costs', title: 'What common operations cost', status: 'complete', topics: 'in on list vs set, pop(0) vs deque.popleft, string concatenation, slicing, sorting' },
       { slug: 'standard-library', title: 'The standard-library toolkit', status: 'complete', topics: 'collections, itertools, functools.cache, heapq, bisect' },
+      { slug: 'unit-testing', title: 'Unit testing in Python', status: 'complete' },
     ],
   },
   {
-    dir: 'dsa', title: 'Part 3: Data structures and algorithms',
-    blurb: 'The core of coding interviews, from Big-O to NP-hard problem families.',
+    dir: 'dsa', title: 'Part 2: Data structures and algorithms',
+    blurb: 'From Big-O to NP-hard problem families: the structures and techniques behind efficient programs.',
     chapters: [
       { slug: 'big-o', title: 'Big-O and complexity analysis', status: 'outline', topics: 'Growth rates, best/worst/average/amortized cost, space, reading complexity off code' },
+      { slug: 'optimizing-code', title: 'Optimizing unfamiliar code', status: 'complete' },
       { slug: 'arrays-and-hashing', title: 'Arrays, strings and hashing', status: 'outline', topics: 'Dynamic arrays, hash maps and sets, counting, grouping, string building' },
       { slug: 'two-pointers-and-sliding-window', title: 'Two pointers and sliding window', status: 'outline', topics: 'Opposite ends, fast and slow, fixed and variable windows' },
       { slug: 'prefix-sums', title: 'Prefix sums', status: 'outline', topics: 'Range sums, subarray sum equals k, difference arrays, 2D prefix sums' },
@@ -55,8 +46,8 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'math', title: 'Part 4: Math worth knowing for life',
-    blurb: 'The math that keeps paying off in algorithms, ML and interviews.',
+    dir: 'math', title: 'Part 3: Math worth knowing for life',
+    blurb: 'The math that keeps paying off in algorithms and machine learning.',
     chapters: [
       { slug: 'discrete-math', title: 'Discrete math and proofs', status: 'outline', topics: 'Logic, proof techniques, induction, sets, combinatorics, recurrences' },
       { slug: 'probability', title: 'Probability', status: 'outline', topics: 'Rules, conditional probability, Bayes, distributions, expectation and variance, interview puzzles' },
@@ -68,7 +59,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'ml', title: 'Part 5: Machine learning',
+    dir: 'ml', title: 'Part 4: Machine learning',
     blurb: 'Classical ML: the models, the tradeoffs and how to evaluate them.',
     chapters: [
       { slug: 'supervised-learning', title: 'Supervised learning, bias-variance and regularization', status: 'outline', topics: 'Train/validation/test, overfitting, bias-variance, L1 and L2' },
@@ -82,7 +73,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'deep-learning', title: 'Part 6: Deep learning',
+    dir: 'deep-learning', title: 'Part 5: Deep learning',
     blurb: 'How neural networks learn and how to get them to train.',
     chapters: [
       { slug: 'backpropagation', title: 'Neural networks and backpropagation', status: 'outline', topics: 'Layers, activations, the chain rule on a computation graph' },
@@ -92,7 +83,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'llms', title: 'Part 7: Large language models',
+    dir: 'llms', title: 'Part 6: Large language models',
     blurb: 'Transformers end to end: architecture, training, inference and evaluation.',
     chapters: [
       { slug: 'transformers', title: 'Transformers in detail', status: 'outline', topics: 'Self-attention, multi-head attention, positional information, the decoder-only stack' },
@@ -103,7 +94,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'agents', title: 'Part 8: Modern agentic AI',
+    dir: 'agents', title: 'Part 7: Modern agentic AI',
     blurb: 'LLMs that act: tools, loops, memory and how to keep them safe.',
     chapters: [
       { slug: 'tool-use-and-agent-loops', title: 'Tool use and agent loops', status: 'outline', topics: 'Function calling, the observe-think-act loop, stopping conditions' },
@@ -113,8 +104,8 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'system-design', title: 'Part 9: System design',
-    blurb: 'Building blocks, a repeatable interview framework and worked designs.',
+    dir: 'system-design', title: 'Part 8: System design',
+    blurb: 'Building blocks of large systems, a repeatable way to design them, and worked designs.',
     chapters: [
       { slug: 'fundamentals', title: 'System design fundamentals', status: 'outline', topics: 'Scaling, caching, load balancing, databases, queues, consistency, CAP' },
       { slug: 'interview-framework', title: 'A repeatable interview framework', status: 'outline', topics: 'Requirements, estimates, API, data model, high-level design, deep dives' },
@@ -123,15 +114,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'behavioral', title: 'Part 10: Behavioral interviews',
-    blurb: 'Telling true stories well.',
-    chapters: [
-      { slug: 'star-stories', title: 'STAR stories', status: 'outline', topics: 'Situation, task, action, result; building a story bank' },
-      { slug: 'common-questions', title: 'Tell me about yourself, why this company, and your questions', status: 'outline', topics: 'Structures for the standard questions and good questions to ask' },
-    ],
-  },
-  {
-    dir: 'nlp', title: 'Part 11: Natural language processing',
+    dir: 'nlp', title: 'Part 9: Natural language processing',
     blurb: 'Classical and neural NLP (maps to CS 6320 Natural Language Processing). Builds toward the LLM part.',
     chapters: [
       { slug: 'text-processing-and-language-models', title: 'Text processing and n-gram language models', status: 'outline', topics: 'Tokenization, normalization, edit distance, n-grams, smoothing, perplexity' },
@@ -141,7 +124,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'computer-vision', title: 'Part 12: Computer vision',
+    dir: 'computer-vision', title: 'Part 10: Computer vision',
     blurb: 'Images as data, from filters to modern recognition models (maps to CS 6384 Computer Vision).',
     chapters: [
       { slug: 'image-fundamentals', title: 'Image formation, filtering and features', status: 'outline', topics: 'Pixels and color, convolution, edges, corners, SIFT-style descriptors' },
@@ -150,7 +133,7 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'systems-and-theory', title: 'Part 13: Systems and theory',
+    dir: 'systems-and-theory', title: 'Part 11: Systems and theory',
     blurb: 'The undergraduate core worth keeping: how machines, operating systems and languages work, and what can be computed.',
     chapters: [
       { slug: 'computer-architecture-and-digital-logic', title: 'Computer architecture and digital logic', status: 'outline', topics: 'Number representation, gates and circuits, the datapath, pipelining, caches, memory hierarchy (CS 2340, CS 4341)' },
@@ -162,10 +145,10 @@ export const parts: Part[] = [
     ],
   },
   {
-    dir: 'coursework', title: 'Part 14: Graduate coursework (UT Dallas MS CS)',
+    dir: 'coursework', title: 'Part 12: Graduate coursework (UT Dallas MS CS)',
     blurb: 'Course-shaped material from the MS CS Intelligent Systems track that is not covered elsewhere, with a map from each course to the chapters that cover it.',
     chapters: [
-      { slug: 'course-map', title: 'Course map: where each course lives in this book', status: 'outline', topics: 'CS 6375 Machine Learning to Part 5; CS 6301 Special Topics (Deep Learning) to Part 6; CS 6320 NLP to Part 11; CS 6384 Computer Vision to Part 12; CS 6313 to Part 4; CS 6363 to Part 3; undergraduate courses' },
+      { slug: 'course-map', title: 'Course map: where each course lives in this book', status: 'outline', topics: 'CS 6375 Machine Learning Which chapters cover CS 6375, CS 6301 (Deep Learning), CS 6320, CS 6384, CS 6313, CS 6363 and the undergraduate core' },
       { slug: 'ai-search', title: 'Artificial Intelligence (CS 6364): search and games', status: 'outline', topics: 'Uninformed search, A*, minimax, alpha-beta pruning' },
       { slug: 'ai-csp-logic-planning', title: 'Artificial Intelligence (CS 6364): constraints, logic and planning', status: 'outline', topics: 'Constraint satisfaction, propositional and first-order logic, inference, planning' },
       { slug: 'ai-probabilistic-reasoning-and-rl', title: 'Artificial Intelligence (CS 6364): probabilistic reasoning and reinforcement learning', status: 'outline', topics: 'Bayes nets, HMMs, MDPs, value iteration, Q-learning' },
@@ -176,8 +159,17 @@ export const parts: Part[] = [
       { slug: 'algorithm-analysis', title: 'Design and Analysis of Computer Algorithms (CS 6363): proofs, recurrences and amortized analysis', status: 'outline', topics: 'Asymptotic proofs, recurrences, the master theorem, divide and conquer, amortized analysis' },
       { slug: 'flow-and-np-completeness', title: 'Design and Analysis of Computer Algorithms (CS 6363): network flow and NP-completeness', status: 'outline', topics: 'Max flow and min cut, Ford-Fulkerson, reductions, NP-completeness' },
       { slug: 'big-data', title: 'Big Data Management and Analytics (CS 6350)', status: 'outline', topics: 'HDFS, MapReduce, Spark RDDs, DataFrames and Spark SQL, streaming basics, large-scale ML' },
-      { slug: 'statistical-methods', title: 'Statistical Methods for Data Science (CS 6313)', status: 'outline', topics: 'Cross-links to Part 4; regression, ANOVA, R basics' },
+      { slug: 'statistical-methods', title: 'Statistical Methods for Data Science (CS 6313)', status: 'outline', topics: 'Cross-links to the math part; regression, ANOVA, R basics' },
       { slug: 'ml-course-extras', title: 'Machine Learning (CS 6375): course extras', status: 'outline', topics: 'AdaBoost in detail, hierarchical clustering, GMM and EM derivation, learning theory basics' },
+    ],
+  },
+  {
+    dir: 'appendix', title: 'Appendix: Interview skills',
+    blurb: 'A short guide to the interview process itself. The rest of the book is the substance; this is how to show it.',
+    chapters: [
+      { slug: 'coding-interviews', title: 'Coding interviews: process and communication', status: 'complete' },
+      { slug: 'ai-assisted-interviews', title: 'AI-assisted coding interviews', status: 'complete' },
+      { slug: 'behavioral-interviews', title: 'Behavioral interviews', status: 'complete' },
     ],
   },
 ]

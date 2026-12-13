@@ -1,15 +1,15 @@
 ---
 title: "Optimizing unfamiliar code"
-description: "A six-step checklist for making slow code fast: complexity budget from input size, repeated work, pointless work, wrong data structure, shrinking the input, and changing the algorithm."
+description: "A six-step checklist for making slow code fast: complexity budget, repeated work, pointless work, data structure, input size and algorithm."
 ---
 
 # Optimizing unfamiliar code
 
 ## Where this fits
 
-Many interview problems are really optimization problems in disguise. You find a brute force quickly (see [How coding interviews work](./how-interviews-work)), and the interview is about making it fast. Some interviews make this explicit: you are handed working but slow code and asked to speed it up. Either way you need a systematic way to look for the improvement, because inspiration is unreliable under pressure.
+[Big-O and complexity analysis](./big-o) gave you a way to measure how code scales. This chapter turns that into a working method. Most real performance work, and most algorithm problems, start from something that is correct but slow: a brute force you wrote yourself, or code someone else wrote that you have never seen. You need a systematic way to find the improvement, because inspiration is unreliable.
 
-This chapter gives a checklist of six questions, in the order you should ask them. Part 3 of the book supplies the tools each question points to.
+This chapter gives a checklist of six questions, in the order you should ask them. The rest of this part supplies the tools each question points to, so treat this chapter as a map of what is coming.
 
 ## The checklist
 
@@ -42,7 +42,52 @@ Use the table in both directions:
 - **Forward:** "n is up to 100,000, so my $O(n^2)$ idea is 10 billion steps. Too slow. I need $O(n \log n)$ or better."
 - **Backward:** "n is at most 20. Nobody sets a limit of 20 unless the intended solution is exponential. This is probably subsets or bitmasks."
 
-In an interview without stated limits, ask. The answer is a strong hint about the intended solution.
+When the limits are not stated, ask or measure. In real systems, find out how large the input actually gets before choosing an approach.
+
+### Measure before you optimize
+
+The budget table is for reasoning before you run anything. Once code exists, measure it. Two standard-library tools cover most needs: `timeit` times a small piece of code, and `cProfile` shows where a whole program spends its time.
+
+```python
+import cProfile
+import io
+import pstats
+import timeit
+
+
+def slow_unique(items):
+    out = []
+    for x in items:
+        if x not in out:          # linear scan of a list
+            out.append(x)
+    return out
+
+
+def fast_unique(items):
+    return list(dict.fromkeys(items))    # dicts keep insertion order
+
+
+data = list(range(2000)) * 2
+assert slow_unique(data) == fast_unique(data)
+
+t_slow = timeit.timeit(lambda: slow_unique(data), number=3)
+t_fast = timeit.timeit(lambda: fast_unique(data), number=3)
+assert t_fast < t_slow
+
+profiler = cProfile.Profile()
+profiler.enable()
+slow_unique(data)
+profiler.disable()
+report = io.StringIO()
+pstats.Stats(profiler, stream=report).sort_stats("cumulative").print_stats(5)
+assert "slow_unique" in report.getvalue()     # the report names the hot function
+```
+
+Three habits make measurements trustworthy:
+
+- **Measure at more than one size.** Doubling the input and seeing the time double suggests $O(n)$; seeing it quadruple suggests $O(n^2)$. One measurement tells you nothing about growth.
+- **Profile before guessing.** The slow part is often not where you expect. Fix the function at the top of the profile first.
+- **Keep the old version** so you can check that the fast one still gives the same answers (see the end of this chapter).
 
 ## 2. Repeated work: precompute or cache
 
@@ -55,7 +100,7 @@ def range_sums_slow(nums, queries):
     return [sum(nums[lo:hi]) for lo, hi in queries]   # O(n) per query
 ```
 
-**Fixed with precomputation.** A [prefix sum](../dsa/prefix-sums) array stores the running total, so any range sum is one subtraction.
+**Fixed with precomputation.** A [prefix sum](./prefix-sums) array stores the running total, so any range sum is one subtraction.
 
 ```python
 def range_sums_fast(nums, queries):
@@ -75,8 +120,8 @@ Forms that repeated work takes, and their fixes:
 
 | Symptom | Fix |
 |---|---|
-| The same function call with the same arguments | Cache the result (`functools.cache`), which is [memoization](../dsa/dynamic-programming) |
-| Recomputing a sum, min, max or count over overlapping ranges | Prefix sums, a [sliding window](../dsa/two-pointers-and-sliding-window), or a running value |
+| The same function call with the same arguments | Cache the result (`functools.cache`), which is [memoization](./dynamic-programming) |
+| Recomputing a sum, min, max or count over overlapping ranges | Prefix sums, a [sliding window](./two-pointers-and-sliding-window), or a running value |
 | A computation inside a loop that does not depend on the loop variable | Move it outside the loop |
 | Searching for the same kind of thing many times | Build an index once: a dict, a set or a sorted list |
 | Sorting inside a loop | Sort once outside, or keep a heap |
@@ -87,7 +132,7 @@ Look for work whose result cannot matter.
 
 - **Early exit.** If you only need to know whether something exists, return at the first hit. `any(...)` and `all(...)` do this for you.
 - **Stop when the answer cannot improve.** If the list is sorted and the current value already exceeds the target, the rest are larger too. Break.
-- **Prune a search.** In [backtracking](../dsa/backtracking), abandon a partial solution as soon as it violates a constraint or provably cannot beat the best answer so far. That second idea is [branch and bound](../dsa/branch-and-bound).
+- **Prune a search.** In [backtracking](./backtracking), abandon a partial solution as soon as it violates a constraint or provably cannot beat the best answer so far. That second idea is [branch and bound](./branch-and-bound).
 - **Skip symmetric cases.** If `(i, j)` and `(j, i)` are equivalent, loop over `j > i` only.
 
 ```python
@@ -121,11 +166,11 @@ Ask what operation the code performs most, and whether the current structure mak
 |---|---|---|---|---|
 | `x in items` | list | $O(n)$ | set or dict | $O(1)$ average |
 | Remove or insert at the front | list (`pop(0)`, `insert(0, x)`) | $O(n)$ | `collections.deque` | $O(1)$ |
-| Repeatedly take the smallest | list with `min` or re-sorting | $O(n)$ or $O(n \log n)$ | [heap](../dsa/heaps) | $O(\log n)$ |
+| Repeatedly take the smallest | list with `min` or re-sorting | $O(n)$ or $O(n \log n)$ | [heap](./heaps) | $O(\log n)$ |
 | Count occurrences | nested loops or `list.count` | $O(n)$ each | `collections.Counter` | $O(1)$ average |
-| Find the insert position in sorted data | linear scan | $O(n)$ | [binary search](../dsa/binary-search) (`bisect`) | $O(\log n)$ |
-| Prefix lookups over many words | scanning every word | $O(\text{total length})$ | [trie](../dsa/tries) | $O(\text{prefix length})$ |
-| "Are these two things connected?" repeatedly | BFS each time | $O(V + E)$ | [union-find](../dsa/graph-algorithms) | nearly $O(1)$ |
+| Find the insert position in sorted data | linear scan | $O(n)$ | [binary search](./binary-search) (`bisect`) | $O(\log n)$ |
+| Prefix lookups over many words | scanning every word | $O(\text{total length})$ | [trie](./tries) | $O(\text{prefix length})$ |
+| "Are these two things connected?" repeatedly | BFS each time | $O(V + E)$ | [union-find](./graph-algorithms) | nearly $O(1)$ |
 | Build a string piece by piece | `s += piece` | up to $O(n^2)$ total | list and `"".join` | $O(n)$ total |
 
 A classic one-line fix:
@@ -151,7 +196,7 @@ Sometimes the algorithm is fine but it is being fed more than it needs.
 
 - **Deduplicate.** If duplicates cannot change the answer, convert to a set first.
 - **Filter early.** Drop items that can never be part of an answer before the expensive step. For example, in "longest concatenation with unique characters", a word that repeats a letter internally can never be used, so remove it before the search.
-- **Compress.** Replace each item with a smaller representation. A word made of lowercase letters can become a 26-bit integer (see [bit manipulation](../dsa/bit-manipulation)). Large coordinate values can be replaced by their rank.
+- **Compress.** Replace each item with a smaller representation. A word made of lowercase letters can become a 26-bit integer (see [bit manipulation](./bit-manipulation)). Large coordinate values can be replaced by their rank.
 - **Sort first.** Sorting costs $O(n \log n)$ once and often unlocks two pointers, binary search, greedy choices and early exits.
 - **Bound the range.** If only the last $k$ items or the top $k$ items matter, keep only those.
 
@@ -194,9 +239,9 @@ def test_two_pointers_agrees():
         assert has_pair_two_pointers(nums, target) == has_pair_with_sum_sorted(nums, target)
 ```
 
-That test is worth noticing. When you optimize code, keep the slow version and check the fast version against it on random small inputs. This is the most reliable way to catch a broken optimization, and saying "I will keep the brute force as an oracle" is a strong signal in an interview.
+That test is worth noticing. When you optimize code, keep the slow version and check the fast version against it on random small inputs. This is the most reliable way to catch a broken optimization. [Unit testing in Python](../python/unit-testing) covers the technique in more detail.
 
-## Working through the checklist out loud
+## Working through the checklist
 
 Suppose you are handed this function and told it is too slow for 200,000 words:
 
@@ -242,6 +287,10 @@ The result is $O(n \cdot L \log L)$ for word length $L$, down from $O(n^2 \cdot 
 - **Breaking correctness.** Every optimization is a chance to introduce a bug. Keep the slow version as a test oracle.
 - **Hidden linear operations.** `in` on a list, `list.pop(0)`, slicing, `min`, `max`, `sum`, `count`, `index`, and string concatenation all hide a loop. A single innocent-looking line inside a loop can make the code quadratic.
 - **Assuming hashing is free.** Hash map operations are $O(1)$ on average, but hashing a long string or tuple costs time proportional to its length.
+
+## Explain it simply
+
+Slow code is slow for a small number of reasons. It does the same work twice, it does work nobody needs, it uses a container that makes its most common operation expensive, it is fed more data than necessary, or the whole approach is wrong for the size of the problem. First find out how fast it needs to be, from the size of the input. Then check those reasons in order, cheapest fix first, and keep the slow version around to prove the fast one still gives the same answers.
 
 ## Practice questions
 
