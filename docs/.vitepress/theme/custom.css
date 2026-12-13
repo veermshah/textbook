@@ -81,3 +81,4 @@
   .vp-doc h1 { font-size: 28px; line-height: 1.25; }
   .vp-doc div[class*='language-'] code { font-size: 13px; }
 }
+.vp-doc div[class*='language-'] > span.lang { font-family: var(--book-font-sans); }

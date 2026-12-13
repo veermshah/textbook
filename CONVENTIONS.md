@@ -1,0 +1,58 @@
+# Writing conventions
+
+For anyone (human or agent) writing chapters. One chapter is one Markdown file at `docs/<part-dir>/<slug>.md`. The slugs and titles are fixed in `docs/.vitepress/chapters.ts`; do not rename files or edit that file.
+
+## Page skeleton
+
+```
+---
+title: "Chapter title exactly as in chapters.ts"
+description: "One sentence, under 160 characters, for search engines."
+---
+
+# Chapter title
+
+<StatusBadge status="draft" />      (only for a Draft; use status="outline" for a placeholder; omit when complete)
+
+## Where this fits        why it matters, links to earlier chapters
+## ...teaching sections   ground up, small worked examples
+## Common traps
+## Practice questions     5 to 10 numbered questions, then answers inside  ::: details Answers ... :::
+## Suggested problems     LeetCode by number and name, linked as https://leetcode.com/problems/<slug>/
+## Further reading        free sources only, with author and license where known
+```
+
+## Rules
+
+- Original wording only. Sources shape coverage and facts; never paste or closely paraphrase. Cite them under Further reading.
+- No em dashes. Plain, direct sentences.
+- No private information about the author (grades, IDs, transcript details). Course numbers and titles are fine.
+- Do not invent facts, benchmarks, dates or citations. If unsure, leave it out.
+- Links between chapters are relative, without `.md`: `[Heaps](../dsa/heaps)` or `[Big-O](./big-o)`.
+
+## Code
+
+- Fence runnable Python as ```` ```python ````. Every such block is executed: all blocks of a chapter are joined into one module and run under pytest (`python3 scripts/run_code.py <part-dir>`). Top-level asserts run on import; `test_*` functions are collected.
+- So: no `input()`, no network, no files, no long runtimes, standard library plus numpy only. Give functions unique names within a chapter.
+- Use ```` ```python-norun ```` only for code that is meant to fail. Other languages (`sql`, `text`, `bash`, `c`) are not run.
+- State time and space complexity for algorithms.
+
+## Math
+
+- Inline `$O(n \log n)$`, display with `$$` on their own lines. Rendered at build time by MathJax; `aligned`, `bmatrix`, `pmatrix` work.
+- Do not put `|` inside math in a table cell (use `\mid` or `\lvert`). Avoid math in headings.
+
+## Vue gotchas (the build fails on these)
+
+- Never write double curly braces in prose. In prose, put anything with `<` or `>` in backticks or math (for example `` `List<int>` `` or `$a < b$`).
+- Raw HTML is allowed (`<figure>`, `<svg>`, `<details>`), but every tag must be closed.
+
+## Diagrams
+
+- Inline SVG inside `<figure> ... <figcaption>caption</figcaption></figure>`.
+- Use `stroke="currentColor"` and `fill="currentColor"` (or `fill="none"`) so the diagram works in light and dark mode. No hard-coded black or white. Set a `viewBox` and a `width` of at most 640; keep text at 12px or larger.
+- If a diagram is wider than a phone, wrap the svg in `<div class="diagram-scroll">`.
+
+## Tables
+
+- Keep tables to 4 columns or fewer where possible; they scroll sideways on phones.

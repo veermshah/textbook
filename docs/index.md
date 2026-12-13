@@ -15,12 +15,14 @@ This is a free, open textbook. It is my long-term reference for the parts of com
 
 ## How the book is organized
 
-The book has ten parts. They build on each other, but each chapter can be read on its own.
+The book has fourteen parts. They build on each other, but each chapter can be read on its own.
 
 - **Parts 1 to 3** are the coding-interview core: how interviews work, the Python details that cause bugs, and data structures and algorithms.
 - **Part 4** is the math underneath everything else.
 - **Parts 5 to 8** go from classical machine learning to deep learning, large language models and agents.
 - **Parts 9 and 10** cover system design and behavioral interviews.
+- **Parts 11 to 13** widen the base: natural language processing, computer vision, and the systems and theory core (operating systems, architecture, languages, automata).
+- **Part 14** collects graduate course material that does not fit elsewhere (AI, databases, compilers, algorithm theory, big data, statistics) and maps each course to its chapters.
 
 ## How each chapter works
 
