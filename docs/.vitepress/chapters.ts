@@ -96,7 +96,7 @@ export const parts: Part[] = [
       { slug: 'backpropagation', title: 'Neural networks and backpropagation', status: 'complete', topics: 'Layers, activations, the chain rule on a computation graph' },
       { slug: 'training-techniques', title: 'Optimizers, initialization, normalization and regularization', status: 'outline', topics: 'SGD, momentum, Adam, Xavier and He init, batch and layer norm, dropout, weight decay' },
       { slug: 'architectures', title: 'CNNs, RNNs and attention', status: 'outline', topics: 'Convolutions, recurrent networks, LSTMs, attention' },
-      { slug: 'generative-models', title: 'Generative models: VAEs, GANs, diffusion and flow matching', status: 'outline', topics: 'Latent variable models, the ELBO, adversarial training, denoising diffusion, flow matching' },
+      { slug: 'generative-models', title: 'Generative models: VAEs, GANs, diffusion and flow matching', status: 'complete', topics: 'Latent variable models, the ELBO, adversarial training, denoising diffusion, flow matching' },
       { slug: 'training-and-debugging', title: 'Training in practice and debugging', status: 'outline', topics: 'Overfit one batch, learning curves, common failure modes' },
     ],
   },
@@ -118,9 +118,9 @@ export const parts: Part[] = [
     chapters: [
       { slug: 'parallelism-strategies', title: 'Parallelism strategies', status: 'complete', topics: 'Data, tensor, pipeline and expert parallelism and when each applies' },
       { slug: 'data-parallel-and-fsdp', title: 'Data parallelism, FSDP and ZeRO', status: 'complete', topics: 'DDP, gradient synchronization, sharding parameters, gradients and optimizer state' },
-      { slug: 'tensor-and-pipeline-parallelism', title: 'Tensor and pipeline parallelism', status: 'outline', topics: 'Splitting layers and matrices across devices, scheduling, bubbles' },
-      { slug: 'collectives-and-nccl', title: 'Collectives and NCCL', status: 'outline', topics: 'All-reduce, all-gather, reduce-scatter, ring and tree algorithms, topology' },
-      { slug: 'scaling-and-fault-tolerance', title: 'Scaling efficiency and fault tolerance', status: 'outline', topics: 'Strong and weak scaling, communication overhead, checkpointing, stragglers' },
+      { slug: 'tensor-and-pipeline-parallelism', title: 'Tensor and pipeline parallelism', status: 'complete', topics: 'Splitting layers and matrices across devices, scheduling, bubbles' },
+      { slug: 'collectives-and-nccl', title: 'Collectives and NCCL', status: 'complete', topics: 'All-reduce, all-gather, reduce-scatter, ring and tree algorithms, topology' },
+      { slug: 'scaling-and-fault-tolerance', title: 'Scaling efficiency and fault tolerance', status: 'complete', topics: 'Strong and weak scaling, communication overhead, checkpointing, stragglers' },
     ],
   },
   {
@@ -145,7 +145,7 @@ export const parts: Part[] = [
       { slug: 'inference', title: 'Inference', status: 'complete', topics: 'Sampling, KV cache, quantization, batching, speculative decoding' },
       { slug: 'retrieval-and-vector-search', title: 'Retrieval and vector search', status: 'outline', topics: 'Embeddings, BM25, approximate nearest neighbors, HNSW and IVF, hybrid search, reranking' },
       { slug: 'evaluation-and-rag', title: 'Evaluation and RAG', status: 'complete', topics: 'Benchmarks and their limits, retrieval-augmented generation' },
-      { slug: 'interpretability-and-alignment', title: 'Interpretability and alignment', status: 'outline', topics: 'Probing, circuits, sparse autoencoders, alignment problems and approaches' },
+      { slug: 'interpretability-and-alignment', title: 'Interpretability and alignment', status: 'complete', topics: 'Probing, circuits, sparse autoencoders, alignment problems and approaches' },
     ],
   },
   {
