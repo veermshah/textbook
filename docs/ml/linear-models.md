@@ -469,7 +469,7 @@ def test_logistic_gradient_matches_numeric_gradient():
     assert np.allclose(numeric, log_loss_grad(w0, X_cls, passed), atol=1e-7)
 ```
 
-The same check, applied to a whole network, is the [gradient check for neural networks](../deep-learning/training-and-debugging#gradient-checking).
+The same check, applied to a whole network, is the [gradient check for neural networks](../deep-learning/training-and-debugging#_4-gradient-checking).
 
 ### Reading the coefficients: odds ratios
 

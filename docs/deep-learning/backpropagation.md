@@ -455,7 +455,7 @@ def test_hand_gradients_match_finite_differences():
         assert abs(slope - grad_w2[k]) < 1e-6
 ```
 
-This is too slow for training (two forward passes per parameter), which is the very inefficiency backpropagation avoids. As a test of a backpropagation implementation it is the standard tool. See [gradient checking](./training-and-debugging#gradient-checking).
+This is too slow for training (two forward passes per parameter), which is the very inefficiency backpropagation avoids. As a test of a backpropagation implementation it is the standard tool. See [gradient checking](./training-and-debugging#_4-gradient-checking).
 
 ### The general equations
 

@@ -9,7 +9,9 @@
     "build": "vitepress build docs",
     "preview": "vitepress preview docs",
     "test:code": "python3 scripts/run_code.py",
-    "check:math": "node --experimental-strip-types --no-warnings scripts/check_math.ts"
+    "check:math": "node --experimental-strip-types --no-warnings scripts/check_math.ts",
+    "check:anchors": "python3 scripts/check_anchors.py",
+    "build:offline": "node scripts/build_offline.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
