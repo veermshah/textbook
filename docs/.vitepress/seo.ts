@@ -42,14 +42,17 @@ export const ogImageUrl = (path: string) => ORIGIN + BASE + ogImagePath(path)
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-// Rough advance widths for Inter, in em, good enough to wrap a title without measuring glyphs.
+// Advance widths of Inter Bold for printable ASCII (code points 32 to 126), in thousandths of an em,
+// read from the bundled font so titles wrap without a layout engine. Other characters count as a wide letter.
+// Titles are set with -0.02em letter spacing, like the book's h1.
+const TITLE_TRACKING = -0.02
+const INTER_BOLD_WIDTHS = [237,338,552,649,655,1016,672,339,377,377,559,679,334,468,334,388,674,431,630,646,676,639,649,582,651,649,334,343,679,679,679,560,1016,747,662,740,722,607,587,750,747,281,584,719,565,932,762,771,648,777,657,655,667,732,747,1038,738,731,664,377,388,377,487,476,365,581,630,588,630,596,398,632,623,271,271,580,271,913,623,613,630,630,407,560,366,623,600,850,580,602,573,469,372,469,679]
+
 function textWidth(s: string, size: number) {
   let w = 0
   for (const ch of s) {
-    if (' .,:;\'!|ijlft()[]-'.includes(ch)) w += 0.3
-    else if ('mwMW@'.includes(ch)) w += 0.85
-    else if (/[A-Z0-9]/.test(ch)) w += 0.68
-    else w += 0.56
+    const c = ch.codePointAt(0)!
+    w += (c >= 32 && c <= 126 ? INTER_BOLD_WIDTHS[c - 32] : 700) / 1000 + TITLE_TRACKING
   }
   return w * size
 }
@@ -68,28 +71,46 @@ function wrap(text: string, size: number, maxWidth: number) {
   return lines
 }
 
-function cardSvg(kicker: string, title: string) {
-  const maxWidth = OG_WIDTH - 160
-  let size = 76
-  let lines = wrap(title, size, maxWidth)
-  while (lines.length > 3 && size > 48) {
-    size -= 6
-    lines = wrap(title, size, maxWidth)
+/** Wraps into as few lines as fit, then evens them out so no line is left with a single short word. */
+function balancedWrap(text: string, size: number, maxWidth: number) {
+  const lines = wrap(text, size, maxWidth)
+  if (lines.length < 2) return lines
+  let lo = maxWidth / lines.length
+  let hi = maxWidth
+  while (hi - lo > 4) {
+    const mid = (lo + hi) / 2
+    if (wrap(text, size, mid).length > lines.length) lo = mid
+    else hi = mid
   }
-  const lineHeight = Math.round(size * 1.18)
-  const top = 300 - ((lines.length - 1) * lineHeight) / 2
+  return wrap(text, size, hi)
+}
+
+// Colors and type follow the book's own theme (custom.css): white page, Inter headings, brand blue #1f5f8b.
+function cardSvg(kicker: string, title: string) {
+  const maxWidth = OG_WIDTH - 180
+  // Largest size that fits in two lines, else in three; long titles shrink further.
+  let size = 80
+  let lines = balancedWrap(title, size, maxWidth)
+  while ((lines.length > 3 || (lines.length === 3 && size > 66)) && size > 48) {
+    size -= 6
+    lines = balancedWrap(title, size, maxWidth)
+  }
+  const lineHeight = Math.round(size * 1.15)
+  // Center the title block in the band between the header (ends near y=170) and the footer rule (y=500).
+  const blockHeight = (lines.length - 1) * lineHeight + size * 0.72
+  const top = Math.round(335 - blockHeight / 2 + size * 0.72)
   const titleText = lines
-    .map((l, i) => `<text x="80" y="${top + i * lineHeight}" font-family="Inter" font-weight="700" font-size="${size}" fill="#f5f7fb">${esc(l)}</text>`)
+    .map((l, i) => `<text x="90" y="${top + i * lineHeight}" font-family="Inter" font-weight="700" font-size="${size}" letter-spacing="${(TITLE_TRACKING * size).toFixed(1)}" fill="#1b1b1f">${esc(l)}</text>`)
     .join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
-<rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="#111827"/>
-<rect x="0" y="0" width="16" height="${OG_HEIGHT}" fill="#5b8def"/>
-<text x="80" y="104" font-family="Inter" font-weight="700" font-size="30" fill="#8fb0f5">${esc(TITLE)}</text>
-<text x="80" y="150" font-family="Inter" font-weight="400" font-size="28" fill="#9ca3af">${esc(kicker)}</text>
+<rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="#ffffff"/>
+<rect x="0" y="0" width="${OG_WIDTH}" height="10" fill="#1f5f8b"/>
+<text x="90" y="112" font-family="Inter" font-weight="700" font-size="30" fill="#1f5f8b">${esc(TITLE)}</text>
+<text x="90" y="156" font-family="Inter" font-weight="400" font-size="28" fill="#67676c">${esc(kicker)}</text>
 ${titleText}
-<line x1="80" y1="508" x2="${OG_WIDTH - 80}" y2="508" stroke="#374151" stroke-width="2"/>
-<text x="80" y="560" font-family="Inter" font-weight="400" font-size="28" fill="#d1d5db">Free online textbook by ${esc(AUTHOR)}</text>
-<text x="${OG_WIDTH - 80}" y="560" text-anchor="end" font-family="Inter" font-weight="700" font-size="28" fill="#d1d5db">veermickey.com/textbook</text>
+<line x1="90" y1="500" x2="${OG_WIDTH - 90}" y2="500" stroke="#e2e2e3" stroke-width="2"/>
+<text x="90" y="556" font-family="Inter" font-weight="400" font-size="28" fill="#67676c">Free online textbook by ${esc(AUTHOR)}</text>
+<text x="${OG_WIDTH - 90}" y="556" text-anchor="end" font-family="Inter" font-weight="700" font-size="28" fill="#1f5f8b">veermickey.com/textbook</text>
 </svg>`
 }
 
@@ -104,7 +125,7 @@ export function cardPages(srcDir: string, pagePaths: string[] = []) {
     .flatMap((path) => {
       let src = ''
       try { src = readFileSync(join(srcDir, path + '.md'), 'utf8') } catch { return [] }
-      if (path === 'index') return [{ path, kicker: 'Math, algorithms, ML, LLMs, agents and system design', title: 'From the ground up, free to read' }]
+      if (path === 'index') return [{ path, kicker: 'Free to read, no sign-up', title: 'Math, algorithms, ML, LLMs, agents and system design, from the ground up' }]
       return [{ path, kicker: ['how-to-use', 'learn-with-ai'].includes(path) ? 'Introduction' : 'Study tools', title: frontTitle(src) ?? TITLE }]
     })
   return [...others, ...chapters]
@@ -189,8 +210,11 @@ const book = (withParts: boolean) => ({
     : {}),
 })
 
-function educationalLevel(dir: string) {
-  if (dir === 'coursework') return 'Graduate'
+function educationalLevel(dir: string, title: string) {
+  // Course pages: UT Dallas numbers CS 5000 and up as graduate courses.
+  const num = title.match(/^CS (\d)\d{3}/)?.[1]
+  if (dir === 'coursework' && num) return Number(num) >= 5 ? 'Graduate' : 'Undergraduate'
+  if (dir === 'coursework') return 'Undergraduate and graduate'
   if (['python', 'dsa', 'math', 'systems-and-theory', 'concurrency-networking', 'appendix'].includes(dir)) return 'Undergraduate'
   return 'Advanced undergraduate and graduate'
 }
@@ -222,8 +246,10 @@ export function practiceFaq(src: string) {
   const as = items(details[1])
   if (!qs || !as || !qs.length || qs.length !== as.length) return []
   const pairs = qs.map((q, i) => [stripMd(q), stripMd(as[i])])
-  // Skip pairs with math, HTML or code that would read badly as plain text.
-  return pairs.filter(([q, a]) => !/[$<>{}]|\\\(|```/.test(q + a) && q.length > 10 && a.length > 10)
+  // Skip pairs with math, HTML or code that would read badly as plain text, and questions that only make
+  // sense next to the chapter ("from this chapter", "the cell above") once quoted on their own.
+  const needsPage = /\bthis (chapter|book|page|section|code|function|snippet|example)\b|\bwhat does this\b|\b(code|example|table|figure|cell|diagram) (above|below)\b|\bin the gridworld\b/i
+  return pairs.filter(([q, a]) => !/[$<>{}]|\\\(|```/.test(q + a) && !needsPage.test(q) && q.length > 10 && a.length > 10)
 }
 
 interface LdInput {
@@ -284,7 +310,7 @@ export function jsonLd({ relativePath, title: fullTitle, description, lastUpdate
       isPartOf: { '@id': BOOK_ID },
       articleSection: partName,
       learningResourceType: 'Textbook chapter',
-      educationalLevel: educationalLevel(part.dir),
+      educationalLevel: educationalLevel(part.dir, chapter.title),
       teaches: chapter.topics ?? chapter.title,
       keywords: chapter.topics ?? chapter.title,
       ...(course

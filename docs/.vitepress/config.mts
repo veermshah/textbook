@@ -60,7 +60,7 @@ export default defineConfig({
       ['meta', { property: 'og:image', content: image }],
       ['meta', { property: 'og:image:width', content: String(OG_WIDTH) }],
       ['meta', { property: 'og:image:height', content: String(OG_HEIGHT) }],
-      ['meta', { property: 'og:image:alt', content: isHome ? TITLE : `${pageData.frontmatter.title ?? pageData.title}, a chapter of ${TITLE}` }],
+      ['meta', { property: 'og:image:alt', content: isHome ? TITLE : `${pageData.frontmatter.title ?? pageData.title}, from ${TITLE}` }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
