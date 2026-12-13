@@ -1,0 +1,143 @@
+/* Reading progress: checkmarks, counts, the Mark as done toggle and the home page panel. */
+
+/* Sidebar and home contents: a check after finished chapters, "n of m" after each part. */
+.VPSidebar a[data-done]::after,
+.book-toc a[data-done]::after {
+  content: '✓';
+  content: '✓' / 'done';
+  font-family: var(--book-font-sans);
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  margin-left: 6px;
+  flex: none;
+}
+.VPSidebar a[data-done] .text { color: var(--vp-c-text-2); }
+.VPSidebar a[data-done]:hover .text { color: var(--vp-c-brand-1); }
+.VPSidebar .text[data-progress]::after,
+.book-toc h3[data-progress]::after {
+  content: attr(data-progress);
+  font-family: var(--book-font-sans);
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.book-toc h3[data-progress]::after { font-size: 13px; }
+
+/* Mark as done, above the edit link and the previous / next links. */
+.progress-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 8px 0 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-family: var(--book-font-sans);
+}
+.progress-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.progress-button:hover { border-color: var(--vp-c-brand-1); }
+.progress-button.done { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+.progress-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--vp-c-text-3);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--vp-c-bg);
+}
+.progress-button.done .progress-box { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.progress-hint { font-size: 14px; color: var(--vp-c-text-2); }
+
+/* Continue, at the top of the home page. */
+.continue-reading { margin: 0 0 20px; font-family: var(--book-font-sans); }
+.continue-reading a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--vp-c-brand-1);
+  border-radius: 6px;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  font-size: 15px;
+  transition: border-color 0.2s;
+}
+.continue-reading a:hover { border-color: var(--vp-c-brand-1); }
+.continue-label { font-weight: 700; color: var(--vp-c-brand-1); }
+.continue-title { font-weight: 600; overflow-wrap: anywhere; }
+.continue-section { color: var(--vp-c-text-2); overflow-wrap: anywhere; }
+
+/* Your progress, at the end of the home page. */
+.progress-panel { margin-top: 48px; font-family: var(--book-font-sans); font-size: 15px; }
+.vp-doc.progress-panel h2 { margin-top: 0; }
+.progress-overall { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.progress-overall .progress-bar { flex: 1 1 160px; }
+.progress-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vp-c-default-soft);
+  overflow: hidden;
+}
+.progress-bar > span { display: block; height: 100%; background: var(--vp-c-brand-1); border-radius: 2px; }
+.vp-doc ul.progress-parts { list-style: none; padding: 0; margin: 12px 0 16px; }
+.vp-doc .progress-parts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 6px 0;
+  line-height: 1.4;
+}
+.progress-parts a { overflow-wrap: anywhere; }
+.progress-count { color: var(--vp-c-text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.progress-parts .progress-bar { grid-column: 1 / -1; }
+.vp-doc .progress-note { font-size: 14px; color: var(--vp-c-text-2); line-height: 1.5; }
+.progress-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.progress-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.progress-action {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.progress-action:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.progress-action.danger { border-color: var(--vp-c-red-1); color: var(--vp-c-red-1); }
+.progress-action.danger:hover { background: var(--vp-c-red-soft); }
+.progress-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.vp-doc .progress-status { min-height: 1.5em; font-size: 14px; color: var(--vp-c-text-2); margin: 8px 0 0; }
+
+.progress-button:focus-visible,
+.progress-action:focus-visible,
+.continue-reading a:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
