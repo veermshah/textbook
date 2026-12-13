@@ -1,19 +1,15 @@
 import { defineConfig } from 'vitepress'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parts, partLabel } from './chapters'
 import { writeLlmsFiles } from './llms'
+import { ORIGIN, BASE, TITLE, DESCRIPTION, pageUrl, jsonLd, ogImageUrl, writeOgImages, OG_WIDTH, OG_HEIGHT } from './seo'
 
 // The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
-const ORIGIN = 'https://www.veermickey.com'
-const BASE = '/textbook/'
-const TITLE = "Veer's Field Guide to CS, ML and AI"
-const DESCRIPTION =
-  'A free online textbook by Veer Mickey Shah: math, algorithms, ML, LLMs, agents and system design, from the ground up.'
+// Site constants, JSON-LD and social cards live in seo.ts.
 
 const label = (title: string, status: string) =>
   status === 'complete' ? title : `${title} (${status === 'draft' ? 'Draft' : 'Outline'})`
-
-const pageUrl = (relativePath: string) =>
-  (ORIGIN + BASE + relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')).replace(/\/$/, '')
 
 export default defineConfig({
   lang: 'en-US',
@@ -23,30 +19,61 @@ export default defineConfig({
   base: BASE,
   outDir: '../dist/textbook',
   cleanUrls: true,
-  lastUpdated: false,
+  // Git commit dates: shown on each page, used for dateModified in JSON-LD and lastmod in the sitemap.
+  lastUpdated: true,
   markdown: { math: true, languageAlias: { 'python-norun': 'python' }, theme: { light: 'github-light', dark: 'github-dark' } },
-  sitemap: { hostname: ORIGIN + BASE },
+  sitemap: {
+    hostname: ORIGIN + BASE,
+    // Match the canonical URL of the home page (no trailing slash; Vercel redirects /textbook/ to /textbook).
+    transformItems: (items) => items.map((item) => (item.url === '' || item.url === '/' ? { ...item, url: ORIGIN + BASE.replace(/\/$/, '') } : item)),
+  },
   head: [
     ['meta', { name: 'author', content: 'Veer Mickey Shah' }],
     ['meta', { property: 'og:site_name', content: TITLE }],
-    ['meta', { name: 'twitter:card', content: 'summary' }],
     ['link', { rel: 'icon', href: BASE + 'favicon.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: BASE + 'llms.txt', title: 'llms.txt' }],
   ],
-  buildEnd(siteConfig) {
+  async buildEnd(siteConfig) {
     writeLlmsFiles(siteConfig.srcDir, siteConfig.outDir, ORIGIN, BASE, TITLE, DESCRIPTION)
+    const cards = await writeOgImages(siteConfig.srcDir, siteConfig.outDir, siteConfig.pages)
+    console.log(`  wrote ${cards} social card images`)
   },
-  transformPageData(pageData) {
+  transformPageData(pageData, { siteConfig }) {
     if (pageData.isNotFound) return
+    // seoTitle (optional frontmatter) is the <title> and og:title when the chapter title alone is too vague to search for.
+    // It does not change the page heading, the sidebar or the slug.
+    if (pageData.frontmatter.seoTitle) pageData.title = pageData.frontmatter.seoTitle
     const url = pageUrl(pageData.relativePath)
-    const title = pageData.relativePath === 'index.md' ? TITLE : `${pageData.title} | Veer's Field Guide`
+    const path = pageData.relativePath.replace(/\.md$/, '')
+    const isHome = pageData.relativePath === 'index.md'
+    const title = isHome ? pageData.title : `${pageData.title} | Veer's Field Guide`
+    const description = pageData.description || DESCRIPTION
+    const file = join(siteConfig.srcDir, pageData.relativePath)
+    const image = ogImageUrl(path)
     pageData.frontmatter.head ??= []
     pageData.frontmatter.head.push(
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:title', content: title }],
-      ['meta', { property: 'og:description', content: pageData.description || DESCRIPTION }],
-      ['meta', { property: 'og:type', content: pageData.relativePath === 'index.md' ? 'website' : 'article' }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
+      ['meta', { property: 'og:image', content: image }],
+      ['meta', { property: 'og:image:width', content: String(OG_WIDTH) }],
+      ['meta', { property: 'og:image:height', content: String(OG_HEIGHT) }],
+      ['meta', { property: 'og:image:alt', content: isHome ? TITLE : `${pageData.frontmatter.title ?? pageData.title}, a chapter of ${TITLE}` }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+      ['meta', { name: 'twitter:image', content: image }],
+      ...(pageData.lastUpdated ? [['meta', { property: 'article:modified_time', content: new Date(pageData.lastUpdated).toISOString() }] as any] : []),
+      ['script', { type: 'application/ld+json' }, jsonLd({
+        relativePath: pageData.relativePath,
+        title,
+        description,
+        lastUpdated: pageData.lastUpdated,
+        file,
+        src: readFileSync(file, 'utf8'),
+      })],
     )
   },
   themeConfig: {

@@ -11,6 +11,7 @@
     "test:code": "python3 scripts/run_code.py"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "markdown-it-mathjax3": "4.3.2",
     "vitepress": "1.6.4"
   }

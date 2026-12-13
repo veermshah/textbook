@@ -6,7 +6,7 @@ import { parts, partLabel } from '../chapters'
 <template>
   <div class="book-toc">
     <section v-for="(p, i) in parts" :key="p.dir">
-      <h3>{{ partLabel(p, i) }}</h3>
+      <h3 :id="p.dir">{{ partLabel(p, i) }}</h3>
       <p class="blurb">{{ p.blurb }}</p>
       <ol>
         <li v-for="c in p.chapters" :key="c.slug">
