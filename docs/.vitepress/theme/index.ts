@@ -27,6 +27,8 @@ export default {
     app.component('Changelog', defineAsyncComponent(() => import('./Changelog.vue')))
     app.component('PartDownloads', defineAsyncComponent(() => import('./PartDownloads.vue')))
     app.component('PrereqMap', defineAsyncComponent(() => import('./PrereqMap.vue')))
+    app.component('Sources', defineAsyncComponent(() => import('./Sources.vue')))
+    app.component('ProgressPanel', defineAsyncComponent(() => import('./ProgressPanel.vue')))
     app.component('ReviewMissed', defineAsyncComponent(() => import('./ReviewMissed.vue')))
   },
 }

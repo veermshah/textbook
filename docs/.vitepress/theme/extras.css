@@ -151,3 +151,12 @@
 
 /* ---------- Last reviewed ---------- */
 .vp-doc .chapter-meta .chapter-meta-stale { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--vp-c-warning-1); background: var(--vp-c-warning-soft); color: var(--vp-c-text-1); font-size: 13.5px; }
+
+/* ---------- Home page progress line, and the Sources page ---------- */
+.vp-doc .progress-summary { margin: 8px 0 28px; font-family: var(--book-font-sans); font-size: 15px; color: var(--vp-c-text-2); }
+.progress-summary strong { color: var(--vp-c-text-1); font-variant-numeric: tabular-nums; }
+.vp-doc .sources h3 { margin: 22px 0 6px; font-size: 17px; }
+.vp-doc .sources ul { margin: 6px 0; }
+.vp-doc .sources li { margin-top: 4px; overflow-wrap: anywhere; }
+.vp-doc .sources-cited { margin: 6px 0 0; font-family: var(--book-font-sans); font-size: 13.5px; line-height: 1.6; color: var(--vp-c-text-2); overflow-wrap: anywhere; }
+.sources-host { color: var(--vp-c-text-3); }
