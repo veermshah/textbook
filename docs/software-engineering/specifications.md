@@ -1,6 +1,7 @@
 ---
 title: "Writing specifications"
 description: "How to turn intent into a specification precise enough for a person or an agent to implement and check: examples, properties, types and contracts."
+reviewed: "2026-12-12"
 ---
 
 # Writing specifications

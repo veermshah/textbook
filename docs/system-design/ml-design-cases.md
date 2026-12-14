@@ -2,6 +2,7 @@
 title: "ML system design cases"
 description: "Five end-to-end ML designs: search ranking, ads click prediction, fraud detection, content moderation and a production RAG assistant."
 seoTitle: "ML system design examples: search, ads, fraud, RAG"
+reviewed: "2026-12-13"
 ---
 
 # ML system design cases

@@ -2,6 +2,7 @@
 title: "Prefill, decode and the KV cache"
 description: "The life of an LLM request, why prefill is compute bound and decode is memory-bandwidth bound, and how to size the KV cache per token."
 seoTitle: "Prefill, decode and the KV cache explained"
+reviewed: "2026-12-12"
 ---
 
 # Prefill, decode and the KV cache

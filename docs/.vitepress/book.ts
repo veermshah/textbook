@@ -22,6 +22,8 @@ export interface ChapterInfo {
   next: string | null
   headings: Heading[]
   questions: QA[]
+  /** Day the chapter was last checked against current sources (frontmatter `reviewed`), if it tracks one. */
+  reviewed: string | null
   src: string
 }
 export interface Book { chapters: Map<string, ChapterInfo>; order: string[]; words: number; minutes: number }
@@ -132,6 +134,7 @@ export function loadBook(srcDir: string, fresh = false): Book {
         next: nextChapter ? `${p.dir}/${nextChapter.slug}` : null,
         headings: headingsOf(body),
         questions: questionsOf(body),
+        reviewed: src.match(/^reviewed:\s*"?(\d{4}-\d{2}-\d{2})"?\s*$/m)?.[1] ?? null,
         src: body,
       })
       order.push(path)
@@ -169,6 +172,7 @@ export function pageMeta(book: Book, path: string) {
   return {
     words: c.words,
     minutes: c.minutes,
+    reviewed: c.reviewed,
     prereqs: c.prereqs.slice(0, 5).map(link),
     next: c.next ? link(c.next) : null,
     leadsTo: leadsTo.map(link),
@@ -315,4 +319,46 @@ export function writeFeed(changes: Change[], outDir: string, title: string, desc
   })
   const feed = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>${xml(title)}: what's new</title>\n  <link>${url('changelog')}</link>\n  <atom:link href="${url('feed.xml')}" rel="self" type="application/rss+xml" />\n  <description>${xml(description)}</description>\n  <language>en-us</language>\n${items.join('\n')}\n</channel>\n</rss>\n`
   writeFileSync(join(outDir, 'feed.xml'), feed)
+}
+
+// ---------- Prerequisite map ----------
+export interface MapPart {
+  id: string
+  title: string
+  /** Chapters in book order. depth = length of the longest chain of in-part prerequisites above it. */
+  nodes: { path: string; title: string; depth: number }[]
+  /** [prerequisite, dependent] as indexes into nodes. */
+  edges: [number, number][]
+  /** Prerequisites that live in another part. */
+  outside: { path: string; title: string; needs: { path: string; title: string }[] }[]
+  /** Chapters (other than the part's first) whose "Where this fits" links no earlier chapter at all. */
+  unanchored: { path: string; title: string }[]
+}
+
+export function prereqMap(book: Book): MapPart[] {
+  const out: MapPart[] = []
+  parts.forEach((p, i) => {
+    const paths = p.chapters.map((c) => `${p.dir}/${c.slug}`).filter((x) => book.chapters.has(x))
+    if (!paths.length) return
+    const index = new Map(paths.map((x, j) => [x, j]))
+    const depth = new Map<string, number>()
+    const edges: [number, number][] = []
+    const outside: MapPart['outside'] = []
+    const unanchored: MapPart['unanchored'] = []
+    paths.forEach((path, j) => {
+      const c = book.chapters.get(path)!
+      const inside = c.prereqs.filter((x) => index.has(x))
+      depth.set(path, inside.length ? 1 + Math.max(...inside.map((x) => depth.get(x) ?? 0)) : 0)
+      for (const x of inside) edges.push([index.get(x)!, j])
+      const needs = c.prereqs.filter((x) => !index.has(x)).map((x) => ({ path: x, title: book.chapters.get(x)!.title }))
+      if (needs.length) outside.push({ path, title: c.title, needs })
+      if (j > 0 && !c.prereqs.length) unanchored.push({ path, title: c.title })
+    })
+    out.push({
+      id: p.id ?? p.dir, title: partLabel(p, i),
+      nodes: paths.map((path) => ({ path, title: book.chapters.get(path)!.title, depth: depth.get(path)! })),
+      edges, outside, unanchored,
+    })
+  })
+  return out
 }

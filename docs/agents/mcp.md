@@ -2,6 +2,7 @@
 title: "The Model Context Protocol"
 description: "What MCP is and why it exists: hosts, clients and servers, JSON-RPC messages, tools, resources and prompts, transports, authorization and security."
 seoTitle: "The Model Context Protocol (MCP) explained"
+reviewed: "2026-12-12"
 ---
 
 # The Model Context Protocol

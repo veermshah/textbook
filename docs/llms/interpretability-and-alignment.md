@@ -1,6 +1,7 @@
 ---
 title: "Interpretability and alignment"
 description: "Looking inside language models (probes, attribution, the residual stream, superposition, sparse autoencoders, circuits) and making them do what we intend."
+reviewed: "2026-12-13"
 ---
 
 # Interpretability and alignment

@@ -1,6 +1,7 @@
 ---
 title: "Serving frameworks"
 description: "What vLLM, SGLang, TGI, TensorRT-LLM and llama.cpp are each designed for, how to choose between them, and how to observe and debug an LLM service."
+reviewed: "2026-12-12"
 ---
 
 # Serving frameworks

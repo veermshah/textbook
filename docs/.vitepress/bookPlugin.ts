@@ -2,14 +2,15 @@
 //   virtual:book-previews   title, description and headings of every chapter, for link hover cards
 //   virtual:book-glossary   defined terms with their sentence rendered to HTML
 //   virtual:book-changelog  commits that added or changed chapters
+//   virtual:book-map        each part's chapters with the prerequisite links between them
 // Each is imported lazily by the one component that needs it, so none of it is in the main bundle.
 import type { Plugin } from 'vite'
 import type MarkdownIt from 'markdown-it'
 import { createMarkdownRenderer } from 'vitepress'
-import { loadBook, glossary, changelog } from './book'
+import { loadBook, glossary, changelog, prereqMap } from './book'
 import { katexPlugin } from './math'
 
-const IDS = ['virtual:book-previews', 'virtual:book-glossary', 'virtual:book-changelog']
+const IDS = ['virtual:book-previews', 'virtual:book-glossary', 'virtual:book-changelog', 'virtual:book-map']
 
 export function bookPlugin(srcDir: string): Plugin {
   return {
@@ -35,6 +36,7 @@ export function bookPlugin(srcDir: string): Plugin {
         }))
         return `export default ${JSON.stringify(terms)}`
       }
+      if (id.endsWith('map')) return `export default ${JSON.stringify(prereqMap(book))}`
       return `export default ${JSON.stringify(changelog(book, srcDir))}`
     },
   }

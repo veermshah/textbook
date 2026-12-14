@@ -1,6 +1,7 @@
 ---
 title: "Tensor and pipeline parallelism"
 description: "How a linear layer and a transformer block are split across GPUs, how pipeline stages are scheduled with micro-batches, and where bubbles come from."
+reviewed: "2026-12-12"
 ---
 
 # Tensor and pipeline parallelism

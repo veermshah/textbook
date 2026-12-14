@@ -1,6 +1,7 @@
 ---
 title: "Tokenization, pretraining and scaling"
 description: "How text becomes tokens with BPE, how next-token prediction trains a language model, and what the scaling-law papers say about parameters, data and compute."
+reviewed: "2026-12-12"
 ---
 
 # Tokenization, pretraining and scaling

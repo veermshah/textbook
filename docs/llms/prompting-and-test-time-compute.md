@@ -2,6 +2,7 @@
 title: "Prompting, reasoning and test-time compute"
 description: "How prompts steer a fixed model, why in-context learning and chain of thought work, and how voting, verifiers and search trade compute for accuracy."
 seoTitle: "Prompting, chain of thought and test-time compute explained"
+reviewed: "2026-12-13"
 ---
 
 # Prompting, reasoning and test-time compute

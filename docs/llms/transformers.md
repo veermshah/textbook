@@ -1,6 +1,7 @@
 ---
 title: "Transformers in detail"
 description: "The decoder-only transformer from the ground up: embeddings, positional encodings and RoPE, self-attention, multi-head attention, MLPs, residuals, layer norm."
+reviewed: "2026-12-12"
 ---
 
 # Transformers in detail

@@ -2,6 +2,7 @@
 title: "Inference"
 description: "How LLMs generate text and how it is made fast: sampling, the KV cache, batching, quantization and speculative decoding with draft models and EAGLE heads."
 seoTitle: "LLM inference explained: sampling, KV cache, quantization"
+reviewed: "2026-12-12"
 ---
 
 # Inference

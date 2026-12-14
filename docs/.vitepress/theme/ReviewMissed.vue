@@ -1,15 +1,17 @@
 <script setup lang="ts">
-// "Review what I missed": every practice question marked Missed in this browser, pulled live from
-// its chapter page so the wording is always current. Nothing is sent anywhere.
-import { onMounted, ref, watch } from 'vue'
+// Daily review: every practice question whose due day has arrived, pulled live from its chapter page
+// so the wording is always current. Answering moves the question along the schedule in practice.ts.
+// Nothing is sent anywhere.
+import { computed, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { practice, initPractice, missed, toggleMark, clearPractice } from './practice'
+import { practice, initPractice, due, answer, forget, outlook, getCard, LADDER } from './practice'
 import { chapterTitles } from './progress'
 
 interface Item { n: number; question: string; answer: string }
 interface Group { path: string; title: string; items: Item[]; failed?: boolean }
 const groups = ref<Group[]>([])
 const loading = ref(true)
+const doneToday = ref(0)
 const cache = new Map<string, Document>()
 
 async function pageOf(path: string) {
@@ -33,7 +35,7 @@ function numberedItems(start: Element | null, stop: (el: Element) => boolean) {
 
 async function load() {
   const out: Group[] = []
-  for (const { path, numbers } of missed()) {
+  for (const { path, numbers } of due()) {
     const title = chapterTitles.get(path) ?? path
     try {
       const doc = await pageOf(path)
@@ -50,15 +52,34 @@ async function load() {
   loading.value = false
 }
 
+const ahead = computed(() => (practice.loaded ? outlook() : { total: 0, tomorrow: 0, week: 0, later: 0 }))
+const dueNow = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0))
+/** "Comes back in 7 days" for the Got it button, so the reader sees what the choice does. */
+function nextGap(path: string, n: number) {
+  const card = getCard(path, n)
+  const days = LADDER[card ? Math.min(card.s + 1, LADDER.length - 1) : 2]
+  return days === 1 ? 'tomorrow' : `in ${days} days`
+}
+function mark(path: string, n: number, m: 'r' | 'w') {
+  answer(path, n, m)
+  doneToday.value++
+}
+
 onMounted(() => { initPractice(); load() })
 watch(() => practice.marks, load)
-const reset = () => { if (window.confirm('Clear every practice mark saved in this browser?')) clearPractice() }
 </script>
 
 <template>
   <div class="review">
-    <p v-if="loading">Loading your missed questions...</p>
-    <p v-else-if="!groups.length">Nothing to review yet. Mark a practice question as "Missed" at the end of any chapter and it will show up here.</p>
+    <p v-if="loading">Loading today's questions...</p>
+    <template v-else>
+      <p class="review-summary">
+        <strong>{{ dueNow }}</strong> due today<template v-if="doneToday">, {{ doneToday }} answered this visit</template>.
+        <template v-if="ahead.total">Coming up: {{ ahead.tomorrow }} tomorrow, {{ ahead.week }} more this week, {{ ahead.later }} later. {{ ahead.total }} questions tracked in all.</template>
+      </p>
+      <p v-if="!ahead.total">Nothing is being tracked yet. At the end of any chapter, mark each practice question "Got it" or "Missed" and it will be scheduled here.</p>
+      <p v-else-if="!dueNow">You are done for today. Come back tomorrow, or read a new chapter and mark its questions.</p>
+    </template>
     <section v-for="g in groups" :key="g.path">
       <h2><a :href="withBase('/' + g.path) + '#practice-questions'">{{ g.title }}</a></h2>
       <p v-if="g.failed">Could not load this chapter. Open it from the link above.</p>
@@ -69,11 +90,11 @@ const reset = () => { if (window.confirm('Clear every practice mark saved in thi
           <div v-html="item.answer" />
         </details>
         <p class="pq-marks review-actions">
-          <button type="button" @click="toggleMark(g.path, item.n, 'r')">Got it now</button>
-          <button type="button" @click="toggleMark(g.path, item.n, 'w')">Remove</button>
+          <button type="button" data-mark="r" :title="'Asks again ' + nextGap(g.path, item.n)" @click="mark(g.path, item.n, 'r')">Got it ({{ nextGap(g.path, item.n) }})</button>
+          <button type="button" data-mark="w" title="Asks again tomorrow" @click="mark(g.path, item.n, 'w')">Missed (tomorrow)</button>
+          <button type="button" class="review-forget" title="Stop tracking this question" @click="forget(g.path, item.n)">Stop tracking</button>
         </p>
       </div>
     </section>
-    <p v-if="groups.length" class="review-reset"><button type="button" @click="reset">Clear all practice marks</button></p>
   </div>
 </template>

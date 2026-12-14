@@ -1,6 +1,7 @@
 ---
 title: "Representation learning and distillation"
 description: "How networks learn reusable features without labels: InfoNCE and SimCLR, BYOL and DINO, masked autoencoders, linear probing, and knowledge distillation."
+reviewed: "2026-12-13"
 ---
 
 # Representation learning and distillation

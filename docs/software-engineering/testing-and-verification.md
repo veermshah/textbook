@@ -1,6 +1,7 @@
 ---
 title: "Testing strategy and verification"
 description: "Which tests to write at which level, test doubles, property-based and differential testing, fuzzing, and how to verify code you did not write."
+reviewed: "2026-12-12"
 ---
 
 # Testing strategy and verification

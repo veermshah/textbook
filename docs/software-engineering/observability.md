@@ -1,6 +1,7 @@
 ---
 title: "Observability and operations"
 description: "How to see inside running software: structured logs, metrics, traces, SLOs and error budgets, burn-rate alerts, dashboards, incident response and postmortems."
+reviewed: "2026-12-13"
 ---
 
 # Observability and operations

@@ -1,6 +1,7 @@
 ---
 title: "Quantization methods"
 description: "How LLM quantization works: integer and FP8 grids, weight-only versus weight-and-activation schemes, GPTQ and AWQ, and what each choice buys at serving time."
+reviewed: "2026-12-12"
 ---
 
 # Quantization methods

@@ -1,6 +1,7 @@
 ---
 title: "Speculative decoding in practice"
 description: "Draft-then-verify decoding: the acceptance rule and why it is exact, acceptance-rate and speedup math, Medusa and EAGLE style heads, and when it stops helping."
+reviewed: "2026-12-12"
 ---
 
 # Speculative decoding in practice

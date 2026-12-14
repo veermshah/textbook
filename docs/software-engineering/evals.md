@@ -1,6 +1,7 @@
 ---
 title: "Evals for AI systems"
 description: "How to build evaluation sets, graders and regression suites for AI features and agents, and how to read the results through statistical noise."
+reviewed: "2026-12-12"
 ---
 
 # Evals for AI systems

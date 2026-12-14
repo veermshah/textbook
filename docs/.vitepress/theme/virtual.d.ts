@@ -10,3 +10,8 @@ declare module 'virtual:book-changelog' {
   const changes: { hash: string; date: string; subject: string; added: { path: string; title: string }[]; changed: number }[]
   export default changes
 }
+declare module 'virtual:book-map' {
+  type Ref = { path: string; title: string }
+  const parts: { id: string; title: string; nodes: (Ref & { depth: number })[]; edges: [number, number][]; outside: (Ref & { needs: Ref[] })[]; unanchored: Ref[] }[]
+  export default parts
+}

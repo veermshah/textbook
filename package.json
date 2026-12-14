@@ -11,7 +11,9 @@
     "test:code": "python3 scripts/run_code.py",
     "check:math": "node --experimental-strip-types --no-warnings scripts/check_math.ts",
     "check:anchors": "python3 scripts/check_anchors.py",
-    "build:offline": "node scripts/build_offline.mjs"
+    "build:offline": "node scripts/build_offline.mjs",
+    "check:leetcode": "python3 scripts/update_lc_index.py --check",
+    "report:maintenance": "python3 scripts/maintenance_report.py"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

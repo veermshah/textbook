@@ -1,6 +1,7 @@
 ---
 title: "Security fundamentals"
 description: "Threat modeling, authentication and authorization, password hashing, sessions and tokens, OAuth and OIDC, cryptography, TLS, OWASP basics and supply chain."
+reviewed: "2026-12-13"
 ---
 
 # Security fundamentals

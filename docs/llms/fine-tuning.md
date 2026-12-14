@@ -2,6 +2,7 @@
 title: "Fine-tuning"
 description: "How a pretrained language model is adapted: supervised fine-tuning, RLHF, DPO and parameter-efficient methods like LoRA and QLoRA, with the math and trade-offs."
 seoTitle: "Fine-tuning LLMs: SFT, RLHF, DPO and LoRA explained"
+reviewed: "2026-12-12"
 ---
 
 # Fine-tuning

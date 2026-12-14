@@ -2,6 +2,7 @@
 title: "Pretraining data"
 description: "How web-scale pretraining corpora are built: crawling, extraction, language ID, quality filters, deduplication with MinHash, mixtures and contamination checks."
 seoTitle: "Pretraining data for LLMs: filtering, dedup, mixtures"
+reviewed: "2026-12-13"
 ---
 
 # Pretraining data

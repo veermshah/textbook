@@ -1,6 +1,7 @@
 ---
 title: "Parallelism strategies"
 description: "Why training is distributed, how data, tensor, pipeline and expert parallelism split the work, what each communicates, and how they combine into 3D parallelism."
+reviewed: "2026-12-12"
 ---
 
 # Parallelism strategies

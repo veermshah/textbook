@@ -114,7 +114,7 @@ export default defineConfig({
     ],
     sidebar: [
       { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }, { text: 'Learn with AI', link: '/learn-with-ai' }] },
-      { text: 'Reference', collapsed: false, items: [{ text: 'Glossary', link: '/glossary' }, { text: 'Notation', link: '/notation' }, { text: 'Review missed questions', link: '/review' }, { text: 'Downloads', link: '/downloads' }, { text: "What's new", link: '/changelog' }] },
+      { text: 'Reference', collapsed: false, items: [{ text: 'Glossary', link: '/glossary' }, { text: 'Notation', link: '/notation' }, { text: 'Daily review', link: '/review' }, { text: 'Prerequisite map', link: '/map' }, { text: 'Downloads', link: '/downloads' }, { text: "What's new", link: '/changelog' }] },
       ...parts.map((p, i) => ({
         text: partLabel(p, i),
         collapsed: i > 2,
