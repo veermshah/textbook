@@ -214,9 +214,9 @@ Time $O(n)$.
 
 ### Meeting rooms: how many overlap at once?
 
-[252. Meeting Rooms](https://leetcode.com/problems/meeting-rooms/) asks whether one person can attend every meeting: sort by start and check that each meeting starts no earlier than the previous one ends.
+The simplest version asks whether one person can attend every meeting: sort by start and check that each meeting starts no earlier than the previous one ends.
 
-[253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/) asks for the minimum number of rooms. The answer is the largest number of meetings in progress at the same moment. Fewer rooms cannot work, since at that moment each of those meetings needs its own room. And that many rooms is enough, which the greedy below demonstrates: it only opens a new room when every existing room is busy at that instant.
+The harder version asks for the minimum number of rooms. The answer is the largest number of meetings in progress at the same moment. Fewer rooms cannot work, since at that moment each of those meetings needs its own room. And that many rooms is enough, which the greedy below demonstrates: it only opens a new room when every existing room is busy at that instant.
 
 Process meetings by start time, and keep the end times of the rooms in use in a min-heap. The room that frees up soonest is at the top. If it is free by the time the next meeting starts, reuse it. Otherwise open a new room.
 
@@ -381,8 +381,6 @@ Intervals:
 - [57. Insert Interval](https://leetcode.com/problems/insert-interval/)
 - [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)
 - [452. Minimum Number of Arrows to Burst Balloons](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/)
-- [252. Meeting Rooms](https://leetcode.com/problems/meeting-rooms/) (premium)
-- [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/) (premium)
 
 Greedy:
 

@@ -1,15 +1,15 @@
 ---
 title: "Problems to know by heart"
-description: "A curated list of 176 LeetCode problems grouped by pattern, each with its key idea and complexity, and a top-priority subset of 59."
+description: "A curated list of 169 LeetCode problems grouped by pattern, each with its key idea and complexity, and a top-priority subset of 58."
 ---
 
 # Problems to know by heart
 
-A curated list of 176 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
+A curated list of 169 LeetCode practice problems, organized by technique (hashing, two pointers, graphs, dynamic programming and more), with a short top-priority subset to learn first.
 
 ## Where this fits
 
-The other chapters in this part teach techniques. This one is the practice list that goes with them: 176 problems, grouped by the pattern that solves them, each with a link, its difficulty, the one idea that unlocks it and the complexity of the standard solution. It draws on three well-known public lists, the Blind 75, the Grind 75 and the NeetCode 150, which overlap heavily. A few problems were added because other chapters of this book work through them in detail.
+The other chapters in this part teach techniques. This one is the practice list that goes with them: 169 problems, grouped by the pattern that solves them, each with a link, its difficulty, the one idea that unlocks it and the complexity of the standard solution. It draws on three well-known public lists, the Blind 75, the Grind 75 and the NeetCode 150, which overlap heavily. A few problems were added because other chapters of this book work through them in detail.
 
 "By heart" does not mean memorizing code. It means that for each problem you can say, without looking, **which pattern it is, why that pattern applies, and what the key step is**. If you can do that, you can rebuild the code, and you can recognize the same idea when it turns up in a problem you have never seen. That is the real purpose of the list: a small number of ideas cover a very large number of problems.
 
@@ -18,12 +18,12 @@ The problem statements are not reproduced here. Follow each link to read the pro
 ## How to use this list
 
 1. **Learn the technique first.** Each section links to its chapter. Read that before attempting the problems.
-2. **Start with the top-priority problems.** The 59 rows marked ★ cover every pattern at least once. Do those across all sections before filling in the rest.
+2. **Start with the top-priority problems.** The 58 rows marked ★ cover every pattern at least once. Do those across all sections before filling in the rest.
 3. **Attempt before reading the key idea.** Give a problem 20 to 30 minutes. The key idea column is a hint and a memory aid, not a solution. Cover it on the first attempt.
 4. **Explain it afterward.** Say out loud why the approach is correct and what it costs. If you cannot, you have not finished the problem.
 5. **Come back.** Redo a problem after a few days, then after a couple of weeks. A problem you can re-solve cold a month later is one you know. Re-solving from memory teaches more than rereading a solution.
 
-In the tables, **E**, **M** and **H** are LeetCode's Easy, Medium and Hard ratings. Complexity is written as time / space for the standard solution, with $n$ the input size unless the row says otherwise. "(premium)" marks problems that need a LeetCode subscription. For those, the key idea is still worth knowing, and free equivalents are easy to find by searching for the title.
+In the tables, **E**, **M** and **H** are LeetCode's Easy, Medium and Hard ratings. Complexity is written as time / space for the standard solution, with $n$ the input size unless the row says otherwise. Every problem listed is free to open; none needs a LeetCode subscription.
 
 ## Arrays and hashing
 
@@ -39,7 +39,6 @@ Chapters: [Arrays, strings and hashing](./arrays-and-hashing) and [Prefix sums](
 | ★ [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) | M | Answer at i = product of everything left times everything right, two passes | $O(n)$ / $O(1)$ extra |
 | ★ [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) | M | Put all in a set; only start counting from x when x - 1 is absent | $O(n)$ / $O(n)$ |
 | [36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/) | M | One set per row, column and box | $O(1)$ for a 9 by 9 board |
-| [271. Encode and Decode Strings](https://leetcode.com/problems/encode-and-decode-strings/) (premium) | M | Length prefix plus a delimiter, so any character is safe | $O(n)$ / $O(n)$ |
 | [169. Majority Element](https://leetcode.com/problems/majority-element/) | E | Boyer-Moore vote: a counter that the majority always wins | $O(n)$ / $O(1)$ |
 | ★ [560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) | M | Prefix sums in a dict: count earlier prefixes equal to prefix - k | $O(n)$ / $O(n)$ |
 | [75. Sort Colors](https://leetcode.com/problems/sort-colors/) | M | Dutch national flag: three pointers partition into three regions | $O(n)$ / $O(1)$ |
@@ -199,19 +198,15 @@ Chapters: [Graphs: BFS, DFS and grids](./graph-traversal) and [Graphs: shortest 
 | [542. 01 Matrix](https://leetcode.com/problems/01-matrix/) | M | Multi-source BFS from every zero | $O(mn)$ / $O(mn)$ |
 | [417. Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/) | M | Search inward from each ocean's border; intersect the two reachable sets | $O(mn)$ / $O(mn)$ |
 | [130. Surrounded Regions](https://leetcode.com/problems/surrounded-regions/) | M | Mark regions connected to the border; flip everything else | $O(mn)$ / $O(mn)$ |
-| [286. Walls and Gates](https://leetcode.com/problems/walls-and-gates/) (premium) | M | Multi-source BFS from all gates | $O(mn)$ / $O(mn)$ |
 | ★ [207. Course Schedule](https://leetcode.com/problems/course-schedule/) | M | Topological sort; a cycle means it cannot be finished | $O(V + E)$ / $O(V + E)$ |
 | [210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/) | M | Kahn's algorithm, output the order | $O(V + E)$ / $O(V + E)$ |
 | [684. Redundant Connection](https://leetcode.com/problems/redundant-connection/) | M | Union-find: the first edge whose ends are already connected | $O(n \, \alpha(n))$ / $O(n)$ |
-| [323. Number of Connected Components in an Undirected Graph](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/) (premium) | M | Union-find or a traversal from each unvisited vertex | $O(V + E)$ / $O(V)$ |
-| [261. Graph Valid Tree](https://leetcode.com/problems/graph-valid-tree/) (premium) | M | A tree has exactly n - 1 edges and is connected | $O(V + E)$ / $O(V)$ |
 | [721. Accounts Merge](https://leetcode.com/problems/accounts-merge/) | M | Union accounts that share an email, then group | $O(n \log n)$ / $O(n)$ |
 | [127. Word Ladder](https://leetcode.com/problems/word-ladder/) | H | BFS over words; neighbors through wildcard patterns | $O(n L^2)$ / $O(n L^2)$ |
 | ★ [743. Network Delay Time](https://leetcode.com/problems/network-delay-time/) | M | Dijkstra from the source; the answer is the largest distance | $O(E \log V)$ / $O(V + E)$ |
 | [787. Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/) | M | Bellman-Ford limited to k + 1 rounds | $O(k E)$ / $O(V)$ |
 | [1584. Min Cost to Connect All Points](https://leetcode.com/problems/min-cost-to-connect-all-points/) | M | Minimum spanning tree with Prim or Kruskal | $O(n^2 \log n)$ / $O(n^2)$ |
 | [778. Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/) | H | Dijkstra where a path costs its highest cell | $O(n^2 \log n)$ / $O(n^2)$ |
-| [269. Alien Dictionary](https://leetcode.com/problems/alien-dictionary/) (premium) | H | Adjacent words give letter-order edges; topological sort | $O(\text{total letters})$ |
 | [332. Reconstruct Itinerary](https://leetcode.com/problems/reconstruct-itinerary/) | H | Hierholzer: DFS that uses up edges, appending in postorder | $O(E \log E)$ / $O(E)$ |
 
 ## Dynamic programming: one dimension
@@ -276,8 +271,6 @@ Chapter: [Greedy algorithms and intervals](./greedy-and-intervals). Sort first (
 | ★ [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) | M | Sort by start; extend the last interval or begin a new one | $O(n \log n)$ / $O(n)$ |
 | [57. Insert Interval](https://leetcode.com/problems/insert-interval/) | M | Copy those before, merge those overlapping, copy those after | $O(n)$ / $O(n)$ |
 | ★ [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) | M | Keep the most: sort by end, take every compatible interval | $O(n \log n)$ / $O(1)$ |
-| [252. Meeting Rooms](https://leetcode.com/problems/meeting-rooms/) (premium) | E | Sort by start; each must begin after the previous ends | $O(n \log n)$ / $O(1)$ |
-| ★ [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/) (premium) | M | Min-heap of end times, or a sweep over start and end events | $O(n \log n)$ / $O(n)$ |
 | [1851. Minimum Interval to Include Each Query](https://leetcode.com/problems/minimum-interval-to-include-each-query/) | H | Sort both; a heap of (size, end) for the intervals covering each query | $O((n + q) \log n)$ / $O(n)$ |
 
 ## Bit manipulation
@@ -585,7 +578,7 @@ def test_rotation_and_spiral():
 
 ## The top-priority subset at a glance
 
-The 59 starred problems, by section, for a first pass:
+The 58 starred problems, by section, for a first pass:
 
 | Section | Starred problems |
 |---|---|
@@ -603,7 +596,7 @@ The 59 starred problems, by section, for a first pass:
 | Dynamic programming: one dimension | 70, 198, 322, 139, 300, 416, 53 |
 | Dynamic programming: two dimensions | 62, 1143, 72 |
 | Greedy | 55 |
-| Intervals | 56, 435, 253 |
+| Intervals | 56, 435 |
 | Bit manipulation | 191, 136 |
 | Math and matrices | 54 |
 

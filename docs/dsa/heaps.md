@@ -458,7 +458,6 @@ When the top person leaves, you do not reorganize everyone. Someone is dropped i
 - [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/)
 - [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)
 - [295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/)
-- [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/) (premium; a heap of end times, see [Greedy algorithms and intervals](./greedy-and-intervals))
 
 ## Further reading
 

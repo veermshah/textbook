@@ -752,7 +752,6 @@ Word embeddings fixed the second problem by giving every word coordinates, learn
 
 - [72. Edit Distance](https://leetcode.com/problems/edit-distance/)
 - [583. Delete Operation for Two Strings](https://leetcode.com/problems/delete-operation-for-two-strings/)
-- [161. One Edit Distance](https://leetcode.com/problems/one-edit-distance/)
 
 ## Further reading
 
