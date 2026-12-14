@@ -35,7 +35,7 @@ export default defineConfig({
     languageAlias: { 'python-norun': 'python' },
     theme: { light: 'github-light', dark: 'github-dark' },
   },
-  vite: { plugins: [bookPlugin(srcDir)] },
+  vite: { plugins: [bookPlugin(srcDir, BASE)] },
   sitemap: {
     hostname: ORIGIN + BASE,
     // Match the canonical URL of the home page (no trailing slash; Vercel redirects /textbook/ to /textbook).
@@ -114,7 +114,7 @@ export default defineConfig({
     ],
     sidebar: [
       { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }, { text: 'Learn with AI', link: '/learn-with-ai' }] },
-      { text: 'Reference', collapsed: false, items: [{ text: 'Glossary', link: '/glossary' }, { text: 'Notation', link: '/notation' }, { text: 'Daily review', link: '/review' }, { text: 'Prerequisite map', link: '/map' }, { text: 'Downloads', link: '/downloads' }, { text: "What's new", link: '/changelog' }] },
+      { text: 'Reference', collapsed: false, items: [{ text: 'Your progress', link: '/progress' }, { text: 'Daily review', link: '/review' }, { text: 'Prerequisite map', link: '/map' }, { text: 'Glossary', link: '/glossary' }, { text: 'Notation', link: '/notation' }, { text: 'Sources', link: '/sources' }, { text: 'Downloads', link: '/downloads' }, { text: "What's new", link: '/changelog' }] },
       ...parts.map((p, i) => ({
         text: partLabel(p, i),
         collapsed: i > 2,

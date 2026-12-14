@@ -13,6 +13,6 @@ At the end of each chapter you can mark every practice question "Got it" or "Mis
 
 Try each question before opening its answer. A few minutes here most days does more for long-term memory than rereading a chapter.
 
-Your answers and schedule are stored only in this browser. To back them up or move them to another device, use "Export progress" under "Your progress" on the [home page](./); the same file holds your reading progress.
+Your answers and schedule are stored only in this browser. To back them up or move them to another device, use "Export progress" on the [Your progress](./progress) page; the same file holds your reading progress.
 
 <ReviewMissed />

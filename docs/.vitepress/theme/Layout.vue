@@ -7,7 +7,7 @@ import { useData, useRoute, withBase, onContentUpdated } from 'vitepress'
 import { computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import ProgressToggle from './ProgressToggle.vue'
 import ContinueReading from './ContinueReading.vue'
-import ProgressPanel from './ProgressPanel.vue'
+import ProgressSummary from './ProgressSummary.vue'
 import ChapterNext from './ChapterNext.vue'
 import { enhancePage } from './enhance'
 import { progress, initProgress, isDone, canExplain, setLast, chapterTitles, pathFromHref, pathFromRelative } from './progress'
@@ -119,7 +119,7 @@ onContentUpdated(() => enhancePage(path.value, isChapter.value))
     <template #doc-footer-before>
       <ChapterNext v-if="isChapter" />
       <ProgressToggle v-if="isChapter" :path="path" />
-      <ProgressPanel v-else-if="isHome" />
+      <ProgressSummary v-else-if="isHome" />
     </template>
   </DefaultTheme.Layout>
 </template>

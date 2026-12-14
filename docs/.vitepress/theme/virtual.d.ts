@@ -15,3 +15,7 @@ declare module 'virtual:book-map' {
   const parts: { id: string; title: string; nodes: (Ref & { depth: number })[]; edges: [number, number][]; outside: (Ref & { needs: Ref[] })[]; unanchored: Ref[] }[]
   export default parts
 }
+declare module 'virtual:book-sources' {
+  const data: { parts: { title: string; chapters: { path: string; title: string; items: string[]; cited: { text: string; url: string }[] }[] }[]; urls: number; entries: number }
+  export default data
+}

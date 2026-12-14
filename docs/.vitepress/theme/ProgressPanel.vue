@@ -80,11 +80,7 @@ async function doReset() {
 </script>
 
 <template>
-  <section v-if="progress.loaded" class="progress-panel vp-doc" aria-labelledby="your-progress">
-    <h2 id="your-progress" tabindex="-1">
-      Your progress
-      <a class="header-anchor" href="#your-progress" aria-label="Permalink to Your progress">&#8203;</a>
-    </h2>
+  <section v-if="progress.loaded" class="progress-panel vp-doc" aria-label="Your progress">
     <div class="progress-overall">
       <p class="progress-overall-count"><strong>{{ totals.done }} of {{ totals.total }}</strong> chapters done<template v-if="totals.explain">, <strong>{{ totals.explain }}</strong> you can explain</template></p>
       <span

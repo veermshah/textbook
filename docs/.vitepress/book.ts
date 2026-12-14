@@ -362,3 +362,46 @@ export function prereqMap(book: Book): MapPart[] {
   })
   return out
 }
+
+// ---------- Sources ----------
+export interface SourceChapter { path: string; title: string; items: string[]; cited: { text: string; url: string }[] }
+export interface SourcePart { title: string; chapters: SourceChapter[] }
+
+/**
+ * Every source the book points to, chapter by chapter: the entries of each "Further reading"
+ * section (as Markdown, for the page to render), plus any other external link cited in the text.
+ * LeetCode problem links are practice problems, not sources, so they are left out.
+ */
+export function sources(book: Book): { parts: SourcePart[]; urls: number; entries: number } {
+  const LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+  const out: SourcePart[] = []
+  const all = new Set<string>()
+  let entries = 0
+  for (const path of book.order) {
+    const c = book.chapters.get(path)!
+    const m = c.src.match(/^## Further reading\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m)
+    const items: string[] = []
+    if (m) {
+      for (const line of m[1].split('\n')) {
+        if (/^[-*] /.test(line)) items.push(line.replace(/^[-*] /, '').trim())
+        else if (items.length && /^\s+\S/.test(line)) items[items.length - 1] += ' ' + line.trim()
+      }
+    }
+    const listed = new Set<string>()
+    for (const item of items) for (const [, , url] of item.matchAll(LINK)) listed.add(url)
+    const body = (m ? c.src.replace(m[0], '') : c.src).replace(FENCE, '')
+    const cited: SourceChapter['cited'] = []
+    for (const [, text, url] of body.matchAll(LINK)) {
+      if (listed.has(url) || url.includes('leetcode.com/problems/') || cited.some((x) => x.url === url)) continue
+      cited.push({ text: plainInline(text), url })
+    }
+    if (!items.length && !cited.length) continue
+    for (const u of listed) all.add(u)
+    for (const x of cited) all.add(x.url)
+    entries += items.length + cited.length
+    let part = out[out.length - 1]
+    if (!part || part.title !== c.part) { part = { title: c.part, chapters: [] }; out.push(part) }
+    part.chapters.push({ path, title: c.title, items, cited })
+  }
+  return { parts: out, urls: all.size, entries }
+}
