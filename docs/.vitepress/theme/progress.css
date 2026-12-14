@@ -138,7 +138,7 @@
 .continue-arrow { flex: none; color: var(--vp-c-brand-1); transition: transform 0.2s; }
 .continue-reading a:hover .continue-arrow { transform: translateX(3px); }
 
-/* ---------- Your progress, at the end of the home page ---------- */
+/* ---------- Your progress (its own page) ---------- */
 
 .progress-panel { margin-bottom: 40px; font-family: var(--book-font-sans); }
 .progress-overall {

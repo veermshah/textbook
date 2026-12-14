@@ -105,5 +105,4 @@ The parts are listed in a sensible reading order, but you do not have to go stra
 
 - **Code** is Python 3 unless marked otherwise. Blocks marked `python` are executed as part of the book's test suite. Asserts in the code are there to state, and check, what the code does.
 - **Math** uses standard notation. $O(n \log n)$ style complexity is explained in [Big-O and complexity analysis](./dsa/big-o).
-- **Status labels.** Chapters marked Draft are correct but still short. Chapters marked Outline list planned topics only.
 - **Problems.** Algorithm chapters link to LeetCode problems by number and name. [Problems to know by heart](./dsa/problems-to-know) collects the essential ones by pattern.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Wraps the default layout to add reading progress: a "Mark as done" toggle on chapter pages,
-// "Continue" and "Your progress" on the home page, and checkmarks plus "n of m" counts in the
+// "Continue" and a one-line progress summary on the home page, and checkmarks plus "n of m" counts in the
 // sidebar and the home page contents. All state is in progress.ts (this browser only).
 import DefaultTheme from 'vitepress/theme'
 import { useData, useRoute, withBase, onContentUpdated } from 'vitepress'

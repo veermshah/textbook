@@ -13,8 +13,6 @@ seoTitle: "Optional <title> under 60 characters, worded the way people search"
 
 # Chapter title
 
-<StatusBadge status="draft" />      (only for a Draft; use status="outline" for a placeholder; omit when complete)
-
 Lead: 1 to 3 plain sentences that say what the topic is ("A heap is ..."). Search and AI answer engines quote this paragraph.
 
 ## Where this fits        why it matters, links to earlier chapters
