@@ -418,6 +418,8 @@ Keep the learned policy close to the behavior policy, so that the actions it cho
 
 The tension is built in. Constrain tightly and the result is behavior cloning, which cannot beat the data. Constrain loosely and extrapolation error returns. These methods also need an estimate of $\pi_\beta$ or a distance to it, which is itself hard when the data mixes several policies.
 
+TD3 itself is explained in [Continuous control and multi-agent RL](./continuous-control-and-multi-agent#td3-three-fixes).
+
 ### Conservative value estimation
 
 Leave the policy alone and fix the values. **Conservative Q-learning** (CQL), from Kumar and coauthors (2020), adds a regularizer to the usual Bellman error loss:

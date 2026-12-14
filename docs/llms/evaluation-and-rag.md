@@ -104,6 +104,8 @@ Sampling many candidates and picking one with a verifier is analyzed in [Best-of
 
 How overlap is detected and removed on the data side is in [Pretraining data](./pretraining-data#decontamination-and-benchmark-contamination).
 
+A checklist for judging the evidence in a paper is in [Reading papers and writing design docs](../software-engineering/reading-papers-and-writing-design-docs#judging-the-evidence).
+
 ### Noise: is the difference real?
 
 A benchmark score is an estimate from a finite sample, and it has error bars. If a model answers $n$ independent questions with true accuracy $p$, the standard error of the measured accuracy is

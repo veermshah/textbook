@@ -136,6 +136,8 @@ Read the three rows carefully, because they are the whole story:
 
 Training error can only go down as you add flexibility, so it tells you nothing about which model to pick. Validation error does.
 
+Overfitting is also a privacy leak: a model that memorizes its training examples reveals who was in them; see [membership inference](./privacy#membership-inference).
+
 ## The bias-variance decomposition
 
 The U shape in test error has a precise explanation. Suppose the data is generated as $y = f(x) + \varepsilon$, where the noise $\varepsilon$ has mean 0 and variance $\sigma^2$. Imagine drawing many different training sets and training a model $\hat{f}$ on each one. At a fixed input $x$, the prediction $\hat{f}(x)$ is a random variable, because it depends on which training set you happened to draw.

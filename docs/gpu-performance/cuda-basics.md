@@ -302,6 +302,8 @@ Tensors, devices and the asynchronous behavior of `.item()` are covered from the
 
 The fix for the launch overhead of many tiny kernels is [CUDA graphs](../inference-serving/serving-frameworks#cuda-graphs).
 
+A compiler attacks the same launch overhead by fusing operations into fewer kernels; see [ML compilers and runtimes](./compilers-and-runtimes).
+
 ## Common traps
 
 - **Forgetting the bounds guard.** The grid almost always launches more threads than elements. Without `if (i < n)` the extras write past the end of the array.

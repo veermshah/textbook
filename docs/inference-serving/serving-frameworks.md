@@ -286,6 +286,8 @@ The parts that do not fit stay outside. Sampling, stop checks and scheduling run
 - **Padding.** Rows added to reach a captured size cost real arithmetic.
 - **Rigidity.** Anything dynamic added to the forward pass either breaks capture or silently runs outside it, and a batch size with no graph takes the slow path. A step-time histogram with two humps is the usual sign.
 
+How this differs from compiling the model graph is covered in [ML compilers and runtimes](../gpu-performance/compilers-and-runtimes#compilation-and-llm-serving).
+
 ## Multi-LoRA serving
 
 A [LoRA](../llms/fine-tuning#the-idea-of-lora) adapter changes a weight matrix $W_0$ by a low-rank product $BA$. The fine-tuning chapter notes that the adapter can be merged, $W = W_0 + BA$, for zero added latency. That is the right choice for one adapter. A product with a thousand customer-specific adapters cannot merge: each merged model is a full copy of the weights, and requests for different copies cannot share a forward pass.

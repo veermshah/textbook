@@ -568,6 +568,8 @@ What makes this work is that both texts go through the encoder **together**. Fro
 
 ## CRFs for sequence labeling
 
+Where CRFs sit among directed and undirected models is covered in [Probabilistic graphical models](../ml/graphical-models#undirected-models).
+
 ### The problem with independent decisions
 
 A token-classification head makes each tag decision separately. The encoder has seen the whole sentence, so the *scores* are informed by context, but the *choices* are not coordinated. Nothing ties the tag picked at position 4 to the tag picked at position 5.
@@ -612,6 +614,8 @@ $$
 The operation $\log \sum \exp$ appears because we stay in log space throughout. Exponentiated scores of long sequences overflow floating point quickly, so the sum is never formed directly. The stable way to compute $\log \sum_k \exp(a_k)$ is to subtract the maximum first: $m + \log \sum_k \exp(a_k - m)$ with $m = \max_k a_k$.
 
 Cost: each of $n$ positions does a $T \times T$ computation, so $O(nT^2)$ time and $O(T)$ space.
+
+The CTC loss for speech recognition uses the same recursion over a different lattice; see [Speech and audio models](./speech-and-audio#ctc).
 
 ### Viterbi decoding
 

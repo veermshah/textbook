@@ -341,6 +341,8 @@ Regex PII detection is high precision and low recall: it misses names, street ad
 
 **Toxicity.** Pipelines typically use URL blocklists plus classifiers. Dolma trained fastText classifiers on the Jigsaw toxic-comment data and removed sentences scored above a threshold. Its paper is a useful illustration of the trade-off: a strict threshold removed about 29 to 35% of the content, a lenient one 5.5 to 7.3%, and the team chose the lenient one to keep the corpus at its target size, even though the strict one performed slightly better in their tests (Soldaini et al., 2024). Toxicity filtering has a second cost: models that never see toxic text can be worse at recognizing it, which matters for moderation and safety tasks later.
 
+What a trained model can reveal about its training text is covered in [Privacy in machine learning](../ml/privacy#training-data-extraction-from-language-models).
+
 ## Deduplication
 
 ### Why duplicates hurt

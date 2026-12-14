@@ -1012,6 +1012,8 @@ log_mel = np.log(power @ bank.T + 1e-10)
 assert log_mel.shape == (98, 40)                           # about 100 frames per second, 40 numbers each
 ```
 
+What speech models do with these features is in [Speech and audio models](../nlp/speech-and-audio).
+
 ## The continuous Fourier transform, briefly
 
 Fourier series handle periodic functions of continuous time, and the DFT handles finite lists. For a function on the whole real line that does not repeat, let the period go to infinity. The harmonics crowd together into a continuum and the sum becomes an integral. The **Fourier transform** of $x(t)$ and its inverse are

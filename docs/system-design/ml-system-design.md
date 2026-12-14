@@ -305,6 +305,8 @@ Write $X$ for the inputs and $Y$ for the label.
 
 Covariate shift is visible from inputs alone. Concept drift is not: the inputs can look exactly as before while the right answers have changed, so it can only be caught by watching model quality on fresh labels.
 
+How to correct for a shift, and how to detect one without labels, is in [Robustness and uncertainty](../ml/robustness-and-uncertainty#detecting-shift-without-labels).
+
 ### Measuring a shift
 
 One widely used measure for a single feature is the **population stability index (PSI)**. Put the feature's training values into bins and record the fraction in each bin, $e_i$. Do the same for recent production values to get $a_i$. Then

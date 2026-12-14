@@ -154,6 +154,8 @@ assert speedup == 2.0
 
 This is why compilers for ML (and hand-written kernels) fuse chains of elementwise operations, and why "the same FLOPs" can differ in speed by integer factors.
 
+[ML compilers and runtimes](./compilers-and-runtimes#operator-fusion) implements fusion as a pass over a graph.
+
 ## Worked example: matrix multiplication
 
 For $C = AB$ with square $n \times n$ matrices:

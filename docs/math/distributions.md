@@ -877,6 +877,8 @@ is the **Mahalanobis distance**: distance measured in standard deviations along 
 
 Gaussian process regression is this conditioning formula applied once; see [Gaussian processes and Bayesian optimization](../ml/gaussian-processes#the-posterior-conditioning-on-data).
 
+The Kalman filter, which applies this conditioning step once per time step, is derived in [Probabilistic graphical models](../ml/graphical-models#continuous-state-the-kalman-filter).
+
 ### Dirichlet
 
 - **Story.** A random probability vector. Draw independent $G_j \sim$ Gamma($\alpha_j$, 1) for $j = 1, \ldots, K$ and normalize: $p_j = G_j / \sum_i G_i$. The result lies on the **simplex** (non-negative entries summing to 1) and has a Dirichlet($\alpha_1, \ldots, \alpha_K$) distribution. This is also the standard sampler.

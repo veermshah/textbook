@@ -485,6 +485,8 @@ Without labels there is no single correct score. The options:
 
 **Anomaly detection** (or outlier detection) looks for the few observations that do not fit the pattern of the rest: a fraudulent transaction, a failing machine, a corrupted record. It is usually unsupervised, and it starts from the question clustering asks: what does the bulk of the data look like?
 
+Detecting unusual inputs to a trained classifier is covered in [Robustness and uncertainty](./robustness-and-uncertainty#out-of-distribution-detection).
+
 ### What counts as an anomaly
 
 Three kinds are worth separating, because they need different features.

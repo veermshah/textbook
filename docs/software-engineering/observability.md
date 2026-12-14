@@ -937,6 +937,8 @@ A postmortem contains:
 
 Action items are where postmortems most often fail. Each one needs a single owner, a priority, a tracked ticket and a concrete finish line. "Be more careful with config changes" is not an action item. "Config pushes go to one region first and wait ten minutes, owner Dana, due before the next release" is. Prefer changes to the system (a guardrail, an automated check, a faster rollback) over changes to people (training, reminders, a new approval step), because systems do not forget. Then review whether past action items were finished: a pile of unclosed ones is the best predictor of a repeat.
 
+The postmortem belongs to a family of documents described in [Reading papers and writing design docs](./reading-papers-and-writing-design-docs#the-same-family-of-documents).
+
 ### On-call health, toil and runbooks
 
 On-call is the arrangement by which a specific person is responsible for responding to pages during a shift. It is sustainable only under conditions the team has to protect deliberately:

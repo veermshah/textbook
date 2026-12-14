@@ -241,6 +241,8 @@ A different framing comes from **MemGPT** (Packer et al., 2023), which borrows f
 
 ## Multi-agent setups
 
+What reinforcement learning has learned about many learners sharing one environment is in [Continuous control and multi-agent RL](../reinforcement-learning/continuous-control-and-multi-agent#the-bridge-to-llm-agents).
+
 ### Why split one agent into several
 
 A **multi-agent system** is several agent loops, each with its own context window and often its own instructions and tools, that pass messages to each other. There are three real reasons to build one.

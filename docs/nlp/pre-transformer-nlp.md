@@ -449,6 +449,8 @@ Classification gives one label to a whole document. Many tasks need a label for 
 
 ### Hidden Markov models
 
+Forward-backward, Viterbi and Baum-Welch are derived, with code, in [Probabilistic graphical models](../ml/graphical-models#hidden-markov-models).
+
 #### Intuition
 
 Imagine the sentence was produced by a machine that hops between hidden states (the tags) and, at each state, emits one word. You see the words. You do not see the states. Tagging means working backward: which sequence of hidden states most probably produced these words?

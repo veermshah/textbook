@@ -1092,11 +1092,15 @@ corner_margins = [adv_y * (adv_w @ (adv_x + adv_eps * np.array(signs)) + adv_b)
 assert np.isclose(min(corner_margins), worst_case_margin(adv_w, adv_b, adv_x, adv_y, adv_eps))
 ```
 
+The attacks (FGSM, PGD) and the defenses are worked through in [Robustness and uncertainty](../ml/robustness-and-uncertainty#adversarial-examples).
+
 ### Multi-agent reinforcement learning and equilibrium selection
 
 In multi-agent RL each agent's environment contains the other learning agents. From any one agent's point of view the environment is **non-stationary**: the transition and reward statistics it is trying to learn change as the others update, so the convergence arguments for single-agent methods such as [Q-learning](../reinforcement-learning/td-and-q-learning) no longer apply directly. The situation is the regress from the start of this chapter, with learners in place of reasoners.
 
 Zero-sum settings have a clear target, the minimax strategy. Cooperative and mixed-motive settings have the problem of many equilibria. In a stag hunt, independent learners that start out uncertain about each other tend to end up hunting hares, because hunting stag only pays if the partner does it at least 75% of the time, and early exploration makes partners unreliable. They reach an equilibrium, but the worse one. A team trained together can also settle on arbitrary conventions that work only with the partners it trained with, which is the coordination game again. Which equilibrium a learning process reaches depends on initialization, exploration and reward shaping, none of which the equilibrium concept itself mentions.
+
+The training methods are in [Continuous control and multi-agent RL](../reinforcement-learning/continuous-control-and-multi-agent#centralized-training-decentralized-execution).
 
 ### Incentives between AI agents and tools
 

@@ -805,6 +805,8 @@ The connector design also shows up in the bill. A resampler's fixed 64 tokens ma
 
 **Acting.** A **vision-language-action (VLA)** model extends the same recipe to robot control. The input is a camera image and an instruction; the output is a motor command. RT-2 (Brohan et al., 2023) showed that actions can be written as text tokens and trained with the ordinary next-token loss, by fine-tuning a VLM on robot trajectories together with web-scale vision-language data, so that knowledge from the web carries over to the robot. OpenVLA (Kim et al., 2024) is an open model in the same family, built from pretrained vision encoders and a language model and trained on about 970,000 robot demonstrations. The hard parts are different from chat: control must run many times per second, an error moves a physical arm, and demonstration data is scarce compared with web text. Learning from demonstrations is the subject of [Imitation and offline RL](../reinforcement-learning/imitation-and-offline-rl).
 
+Audio enters a language model the same way, as projected features or as discrete tokens; see [Speech and audio models](../nlp/speech-and-audio#speech-in-and-out-of-llms).
+
 ## Common traps
 
 - **Thinking the language model sees pixels.** It sees patch features from an encoder trained for a different objective, possibly pooled or resampled. If the detail did not survive that path, no prompt will recover it.

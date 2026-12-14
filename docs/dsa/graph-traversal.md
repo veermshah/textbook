@@ -115,6 +115,8 @@ assert bfs_distances(GRAPH, "A") == {"A": 0, "B": 1, "C": 1, "D": 2, "E": 3}
 assert "F" not in bfs_distances(GRAPH, "A")       # a different component
 ```
 
+In a graph neural network, k layers let a node see exactly its first k BFS levels; see [Graph neural networks](../deep-learning/graph-neural-networks#k-layers-see-k-hops).
+
 ### Why BFS finds shortest paths
 
 Claim: when BFS assigns `dist[v]`, it is the length of a shortest path from the source to `v`.

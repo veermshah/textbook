@@ -187,6 +187,8 @@ assert diagnose_overhead(10.0, 19.5) == "gpu-bound"
 
 Fixes for overhead are structural: larger batches, vectorizing loops into tensor operations, compiling the model so that many small operations become few large ones, and removing synchronizing calls such as `.item()` from the hot path.
 
+Whether compiling the model will help is covered in [ML compilers and runtimes](./compilers-and-runtimes#when-compilation-helps-and-how-to-tell).
+
 ### Test for compute versus memory
 
 Once the GPU is known to be the limit, compare achieved FLOP/s with the roofline bound for the dominant kernels. Far below the arithmetic peak with a low arithmetic intensity means memory-bound, and the levers are fusion, tiling, narrower data types and larger batches. Near the peak means compute-bound, and the levers are tensor-core data types, a cheaper algorithm or more hardware.

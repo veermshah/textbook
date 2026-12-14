@@ -537,6 +537,8 @@ Compare the families by what they compare. Contrastive methods compare **samples
 
 ## Masked image modeling
 
+The same masked-prediction idea applied to speech (wav2vec 2.0 and HuBERT) is in [Speech and audio models](../nlp/speech-and-audio#self-supervised-speech).
+
 ### Masked autoencoders
 
 The joint-embedding methods above all depend on hand-designed augmentations. **Masked image modeling** uses a pretext task that needs almost none: hide part of the image and predict it. The **masked autoencoder**, or **MAE** (He et al., 2021), is the simplest successful version, and it is the [autoencoder](./generative-models#autoencoders-compress-but-do-not-generate) idea with a twist.

@@ -786,6 +786,8 @@ assert np.allclose(ses_levels(y_flat, 1.0), y_flat)                  # alpha = 1
 
 The parameter $\alpha$ is chosen by minimizing the sum of squared one-step errors over the history, with a one-dimensional search.
 
+Simple exponential smoothing is the steady-state Kalman filter for a random walk observed in noise; see [Probabilistic graphical models](./graphical-models#continuous-state-the-kalman-filter).
+
 ### The link to ARIMA(0,1,1)
 
 Simple exponential smoothing looks like a heuristic, but it is the optimal forecast for a specific ARIMA model, and the derivation takes three lines. From the error-correction form, $y_t = \ell_{t-1} + e_t$ and $\ell_{t-1} = \ell_{t-2} + \alpha e_{t-1}$. Then
@@ -1325,6 +1327,8 @@ widths = upper - lower
 assert np.all(np.diff(widths) > 0)                # wider further out
 assert abs(widths[7] / widths[0] - np.sqrt(8)) < 0.5   # random walk: width grows like sqrt(h)
 ```
+
+Intervals with a coverage guarantee that holds for any model come from [conformal prediction](./robustness-and-uncertainty#conformal-prediction).
 
 ## Leakage specific to time series
 
