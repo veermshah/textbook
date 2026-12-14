@@ -247,6 +247,8 @@ assert demo_logging() == [
 ]
 ```
 
+[Structured logging](./observability#structured-logging) shows how to design logs that can answer these questions.
+
 ### Print statements and debuggers
 
 Both are instruments for checking beliefs, and both are legitimate.

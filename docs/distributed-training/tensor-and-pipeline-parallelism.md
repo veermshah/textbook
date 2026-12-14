@@ -351,6 +351,150 @@ With 1F1B, $m$ can be raised to shrink the bubble without paying for it in activ
 
 They are complementary. A common arrangement uses tensor parallelism across the GPUs inside each server, turning the server into one wide virtual device, and pipeline parallelism across servers, with data parallelism replicating the whole arrangement. Compared with sharded data parallelism, model parallelism is more work to set up and to debug, but it also divides activation memory inside the blocks and avoids moving full parameter sets every step.
 
+## Context parallelism for long sequences
+
+Tensor and pipeline parallelism divide the weights. Neither helps much when the thing that does not fit is the activations of one very long sequence. **Context parallelism**, also called sequence parallelism, adds another cut: along the sequence dimension, so each GPU holds only some of the token positions.
+
+### Why length is a memory problem
+
+Training must keep activations from the forward pass until the backward pass uses them. Each saved tensor has batch $\times$ sequence $\times$ hidden elements, so memory grows linearly with the sequence length $n$. With $n = 2^{20}$ tokens (about a million), hidden size 4,096 and 16-bit floats, a single such tensor for a single sequence is 8 GiB, and every layer saves several.
+
+The attention scores are worse on paper: an $n \times n$ matrix per head. FlashAttention-style kernels never store that matrix ([The roofline model](../gpu-performance/roofline-model#tiling-why-flashattention-helps), [Modern LLM architectures](../llms/modern-architectures#flashattention-the-algorithm)), which removes the quadratic memory but leaves the quadratic arithmetic and the linear activations.
+
+The other strategies do not shrink the per-sequence footprint enough:
+
+- **Data parallelism** hands each GPU whole sequences. Its smallest unit is one sequence.
+- **Pipeline parallelism** gives each GPU fewer layers, but each of those layers still holds full-length activations.
+- **Tensor parallelism** divides the activations inside the blocks and leaves the residual stream whole on every GPU.
+
+### Sequence parallelism inside a tensor-parallel group
+
+The Megatron authors closed that last gap first. Layer normalization and dropout act on each token independently, so those regions can be split by position: GPU $i$ of the $t$ in a tensor-parallel group keeps only positions in its $1/t$ slice. The collectives change to match. The all-reduce that ends each block becomes a **reduce-scatter**, which sums the partial outputs and leaves each GPU with only its slice of positions. An **all-gather** before the next block reassembles the full sequence for the tensor-parallel computation. Since an all-reduce is a reduce-scatter followed by an all-gather ([Collectives and NCCL](./collectives-and-nccl)), the bytes moved are the same and the residual stream is no longer replicated.
+
+Inside attention and the MLP, though, every GPU still sees all $n$ positions (for its share of heads or columns). The degree is also tied to $t$, which is limited to one server.
+
+### Sharding every activation by position
+
+Context parallelism goes further: split the input into $c$ chunks of $n/c$ tokens and keep **every** activation in every layer sharded that way. Embeddings, normalizations, MLPs and residual additions are per-token operations, so each GPU runs them on its chunk with no communication at all. Each GPU needs a full copy of the weights it uses (or its tensor-parallel slice of them).
+
+Attention is the one place where tokens interact. A GPU can compute queries, keys and values for its own chunk locally, but each query needs the keys and values of every other chunk. The two main designs differ in how they bring those together.
+
+### Ring attention
+
+Arrange the $c$ GPUs in a ring. Each keeps its query chunk fixed. In round 0 it attends to its own key and value chunk. Then every GPU passes the key/value chunk it holds to its neighbor and receives one from the other side, and attends to that. After $c$ rounds every query chunk has met every key/value chunk.
+
+<figure>
+<svg viewBox="0 0 360 250" width="360" role="img" aria-label="Four GPUs arranged in a ring. Each holds a fixed query chunk. Arrows going clockwise show key and value chunks being passed from each GPU to the next every round.">
+  <defs><marker id="ring-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="130" y="20" width="100" height="44" rx="4"/>
+    <rect x="250" y="103" width="100" height="44" rx="4"/>
+    <rect x="130" y="186" width="100" height="44" rx="4"/>
+    <rect x="10" y="103" width="100" height="44" rx="4"/>
+    <path d="M232 50 L290 101" marker-end="url(#ring-arr)"/>
+    <path d="M290 149 L232 200" marker-end="url(#ring-arr)"/>
+    <path d="M128 200 L70 149" marker-end="url(#ring-arr)"/>
+    <path d="M70 101 L128 50" marker-end="url(#ring-arr)"/>
+  </g>
+  <g fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">
+    <text x="180" y="39">GPU 0</text><text x="180" y="55">keeps Q0</text>
+    <text x="300" y="122">GPU 1</text><text x="300" y="138">keeps Q1</text>
+    <text x="180" y="205">GPU 2</text><text x="180" y="221">keeps Q2</text>
+    <text x="60" y="122">GPU 3</text><text x="60" y="138">keeps Q3</text>
+    <text x="180" y="121">K, V chunks move</text>
+    <text x="180" y="137">one hop per round</text>
+  </g>
+</svg>
+<figcaption>Ring attention with four GPUs. Queries stay put. Key and value chunks travel around the ring, so after four rounds each query chunk has attended to the whole sequence.</figcaption>
+</figure>
+
+Softmax normalizes over the whole row, and a GPU sees only one block of the row per round. The fix is the **online softmax** that FlashAttention uses between tiles: per query, keep a running maximum, a running sum of exponentials and a running weighted sum of values, and rescale the sums whenever the maximum rises. Merging blocks this way is exact and works in any order (derived in [Modern LLM architectures](../llms/modern-architectures#flashattention-the-algorithm)). Ring attention is the same tiling with the tiles spread over devices.
+
+Three properties make it practical:
+
+- **Memory is independent of $n$.** A GPU holds its own chunk, the visiting key/value chunk and the incoming one.
+- **Communication hides behind computation.** A GPU sends its current key/value chunk onward while it is still computing with it. Attending one chunk to another costs arithmetic proportional to $(n/c)^2$, while the transfer is proportional to $n/c$, so for long enough chunks the transfer finishes first and costs no wall-clock time.
+- **Links are point to point**, neighbor to neighbor, with no collective.
+
+In the backward pass the gradients with respect to keys and values travel back to the GPUs that own them.
+
+### Causal masks and striped assignment
+
+With a causal mask, a query may see only earlier positions. If GPU $j$ holds the $j$-th contiguous chunk, then a visiting chunk from later in the sequence is fully masked (no work), one from earlier is fully visible (full work), and only its own is half masked. Rounds are synchronized, so each round takes as long as its busiest GPU, and nearly every round has a GPU doing full work. The mask halves the useful arithmetic without shortening the rounds.
+
+**Striped attention** fixes the balance by dealing tokens out like cards: position $i$ goes to GPU $i \bmod c$. Each GPU's tokens are then spread evenly over the whole sequence, every pair of chunks is about half masked, and all GPUs do nearly equal work in every round. The tokens carry their original position ids, so position encodings and the mask still refer to the true order.
+
+The simulation below runs causal ring attention for both assignments, checks both against ordinary attention, and counts the visible query-key pairs each GPU handles per round.
+
+```python
+def causal_attention_reference(Q, K, V):
+    n, d = Q.shape
+    S = Q @ K.T / np.sqrt(d)
+    S = np.where(np.tril(np.ones((n, n), dtype=bool)), S, -np.inf)
+    Pm = np.exp(S - S.max(axis=1, keepdims=True))
+    return (Pm / Pm.sum(axis=1, keepdims=True)) @ V
+
+
+def ring_causal_attention(Q, K, V, held):
+    """held[j] = original positions of the tokens on GPU j. Returns (output, work[round, gpu])."""
+    c, d = len(held), Q.shape[1]
+    out = np.empty_like(V)
+    work = np.zeros((c, c), dtype=int)
+    for j, qpos in enumerate(held):                       # each GPU runs this loop concurrently
+        run_max = np.full(len(qpos), -np.inf)             # running maximum per query
+        run_sum = np.zeros(len(qpos))                     # running sum of exponentials
+        run_val = np.zeros((len(qpos), V.shape[1]))       # running weighted sum of values
+        for r in range(c):
+            kpos = held[(j - r) % c]                      # the K, V chunk visiting GPU j in round r
+            visible = kpos[None, :] <= qpos[:, None]
+            work[r, j] = visible.sum()
+            S = np.where(visible, Q[qpos] @ K[kpos].T / np.sqrt(d), -np.inf)
+            new_max = np.maximum(run_max, S.max(axis=1))
+            rescale = np.exp(run_max - new_max)           # re-express old sums against the new maximum
+            w = np.exp(S - new_max[:, None])
+            run_sum = run_sum * rescale + w.sum(axis=1)
+            run_val = run_val * rescale[:, None] + w @ V[kpos]
+            run_max = new_max
+        out[qpos] = run_val / run_sum[:, None]
+    return out, work
+
+
+def test_ring_attention_matches_full_attention():
+    r = np.random.default_rng(1)
+    n, d, c = 32, 16, 4
+    Q, K, V = (r.standard_normal((n, d)) for _ in range(3))
+    exact = causal_attention_reference(Q, K, V)
+
+    contiguous = np.split(np.arange(n), c)                # GPU j holds positions 8j .. 8j+7
+    striped = [np.arange(j, n, c) for j in range(c)]      # GPU j holds positions j, j+4, j+8, ...
+    out_contig, work_contig = ring_causal_attention(Q, K, V, contiguous)
+    out_striped, work_striped = ring_causal_attention(Q, K, V, striped)
+    assert np.allclose(out_contig, exact) and np.allclose(out_striped, exact)
+
+    # Same useful work in total: every visible (query, key) pair exactly once.
+    assert work_contig.sum() == work_striped.sum() == n * (n + 1) // 2
+    # A round lasts as long as its busiest GPU.
+    assert work_contig.max(axis=1).tolist() == [36, 64, 64, 64]       # full 8 x 8 blocks after round 0
+    assert work_striped.max(axis=1).tolist() == [36, 36, 36, 36]      # every block about half masked
+    assert work_contig.min(axis=1).tolist() == [36, 0, 0, 0]          # some GPU idles in every later round
+```
+
+In this small case the striped rounds are bounded by 144 pair-units against 228 for contiguous chunks. As chunks and GPU counts grow the ratio approaches 2.
+
+### The all-to-all alternative
+
+DeepSpeed-Ulysses reaches the same goal with a different exchange. Each GPU computes queries, keys and values for its chunk. An **all-to-all** then re-shards them from "some positions, all heads" to "all positions, some heads". Heads are independent (as in [Splitting attention](#splitting-attention)), so each GPU now runs ordinary attention over the full sequence for its heads, using any single-device kernel. A second all-to-all converts the outputs back to position shards for the per-token layers.
+
+There is no ring loop and no causal imbalance, and the exchange is two collectives per layer whose per-GPU volume stays constant when $n$ and the GPU count grow together. In return, the degree cannot exceed the number of heads, and an all-to-all across many machines needs a network that handles that traffic pattern well.
+
+### Costs and composition
+
+Context parallelism does not reduce total arithmetic or the weights each GPU stores. It divides activation memory by $c$ and spreads the attention work, at the price of key/value traffic in every attention layer (smaller when grouped-query attention reduces the number of key/value heads). With short sequences the chunks are too small to hide the communication, so it is a tool for long contexts only.
+
+It composes as a fourth axis next to the three of [3D parallelism](./parallelism-strategies#putting-it-together-3d-parallelism): with $d$ data-parallel replicas, the GPU count becomes $d \times t \times p \times c$. Within a pipeline stage, each context-parallel chunk is handled by a tensor-parallel group, and key/value chunks are exchanged between corresponding GPUs of different groups. Raising $t$ could also relieve activation memory, but it cuts each GPU's computation while leaving the all-reduce payloads the same size, so communication is harder to hide. Raising $c$ shrinks computation and payloads together.
+
+Splitting the sequence solves the memory problem only. Whether a model's position encoding behaves beyond its trained length is a separate question, covered under [extending the context window](../llms/modern-architectures#extending-the-context-window).
+
 ## Common traps
 
 - **Splitting in the wrong order.** A row split before a nonlinearity forces an extra synchronization, or silently computes the wrong thing.
@@ -360,6 +504,7 @@ They are complementary. A common arrangement uses tensor parallelism across the 
 - **Raising $m$ under a forward-then-backward schedule** and running out of memory. Use 1F1B.
 - **Unbalanced stages.** One heavy stage throttles all the others.
 - **Forgetting that the bubble formula assumes equal stage times** and counts no communication time. Real overhead is higher.
+- **Contiguous chunks under a causal mask in ring attention.** Late chunks do full work while early ones idle, and every round waits for the busiest GPU. Interleave the positions, and keep each token's original position id with it.
 
 ## Explain it simply
 
@@ -377,6 +522,8 @@ Think of a car factory with too much work for one workshop. One way to share the
 8. Derive the idle fraction $(p-1)/(m+p-1)$.
 9. What limits memory in a forward-then-backward schedule, and how does 1F1B change it? Does 1F1B change the bubble?
 10. Why is tensor parallelism placed inside a server and pipeline parallelism across servers?
+11. Under context parallelism, which parts of a transformer layer need no communication, and why can ring attention normalize the softmax correctly when a GPU sees only one key/value chunk at a time?
+12. Eight GPUs run causal ring attention on a sequence split into contiguous chunks of $b$ tokens. Counting visible query-key pairs, how much work does the busiest GPU do in round 0 and in each later round? What does the striped assignment change?
 
 ::: details Answers
 1. Column split: $W$ is cut along its output dimension, each GPU gets the full $X$ and computes a slice of $Y$'s columns, with no communication. Row split: $W$ is cut along its input dimension, each GPU gets the matching slice of $X$ and computes a full-size partial result. The true $Y$ is the sum of the partials, which requires an all-reduce.
@@ -389,6 +536,8 @@ Think of a car factory with too much work for one workshop. One way to share the
 8. The forward phase lasts $m + p - 1$ slots (the last micro-batch starts at slot $m$ and passes $p - 1$ further stages), and each stage works for $m$ of them. The backward phase is symmetric. So each stage is idle for $p - 1$ of every $m + p - 1$ slots.
 9. Each stage must hold the activations of all $m$ micro-batches until the backward phase begins, so memory grows with $m$. 1F1B starts backward passes early and alternates, so a stage holds at most $p$ micro-batches' activations regardless of $m$. The total time and the bubble are the same.
 10. Tensor parallelism communicates large tensors several times per layer and blocks on each, so it needs the highest-bandwidth, lowest-latency links, found between GPUs in the same server. Pipeline parallelism sends one small tensor per micro-batch per boundary and tolerates the slower links between servers.
+11. Everything that acts on each token separately: embeddings, normalizations, the MLP, dropout and the residual additions. Only attention mixes positions. Each GPU keeps, per query, a running maximum, a running sum of exponentials and a running weighted sum of values. When a new chunk arrives, the old sums are rescaled to the new maximum and the chunk's terms are added. That merge is exact in any order, so after all chunks have visited, the weighted sum divided by the sum is the full softmax result.
+12. Round 0 pairs each GPU with its own chunk, which is half masked: $b(b+1)/2$ pairs. In every later round some GPU receives a chunk from earlier in the sequence, which is fully visible: $b^2$ pairs, while other GPUs receive fully masked chunks and idle. So seven of eight rounds run at the cost of unmasked attention. With striped assignment every chunk pair is about half masked ($b(b+1)/2$ or $b(b-1)/2$ pairs), so every round costs about half as much and no GPU idles.
 :::
 
 ## Further reading
@@ -398,3 +547,8 @@ Think of a car factory with too much work for one workshop. One way to share the
 - Yanping Huang and coauthors, [GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism](https://arxiv.org/abs/1811.06965). Micro-batching and the original bubble bound.
 - Deepak Narayanan and coauthors, [Memory-Efficient Pipeline-Parallel DNN Training](https://arxiv.org/abs/2006.09503). The PipeDream-2BW work that the one-forward-one-backward schedule comes from.
 - [Megatron-LM source repository](https://github.com/NVIDIA/Megatron-LM). A reference implementation of both strategies.
+- Vijay Korthikanti and coauthors, [Reducing Activation Recomputation in Large Transformer Models](https://arxiv.org/abs/2205.05198) (2022). Sequence parallelism for the normalization and dropout regions, and the activation memory accounting.
+- Hao Liu, Matei Zaharia and Pieter Abbeel, [Ring Attention with Blockwise Transformers for Near-Infinite Context](https://arxiv.org/abs/2310.01889) (2023). The ring exchange and the condition for hiding communication behind computation.
+- William Brandon and coauthors, [Striped Attention: Faster Ring Attention for Causal Transformers](https://arxiv.org/abs/2311.09431) (2023). The causal workload imbalance and the interleaved assignment.
+- Sam Ade Jacobs and coauthors, [DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models](https://arxiv.org/abs/2309.14509) (2023). The all-to-all design.
+- NVIDIA, [Context Parallel Overview](https://docs.nvidia.com/megatron-core/developer-guide/nightly/user-guide/features/context_parallel.html), Megatron Core documentation. How context parallelism combines with the other axes in one framework.

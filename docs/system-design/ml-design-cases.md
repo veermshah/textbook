@@ -181,6 +181,8 @@ assert outcome["A"] > 5 * outcome["B"]                 # the better ranker wins 
 
 **Failure modes.** The index build fails silently and new products disappear from search. A tokenizer change between indexing and query time breaks exact matching. The ranker learns to promote products that attract clicks and then get returned, because the label stopped at the click. Spammers stuff product titles with popular terms, which is why trust and quality features sit in the ranker.
 
+When one user's treatment affects another's outcome, see [Network effects and interference](../ml/causal-inference#network-effects-and-interference).
+
 ## Case 2: ads click-through-rate prediction
 
 **The setting.** An ad network shows ads in slots on its pages. Advertisers bid for clicks. For every slot request, the system picks which ad to show and what to charge.

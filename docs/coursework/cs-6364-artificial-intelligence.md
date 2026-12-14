@@ -218,6 +218,8 @@ Two facts to remember:
 
 Real game programs cannot reach the leaves, so they cut the search off at a depth limit and apply an **evaluation function**, a heuristic score for the position. Games with chance add nodes that average over outcomes (**expectiminimax**), and games with huge branching factors such as Go use **Monte Carlo tree search** guided by networks trained with [reinforcement learning](../reinforcement-learning/mdps).
 
+Monte Carlo tree search, the alternative when no good evaluation function exists, is built in [Model-based RL and search](../reinforcement-learning/model-based-and-search#monte-carlo-tree-search).
+
 ## Constraint satisfaction
 
 ### Intuition

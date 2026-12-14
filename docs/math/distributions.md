@@ -873,6 +873,8 @@ is the **Mahalanobis distance**: distance measured in standard deviations along 
 
 **In practice.** Gaussian noise models in regression and Kalman filters, Gaussian processes, the latent space of a VAE (a diagonal-covariance normal, which the reparameterization trick samples as $\mu + \sigma \odot z$), Gaussian mixture models for clustering, linear discriminant analysis, and anomaly detection by Mahalanobis distance.
 
+Gaussian process regression is this conditioning formula applied once; see [Gaussian processes and Bayesian optimization](../ml/gaussian-processes#the-posterior-conditioning-on-data).
+
 ### Dirichlet
 
 - **Story.** A random probability vector. Draw independent $G_j \sim$ Gamma($\alpha_j$, 1) for $j = 1, \ldots, K$ and normalize: $p_j = G_j / \sum_i G_i$. The result lies on the **simplex** (non-negative entries summing to 1) and has a Dirichlet($\alpha_1, \ldots, \alpha_K$) distribution. This is also the standard sampler.
@@ -968,6 +970,8 @@ loglik_pois = lambda lam_: sum(x * math.log(lam_) - lam_ for x in data_counts)
 best_rate = max((i / 1000 for i in range(1, 6000)), key=loglik_pois)
 assert abs(best_rate - sum(data_counts) / len(data_counts)) < 1e-3
 ```
+
+Maximizing entropy subject to matching averages yields the softmax and the exponential family; see [Constrained optimization and duality](./constrained-optimization).
 
 ## Conjugate priors
 

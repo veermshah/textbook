@@ -310,6 +310,8 @@ assert slope(b, a) < 1 / slope(a, b)       # not the algebraic inverse
 
 In simple regression $R^2$ equals $r^2$, the squared correlation between feature and target.
 
+Which variables to control for, and which controls make things worse, is covered in [Causal inference](./causal-inference#what-to-adjust-for-and-what-not-to).
+
 ## Logistic regression
 
 ### From a number to a probability
@@ -469,7 +471,7 @@ def test_logistic_gradient_matches_numeric_gradient():
     assert np.allclose(numeric, log_loss_grad(w0, X_cls, passed), atol=1e-7)
 ```
 
-The same check, applied to a whole network, is the [gradient check for neural networks](../deep-learning/training-and-debugging#gradient-checking).
+The same check, applied to a whole network, is the [gradient check for neural networks](../deep-learning/training-and-debugging#_4-gradient-checking).
 
 ### Reading the coefficients: odds ratios
 
@@ -539,6 +541,224 @@ Softmax with cross-entropy is the output layer of nearly every neural classifier
 | Convex | Yes | Yes |
 | A weight means | Change in $y$ per unit of the feature | Change in log-odds per unit of the feature |
 
+## Generalized linear models
+
+The table above shows two models with the same gradient and the same convexity. They are two instances of one recipe, the **generalized linear model (GLM)**, and seeing the recipe lets you build the right model for targets that are neither a real number nor a yes/no label.
+
+### One recipe, many models
+
+1. **Pick a distribution for $y$ given $x$** that suits the kind of target, from the [exponential family](../math/distributions#the-exponential-family): Gaussian for real numbers, Bernoulli for yes/no, Poisson for counts, categorical for one of $K$ classes.
+2. **Let its natural parameter be linear in the features:** $\eta = w^\top x$.
+3. **Predict the mean** of that distribution, $\hat{y} = E[y \mid x]$, and fit $w$ by maximum likelihood.
+
+Every exponential-family distribution has its own function that turns the natural parameter into the mean. That function is the derivative of the log-partition function, $A'(\eta)$, as shown in the distributions chapter. Reading it off for each family gives the models of this chapter and one new one:
+
+| Distribution of $y$ | Mean as a function of $\eta = w^\top x$ | Link $g(\text{mean}) = \eta$ | Model |
+|---|---|---|---|
+| Gaussian (fixed variance) | $\eta$ | identity | Linear regression |
+| Bernoulli | $\sigma(\eta)$ | logit, $\log \frac{p}{1-p}$ | Logistic regression |
+| Poisson | $e^{\eta}$ | log | Poisson regression |
+| Categorical | $\operatorname{softmax}(\eta)$ | log-odds against a reference class | Softmax regression |
+
+The **link function** $g$ maps the mean to the scale on which the model is linear. The link that makes the natural parameter itself linear is the **canonical link**, and it is the one in the table. So the sigmoid was never an arbitrary squashing function. It is what the Bernoulli distribution's own algebra produces.
+
+### Why the gradient is always error times input
+
+Take any family from the table with one natural parameter. Its log-probability is $\eta\, y - A(\eta)$ plus a term without $\eta$, so the loss for one example (the negative log-likelihood) and its gradient are
+
+$$
+\ell(w) = A(w^\top x) - y\, w^\top x
+\qquad\Longrightarrow\qquad
+\nabla_w \ell = \big(A'(w^\top x) - y\big)\, x = (\hat{y} - y)\, x
+$$
+
+Nothing about the particular family was used. The cancellation of $p(1-p)$ in the [logistic derivation](#the-gradient-derived) was this identity in disguise. Differentiating once more gives the Hessian $A''(w^\top x)\, x x^\top$, and $A''$ is the variance of $y$, which is never negative. Every canonical GLM therefore has a convex loss, and one training loop fits them all: only the mean function changes. Newton's method on this loss solves a weighted least squares problem at each step, with weights $A''$, which is why the classical GLM solver is called iteratively reweighted least squares.
+
+### Poisson regression for counts
+
+Suppose $y$ is a count: support tickets per day, clicks per page, defects per batch. Linear regression is a poor fit for two reasons. It can predict negative counts, and it assumes the noise is equally large everywhere, while counts scatter more when their mean is larger (a Poisson variable's variance equals its mean). The recipe gives the fix directly: $y \mid x \sim \text{Poisson}(\lambda)$ with $\lambda = e^{w^\top x}$, loss $e^{w^\top x} - y\, w^\top x$, gradient $(e^{w^\top x} - y)\, x$.
+
+```python
+def fit_glm(X, y, mean_fn, lr, steps):
+    """Gradient descent for any canonical GLM. mean_fn turns scores into predicted means."""
+    w = np.zeros(X.shape[1])
+    for _ in range(steps):
+        w -= lr * X.T @ (mean_fn(X @ w) - y) / len(y)       # (prediction - target) times input
+    return w
+
+
+glm_rng = np.random.default_rng(3)
+n_days = 2000
+X_cnt = np.column_stack([np.ones(n_days), glm_rng.normal(size=(n_days, 2))])
+w_cnt_true = np.array([0.5, 0.8, -0.4])
+tickets = glm_rng.poisson(np.exp(X_cnt @ w_cnt_true))           # counts from 0 to 30
+
+w_cnt = fit_glm(X_cnt, tickets, np.exp, lr=0.05, steps=3000)
+assert np.allclose(w_cnt, w_cnt_true, atol=0.03)                # recovers 0.5, 0.8, -0.4
+
+# The same loop with a different mean function is linear regression, and logistic regression.
+assert np.allclose(fit_glm(X_scaled, price, lambda z: z, lr=0.2, steps=500), w_exact)
+assert np.allclose(fit_glm(X_cls, passed, sigmoid, lr=0.05, steps=2000), fit_logistic(X_cls, passed, 0.05, 2000))
+
+
+def poisson_nll(w, X, y):
+    return float(np.mean(np.exp(X @ w) - y * (X @ w)))
+
+
+def test_poisson_gradient_matches_numeric_gradient():
+    w0 = np.array([0.2, -0.1, 0.3])
+    analytic = X_cnt.T @ (np.exp(X_cnt @ w0) - tickets) / n_days
+    assert np.allclose(numeric_grad(lambda v: poisson_nll(v, X_cnt, tickets), w0), analytic, atol=1e-6)
+
+
+# Least squares on the same counts predicts impossible negative values for some days.
+w_cnt_ols = np.linalg.lstsq(X_cnt, tickets, rcond=None)[0]
+assert (X_cnt @ w_cnt_ols).min() < 0 < np.exp(X_cnt @ w_cnt).min()
+```
+
+Coefficients are read on the multiplicative scale. One more unit of feature 1 multiplies the expected count by $e^{0.8} \approx 2.2$, in the same way a logistic weight multiplies the odds.
+
+**Softmax regression is the multinomial case.** With $K$ classes there is one natural parameter per class, $\eta_k = w_k^\top x$, and the log-partition function is $\log \sum_k e^{\eta_k}$, whose gradient is the softmax. The identity above then gives the "probabilities minus one-hot label" gradient stated in the [softmax section](#more-than-two-classes-softmax).
+
+**What the link buys.**
+
+- **Legal predictions.** The score $w^\top x$ ranges over all real numbers, and the inverse link maps it into the range the mean must live in: $(0, 1)$ for a probability, positive for a rate.
+- **Multiplicative effects.** Effects that add on the link scale multiply on the original scale. A log link says "this feature raises the rate by 20%", which is usually closer to how counts behave than "adds 3 tickets" regardless of the baseline.
+- **The right noise model.** The family ties the variance to the mean ($p(1-p)$ for Bernoulli, $\lambda$ for Poisson), so observations are weighted by how noisy they are expected to be.
+
+The GLM counterpart of the residual sum of squares is the **deviance**: twice the gap between the log-likelihood of a "saturated" model that predicts every observation exactly and that of the fitted model. For the Gaussian family it is the sum of squared residuals divided by $\sigma^2$.
+
+```python
+def poisson_deviance(y, mu):
+    y_log_ratio = np.where(y > 0, y * np.log(np.where(y > 0, y, 1) / mu), 0.0)
+    return float(2 * np.sum(y_log_ratio - (y - mu)))
+
+
+dev_fitted = poisson_deviance(tickets, np.exp(X_cnt @ w_cnt))
+dev_null = poisson_deviance(tickets, np.full(n_days, tickets.mean()))      # intercept-only model
+assert dev_fitted < 0.4 * dev_null             # the two features explain most of the deviance
+assert 0.9 < dev_fitted / n_days < 1.3         # about 1 per observation when the Poisson model is right
+```
+
+### Generative versus discriminative: Gaussian discriminant analysis
+
+Logistic regression is **discriminative**: it models $P(y \mid x)$ and says nothing about how $x$ is distributed. A **generative** classifier models how each class produces its features and then applies Bayes' rule. **Gaussian discriminant analysis (GDA)** is the generative model that turns out to be logistic regression's twin:
+
+$$
+y \sim \text{Bernoulli}(\pi), \qquad x \mid y = k \;\sim\; \mathcal{N}(\mu_k, \Sigma)
+$$
+
+Each class is a [multivariate normal](../math/distributions#the-multivariate-normal) cloud with its own center and a **shared** covariance. Fitting needs no optimization: $\pi$ is the fraction of class 1, $\mu_k$ is the mean of class $k$, and $\Sigma$ is the covariance of the data after subtracting each example's class mean.
+
+**The posterior is exactly logistic.** Bayes' rule gives
+
+$$
+P(y = 1 \mid x) = \frac{\pi\, \mathcal{N}(x; \mu_1, \Sigma)}{\pi\, \mathcal{N}(x; \mu_1, \Sigma) + (1 - \pi)\, \mathcal{N}(x; \mu_0, \Sigma)} = \frac{1}{1 + e^{-a(x)}},
+\qquad
+a(x) = \log \frac{\pi\, \mathcal{N}(x; \mu_1, \Sigma)}{(1 - \pi)\, \mathcal{N}(x; \mu_0, \Sigma)}
+$$
+
+(divide the top and bottom by the top). So the posterior is a sigmoid of the log-odds $a(x)$. Substitute the Gaussian density. The normalizing constants are equal because $\Sigma$ is shared, so they cancel:
+
+$$
+\begin{aligned}
+a(x) &= \log\frac{\pi}{1 - \pi} - \tfrac{1}{2}(x - \mu_1)^\top \Sigma^{-1} (x - \mu_1) + \tfrac{1}{2}(x - \mu_0)^\top \Sigma^{-1} (x - \mu_0) \\
+&= \underbrace{(\mu_1 - \mu_0)^\top \Sigma^{-1}}_{w^\top}\, x \;+\; \underbrace{\log\frac{\pi}{1 - \pi} - \tfrac{1}{2}\mu_1^\top \Sigma^{-1} \mu_1 + \tfrac{1}{2}\mu_0^\top \Sigma^{-1} \mu_0}_{b}
+\end{aligned}
+$$
+
+The two $x^\top \Sigma^{-1} x$ terms cancel, again because $\Sigma$ is shared, and what remains is linear in $x$. GDA's posterior is $\sigma(w^\top x + b)$ with $w = \Sigma^{-1}(\mu_1 - \mu_0)$: the same functional form as logistic regression, with the weights computed from class means and a covariance instead of by gradient descent. This classifier is also known as linear discriminant analysis; its direction $w$ is the class-separating projection listed among the [dimensionality reduction methods](./features-and-dimensionality#other-methods-briefly).
+
+Two variations follow from the derivation:
+
+- **Separate covariances (QDA).** If each class has its own $\Sigma_k$, the quadratic terms no longer cancel, the log-odds is quadratic in $x$, and the boundary is a curve: an ellipse, parabola or hyperbola. This is quadratic discriminant analysis. It is more flexible and has roughly $d^2/2$ more parameters per class to estimate.
+- **Diagonal covariances (naive Bayes).** Forcing the covariance to be diagonal says the features are independent within each class. That is [Gaussian naive Bayes](./svm-and-knn#naive-bayes), which needs only $d$ variances and stays usable when $d$ is large.
+
+```python
+def fit_gda(F, y):
+    """Shared-covariance GDA. Returns the implied logistic weights [b, w_1, ..., w_d]."""
+    prior = y.mean()
+    mu0, mu1 = F[y == 0].mean(axis=0), F[y == 1].mean(axis=0)
+    centered = np.where(y[:, None] == 1, F - mu1, F - mu0)
+    cov = centered.T @ centered / len(y)
+    w = np.linalg.solve(cov, mu1 - mu0)
+    b = np.log(prior / (1 - prior)) - 0.5 * (mu1 + mu0) @ w
+    return np.concatenate([[b], w])
+
+
+def logistic_newton(X, y, lam=0.0, iters=25):
+    """Logistic regression by Newton's method (iteratively reweighted least squares)."""
+    w = np.zeros(X.shape[1])
+    for _ in range(iters):
+        p = sigmoid(X @ w)
+        hessian = X.T @ (X * (p * (1 - p))[:, None]) / len(y) + lam * np.eye(X.shape[1])
+        w -= np.linalg.solve(hessian, X.T @ (p - y) / len(y) + lam * w)
+    return w
+
+
+def with_ones(F):
+    return np.column_stack([np.ones(len(F)), F])
+
+
+gda_cov = np.array([[1.0, 0.6], [0.6, 1.5]])
+
+
+def sample_gaussian_classes(n, mu1, prior, rng):
+    y = (rng.uniform(size=n) < prior).astype(float)
+    noise = rng.normal(size=(n, 2)) @ np.linalg.cholesky(gda_cov).T
+    return y[:, None] * mu1 + noise, y                  # class 0 is centered at the origin
+
+
+gda_rng = np.random.default_rng(4)
+gda_mu1 = np.array([1.5, 1.0])
+F_gda, y_gda = sample_gaussian_classes(5000, gda_mu1, 0.4, gda_rng)
+w_gda = fit_gda(F_gda, y_gda)
+w_lr = logistic_newton(with_ones(F_gda), y_gda)
+
+w_bayes = np.linalg.solve(gda_cov, gda_mu1)             # the derivation's w = Sigma^-1 (mu1 - mu0)
+b_bayes = np.log(0.4 / 0.6) - 0.5 * gda_mu1 @ w_bayes
+assert np.allclose(w_gda, np.concatenate([[b_bayes], w_bayes]), atol=0.1)
+assert np.allclose(w_lr, w_gda, atol=0.1)               # two fitting methods, nearly the same boundary
+cosine = w_gda[1:] @ w_lr[1:] / (np.linalg.norm(w_gda[1:]) * np.linalg.norm(w_lr[1:]))
+assert cosine > 0.999
+assert np.mean((with_ones(F_gda) @ w_gda > 0) == (with_ones(F_gda) @ w_lr > 0)) > 0.99
+```
+
+**Which one to use.** GDA assumes more. Gaussian classes with a shared covariance imply a logistic posterior, but the reverse is false: many other class distributions also give a logistic posterior, and logistic regression is correct for all of them. The assumptions cut both ways:
+
+- **When they hold, GDA is more data-efficient.** It uses the shape of each class, information that logistic regression ignores, so its weights have lower variance at the same sample size. The advantage is largest when the classes are well separated, because then few points lie near the boundary where logistic regression gets its information.
+- **When they fail, GDA is biased and stays biased.** Skewed features, heavy tails, outliers or binary features pull the means and covariance toward the wrong boundary, and more data does not fix a wrong model. Logistic regression only needs the log-odds to be linear.
+
+This is the same bias-variance pattern as [naive Bayes versus logistic regression](./svm-and-knn#naive-bayes-versus-logistic-regression): the generative model learns fast and has a higher floor when its story is wrong. With plenty of data, the discriminative model is the safer default. A generative model earns its place with small samples, with a believable model of the features, or when you need $p(x)$ itself, for example to flag inputs unlike anything in training.
+
+```python
+# 1. Assumptions hold, small samples, well-separated classes: GDA's weights are much closer to the truth.
+gda_far_mu1 = np.array([3.0, 1.5])
+w_far = np.linalg.solve(gda_cov, gda_far_mu1)
+truth_far = np.concatenate([[-0.5 * gda_far_mu1 @ w_far], w_far])
+sq_err_gda, sq_err_lr = [], []
+for _ in range(300):
+    F_small, y_small = sample_gaussian_classes(100, gda_far_mu1, 0.5, gda_rng)
+    sq_err_gda.append(np.sum((fit_gda(F_small, y_small) - truth_far) ** 2))
+    sq_err_lr.append(np.sum((logistic_newton(with_ones(F_small), y_small, lam=1e-4) - truth_far) ** 2))
+assert np.mean(sq_err_gda) < 0.5 * np.mean(sq_err_lr)
+
+# 2. Assumptions fail: exponential features. The true log-odds is still linear, -2 ln 3 + (2/3)(x1 + x2),
+#    so logistic regression is correctly specified and GDA is not.
+def sample_exponential_classes(n, rng):
+    y = (rng.uniform(size=n) < 0.5).astype(float)
+    return rng.exponential(size=(n, 2)) * np.where(y[:, None] == 1, 3.0, 1.0), y
+
+
+F_exp, y_exp = sample_exponential_classes(5000, gda_rng)
+F_exp_test, y_exp_test = sample_exponential_classes(20000, gda_rng)
+w_exp_lr = logistic_newton(with_ones(F_exp), y_exp)
+w_exp_gda = fit_gda(F_exp, y_exp)
+assert np.allclose(w_exp_lr, [-2 * np.log(3), 2 / 3, 2 / 3], atol=0.1)        # logistic recovers the truth
+assert not np.allclose(w_exp_gda, [-2 * np.log(3), 2 / 3, 2 / 3], atol=0.2)   # GDA does not, even with 5,000 rows
+assert log_loss(w_exp_lr, with_ones(F_exp_test), y_exp_test) < log_loss(w_exp_gda, with_ones(F_exp_test), y_exp_test) - 0.01
+```
+
 ## Limits of linear models
 
 - They cannot represent **interactions or curves** unless you build those features by hand. If the effect of a discount depends on the customer's age, a linear model needs an explicit discount × age feature.
@@ -555,6 +775,8 @@ Softmax with cross-entropy is the output layer of nearly every neural classifier
 - **"The features must be normally distributed."** No assumption is made about the distribution of features. The Gaussian assumption is about the noise, and matters mainly for small-sample inference.
 - **"Logistic regression outputs calibrated probabilities no matter what."** They are well calibrated when the model is roughly correct and not heavily regularized. Always check.
 - **"Gradient descent can get stuck in a local minimum here."** Both losses are convex. The only minimum is the global one.
+- **"A log link is the same as regressing on log y."** Poisson regression models $\log E[y]$. Least squares on $\log y$ models $E[\log y]$, which is a different quantity, is undefined for a count of 0, and assumes a different noise shape.
+- **"GDA and logistic regression are the same model."** They share the form $\sigma(w^\top x + b)$ and choose the weights differently. GDA fits the features within each class, logistic regression fits the labels given the features. They agree only when the classes really are Gaussian with a shared covariance.
 - **"High R² means the model is right."** A model can have high $R^2$ and a clearly curved residual plot.
 
 ## Explain it simply
@@ -578,6 +800,9 @@ Softmax with cross-entropy is the output layer of nearly every neural classifier
 9. Two features in your linear regression are 99% correlated. What happens to the weights, the predictions and your interpretation?
 10. You regress $y$ on $x$ and get slope 0.5. Someone claims regressing $x$ on $y$ must give slope 2. Are they right?
 11. List the main assumptions of linear regression and say which ones matter for prediction and which for inference.
+12. You model the number of purchases per day with Poisson regression and the weight on an "is weekend" feature is 0.3. What does that mean? Write the model, the per-example loss and its gradient.
+13. In Gaussian discriminant analysis with a shared covariance, show that the log-odds $\log \frac{P(y=1 \mid x)}{P(y=0 \mid x)}$ is linear in $x$. What changes if each class has its own covariance?
+14. You have 200 labeled examples whose features look roughly bell-shaped within each class. Would you try GDA or logistic regression first? What if you had 200,000 examples with skewed features and outliers?
 
 ::: details Answers
 1. Minimize $\lVert y - Xw\rVert^2$. The gradient is $-2X^\top(y - Xw)$. Setting it to 0 gives $X^\top X w = X^\top y$, so $w = (X^\top X)^{-1}X^\top y$. Geometrically, $Xw$ is the orthogonal projection of $y$ onto the column space of $X$, and the residual is perpendicular to every feature column.
@@ -591,12 +816,16 @@ Softmax with cross-entropy is the output layer of nearly every neural classifier
 9. The individual weights become unstable, with large standard errors and possibly opposite signs, because the data cannot separate the two effects. Predictions on data with the same correlation structure are still fine, since the combined effect is well determined. Interpretation of each weight alone is unreliable. Drop one, combine them, or use ridge.
 10. No. The slopes are $\operatorname{Cov}/\operatorname{Var}(x)$ and $\operatorname{Cov}/\operatorname{Var}(y)$, and their product is $r^2 \le 1$. The second slope is 2 only if the correlation is perfect. Otherwise it is smaller than 2.
 11. Linearity of the mean, independent errors, constant error variance, no perfect collinearity, and (for exact small-sample tests) Gaussian errors. For prediction, linearity matters most, since a wrong functional form means bias. Independence, constant variance and normality mainly affect standard errors, confidence intervals and tests.
+12. The model is $y \mid x \sim \text{Poisson}(\lambda)$ with $\lambda = e^{w^\top x}$. The loss for one example is the negative log-likelihood $e^{w^\top x} - y\, w^\top x$ (dropping $\log y!$), and its gradient is $(e^{w^\top x} - y)\,x$: predicted count minus observed count, times the input. A weight of 0.3 multiplies the expected count by $e^{0.3} \approx 1.35$, so weekends have about 35% more purchases, other features held fixed.
+13. By Bayes' rule the log-odds is $\log\frac{\pi}{1-\pi} + \log \mathcal{N}(x; \mu_1, \Sigma) - \log \mathcal{N}(x; \mu_0, \Sigma)$. The normalizing constants and the $x^\top \Sigma^{-1} x$ terms are the same in both densities and cancel, leaving $(\mu_1 - \mu_0)^\top \Sigma^{-1} x$ plus a constant. With separate covariances $\Sigma_0 \ne \Sigma_1$ neither cancels: the log-odds keeps the term $-\tfrac12 x^\top(\Sigma_1^{-1} - \Sigma_0^{-1})x$ and the boundary is quadratic (QDA).
+14. With 200 examples and plausibly Gaussian classes, GDA is a good first try: its stronger assumptions give lower-variance estimates when they are roughly true. (With many features, shrink the covariance or use naive Bayes.) With 200,000 examples and skewed, outlier-prone features, use logistic regression: variance is no longer the problem, and GDA's Gaussian assumption would bias the boundary however much data it sees.
 :::
 
 ## Further reading
 
 - [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), Part I: linear regression, the probabilistic interpretation, logistic regression and generalized linear models.
-- [An Introduction to Statistical Learning](https://www.statlearning.com/), Chapters 3 and 4, free PDF. Good on interpretation, collinearity and diagnostics.
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), Chapters 3 and 4, free PDF. Good on interpretation, collinearity and diagnostics. Chapter 4 also covers linear and quadratic discriminant analysis and Poisson regression.
+- David Blei, [Generalized linear models](https://www.cs.columbia.edu/%7Eblei/fogm/2015F/notes/glms.pdf) (Columbia lecture notes, 2015): linear and logistic regression as GLMs, the canonical response function and the shared gradient.
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), Chapters 2 to 4, free PDF. Chapter 3 covers least squares geometry, Gauss-Markov and regression by successive orthogonalization.
 - [Dive into Deep Learning, Chapter 3: Linear Neural Networks for Regression](https://d2l.ai/chapter_linear-regression/index.html) and [Chapter 4: for Classification](https://d2l.ai/chapter_linear-classification/index.html), which present these models as one-layer networks.
 - [MIT OpenCourseWare 18.06 Linear Algebra, lecture on projections and least squares](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/), for the projection view.

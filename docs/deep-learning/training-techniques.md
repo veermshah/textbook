@@ -194,6 +194,8 @@ assert ravine_loss(adam_run(lr=1.0, steps=100)[-1]) < 0.01   # a 25x larger rate
 
 Whichever you use, **the learning rate is the most important hyperparameter**. Too high and the loss diverges or oscillates. Too low and training crawls. In practice it also changes during training: see [learning-rate schedules](./training-and-debugging#learning-rate-schedules).
 
+Newer directions (muP for transferring hyperparameters across width, and Muon) are in [Optimizers and hyperparameters at scale](./training-and-debugging#optimizers-and-hyperparameters-at-scale).
+
 ## Initialization
 
 ### What goes wrong

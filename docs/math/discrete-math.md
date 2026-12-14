@@ -561,7 +561,7 @@ $$
 \end{aligned}
 $$
 
-This is why problems that say "return the answer modulo $10^9 + 7$" let you reduce after every addition and multiplication, and it is the basis of hash functions and rolling hashes. Division does not work this way; it needs a modular inverse.
+This is why problems that say "return the answer modulo $10^9 + 7$" let you reduce after every addition and multiplication, and it is the basis of hash functions and rolling hashes (worked out, with collision bounds, in [String algorithms](../dsa/string-algorithms#rabin-karp-and-rolling-hashes)). Division does not work this way; it needs a modular inverse.
 
 The **greatest common divisor** is computed by Euclid's algorithm, which rests on the fact that $\gcd(a, b) = \gcd(b, a \bmod b)$:
 

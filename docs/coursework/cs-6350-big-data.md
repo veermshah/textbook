@@ -254,6 +254,8 @@ def test_windows_use_event_time():
 
 For streams too large to store, the course also covers **sketches**, small summaries that answer approximately in tiny memory: Bloom filters (have I seen this before?), Count-Min (how often?) and HyperLogLog (how many distinct?).
 
+Watermarks, lateness and checkpoints are worked through in [Batch and stream processing](../system-design/batch-and-stream-processing#time).
+
 ## Machine learning at scale
 
 Algorithms that fit the "process every record, then combine" shape distribute well:

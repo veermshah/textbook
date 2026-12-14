@@ -58,6 +58,8 @@ A process moves between states:
 
 A **context switch** is how the kernel moves a core from one process to another: save the registers of the outgoing process into its control block, load the saved registers of the incoming one, and switch address spaces. It costs microseconds of direct work and more in indirect cost, because the new process finds the caches full of someone else's data.
 
+A container is an ordinary process isolated with namespaces and cgroups; see [Deploying software](../system-design/deploying-software#containers).
+
 ### Threads
 
 A **thread** is one path of execution inside a process. Threads of the same process **share** the address space (code, globals, heap) and open files. Each thread has its **own** stack and registers.
@@ -307,6 +309,32 @@ The FIFO result is **Belady's anomaly**: on this reference string, giving FIFO a
 
 **Thrashing** is what happens when processes together need more pages than there are frames: every process keeps faulting, each fault evicts a page some other process is about to need, and the machine spends its time on disk I/O with almost no useful work. The cure is to give each process at least its **working set** (the pages it has used in the recent past) or to run fewer processes.
 
+### NUMA
+
+Everything above treats RAM as one uniform pool. On a server with two or more processor sockets it is not. Each socket has its own memory controller and its own banks of memory, and the sockets are joined by a slower interconnect. One socket plus the memory attached to it is a **NUMA node** (non-uniform memory access). A core can use any frame in the machine, but a frame on its own node is a short trip, while a frame on another node means a request across the interconnect: higher latency for every [cache](./computer-architecture-and-digital-logic#caches-and-the-memory-hierarchy) miss, and all the cores doing it share that link's bandwidth.
+
+So for every page the kernel has a second decision besides *which frame*: *which node*. Linux's default answer is **first touch**. Recall from demand paging that allocating memory only reserves addresses; a frame is assigned at the first access. Under first touch, that frame comes from the node of the core that caused the fault, on the reasonable guess that whoever touches a page first will keep using it.
+
+The guess fails in one classic way. A program allocates a large array, the main thread fills it with zeros, and then 32 worker threads spread over two sockets process it. Every page was first touched by the main thread, so the whole array lives on one node. Half the workers now make only remote accesses, and all 32 compete for one node's memory channels while the other node's sit idle. The program is correct and scales badly, and nothing in the code looks wrong. The fix is to initialize in parallel with the same split of the data that the workers will use, so each page is first touched by the thread that will own it.
+
+The other controls are explicit:
+
+- **Pin threads.** If the scheduler moves a thread to another socket, its memory stays behind. Binding a thread to the cores of one node keeps it next to its pages. (Linux can also migrate pages toward the threads that use them, called automatic NUMA balancing, but that is a slow background correction.)
+- **Bind memory.** Force a process's allocations onto chosen nodes.
+- **Interleave.** Spread pages round-robin across nodes. No thread gets the best case, but no node becomes the bottleneck. This suits one big structure that every thread reads at random, such as a shared hash table or a database buffer pool.
+
+```bash
+numactl --hardware                              # nodes, their cores, free memory, distance table
+numactl --cpunodebind=0 --membind=0 ./server    # run on node 0's cores with node 0's memory
+numactl --interleave=all ./server               # spread pages evenly over all nodes
+numastat -p 12345                               # per-node memory of process 12345
+cat /sys/bus/pci/devices/0000:3b:00.0/numa_node # which node a PCI device (a GPU, a NIC) hangs off
+```
+
+In the distance table, 10 means local and larger numbers mean proportionally more expensive, as estimated by the firmware.
+
+The last command matters for machine learning hosts. A GPU is plugged into PCIe lanes that belong to one particular socket. If the data-loading workers decode batches into memory on the other node, every batch crosses the interconnect on its way to the device, and the [host-to-device copy](../gpu-performance/gpu-architecture#host-to-device-transfer) slows down. On a multi-GPU, multi-socket host, the usual layout is to run each GPU's loader processes on the cores and memory of the socket that GPU is attached to.
+
 ## File systems
 
 ### Intuition
@@ -329,6 +357,97 @@ Creating a file changes several structures: the inode, the directory, the free-s
 
 The OS also keeps recently used disk blocks in memory (the **page cache**), so most reads never touch the disk, and writes are batched. That is why data is not guaranteed to be on disk until the program asks for it to be flushed.
 
+### The page cache and mmap
+
+The paragraph above deserves a closer look, because the page cache decides how fast file I/O is, when data is actually safe, and what the memory numbers on a healthy machine look like.
+
+**Buffered I/O.** RAM that no process is using is wasted, so the kernel fills it with pages of recently used files. A `read` first looks in the cache. On a hit, the kernel copies bytes from the cached page into the buffer the program supplied, and no device is involved. On a miss, it reads the block from disk into a new cache page and then copies. A `write` goes the other way: bytes are copied from the user buffer into the cache page, the page is marked **dirty**, and the call returns. Nothing has reached the disk yet.
+
+**Writeback.** Kernel threads write dirty pages out in the background: once a page has been dirty for a while (about 30 seconds with Linux's default settings), or sooner if dirty pages take up too large a share of memory. Batching lets the kernel merge neighboring writes and skip work entirely for a temporary file that is deleted before its turn comes. The price is that a power failure loses whatever was still dirty.
+
+**What durability requires.** `fsync(fd)` blocks until the file's dirty pages and its metadata are on the device, and asks the device to empty its own volatile write cache. Only after it returns successfully may a program tell anyone "saved". Two details catch people. A newly created or renamed file also needs an `fsync` on its *directory*, since the name lives there, not in the inode. And if `fsync` reports an error, Linux may already have marked the failed pages clean, so calling it again can return success without the data being on disk. Careful software treats an `fsync` failure as fatal and recovers from its log. `fsync` is slow, a device round trip each time, which is why databases group many transactions into one flush ([Storage engines](../system-design/storage-engines#write-ahead-logging-and-crash-recovery) has the details).
+
+**Read-ahead.** When the kernel sees a file being read sequentially, it fetches the next blocks before they are asked for, in growing windows. A sequential scan therefore mostly finds its pages already cached. Random access gets no such help.
+
+**Why "free" memory looks low.** A machine that has been up for a day shows almost no free memory, because the cache has grown to fill it. That is the intended state. Clean cache pages can be dropped instantly when a process needs the frames, so the number to watch is "available" (free plus reclaimable), not "free". Typical output looks like this (illustrative numbers):
+
+```text
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            62Gi        11Gi       1.2Gi       0.4Gi        50Gi        50Gi
+```
+
+A file opened with `O_DIRECT` skips the cache and transfers straight between the device and an aligned user buffer. It is for programs that do their own caching.
+
+**mmap.** Buffered I/O always copies between the cache and a user buffer. `mmap` removes the copy by using the virtual memory machinery from earlier in this chapter. It maps a file into a range of the process's addresses and returns at once, without reading anything. The first touch of each page faults. The kernel finds or loads the page in the page cache and points the process's page table entry *at that same frame*. From then on, the page cache is the process's memory, and reading the file is reading an array.
+
+<figure>
+<svg viewBox="0 0 360 290" width="360" role="img" aria-label="A read call copies between a user buffer and a page-cache page; an mmap region is mapped onto a page-cache page with no copy; the page cache is loaded from and written back to disk">
+  <defs><marker id="os-pc-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="10" y="20" width="340" height="70" rx="6"/>
+    <rect x="20" y="45" width="140" height="30" rx="4"/>
+    <rect x="200" y="45" width="140" height="30" rx="4"/>
+    <rect x="10" y="130" width="340" height="70" rx="6"/>
+    <rect x="20" y="155" width="140" height="30" rx="4"/>
+    <rect x="200" y="155" width="140" height="30" rx="4"/>
+    <rect x="10" y="240" width="340" height="40" rx="6"/>
+    <path d="M60 79 L60 151" marker-start="url(#os-pc-arr)" marker-end="url(#os-pc-arr)"/>
+    <path d="M215 75 L215 151" stroke-dasharray="5 4" marker-end="url(#os-pc-arr)"/>
+    <path d="M60 236 L60 189" marker-end="url(#os-pc-arr)"/>
+    <path d="M215 185 L215 236" marker-end="url(#os-pc-arr)"/>
+  </g>
+  <g fill="currentColor" font-size="12">
+    <text x="20" y="37">Process address space</text>
+    <text x="90" y="64" text-anchor="middle">read/write buffer</text>
+    <text x="270" y="64" text-anchor="middle">mmap region</text>
+    <text x="68" y="114">copy bytes</text>
+    <text x="223" y="114">page table entry</text>
+    <text x="20" y="147">Page cache (kernel RAM)</text>
+    <text x="90" y="174" text-anchor="middle">cached file page</text>
+    <text x="270" y="174" text-anchor="middle">cached file page</text>
+    <text x="68" y="224">load on miss</text>
+    <text x="223" y="224">writeback if dirty</text>
+    <text x="180" y="265" text-anchor="middle">Disk: the file's blocks</text>
+  </g>
+</svg>
+<figcaption>Buffered I/O copies between a user buffer and the page cache. A mapping points the process's page table at the cached page itself.</figcaption>
+</figure>
+
+The fault comes in two kinds. A **minor fault** means the page was already in RAM (another process or an earlier read cached it) and only the page table entry had to be filled in: microseconds. A **major fault** means a device read: far longer, with the thread blocked meanwhile.
+
+A mapping is **shared** or **private**. In a shared mapping, a store dirties the cached page, every process mapping the file sees it, and writeback carries it to the file. In a private mapping the first store to a page triggers **copy-on-write**: the process gets its own copy of that page and the file never changes. Program code and shared libraries are loaded as private mappings, which is why a hundred processes running the same binary hold one copy of it.
+
+A mapping does not need a file. An **anonymous** mapping is plain zero-filled memory, and it is what large `malloc` calls use underneath. Python exposes it directly:
+
+```python
+import mmap
+import struct
+
+
+def test_anonymous_mapping():
+    size = 4 * mmap.PAGESIZE
+    m = mmap.mmap(-1, size)                    # -1: no file behind it, so no disk I/O
+    assert len(m) == size
+    assert m[:16] == bytes(16)                 # fresh pages read as zeros
+    assert m[size - 1] == 0                    # touching the last page is what allocates it
+    m[0:5] = b"hello"                          # a slice assignment is a store into the mapped pages
+    struct.pack_into("<q", m, mmap.PAGESIZE, 123456789)       # an integer on the second page
+    assert m[:5] == b"hello"
+    assert struct.unpack_from("<q", m, mmap.PAGESIZE)[0] == 123456789
+    m.close()
+```
+
+**Where mmap is great.** Read-mostly random access to a file larger than you want to copy: only the touched pages are ever loaded. Sharing between processes: ten workers mapping one index file cost one copy of physical memory. Loading large model weights: mapping the file makes "loading" instant, pages arrive as layers are first used, and a second process serving the same model pays nothing extra.
+
+**Where it bites.**
+
+- **I/O becomes invisible.** Any memory access might block on a major fault, and you cannot give it a timeout or run it asynchronously. A disk error has no return code to arrive in, so it is delivered as a signal (`SIGBUS`) that kills an unprepared process.
+- **Overhead per page.** Each first touch is a trap into the kernel, and each mapped page needs a TLB entry. When the kernel evicts a mapped page, it must also invalidate that translation on every core running the process, which gets expensive with many threads.
+- **Eviction you cannot steer.** The kernel decides which pages to drop and when dirty pages are written. A database must not let a modified page reach disk before the log record describing the change, and it knows which pages it will need next. The page cache knows neither.
+
+That last point is why most database engines keep their own [buffer pool](../system-design/storage-engines#buffer-pools) rather than mapping their files.
+
 ## Common traps
 
 - **Confusing a program with a process.** One program can be running as many processes.
@@ -339,6 +458,9 @@ The OS also keeps recently used disk blocks in memory (the **page cache**), so m
 - **Mixing up TLB misses and page faults.** A TLB miss means the translation is not cached; the page may well be in memory. A page fault means the page is not in memory.
 - **Assuming more memory always means fewer page faults.** Not under FIFO.
 - **Thinking the file name is stored in the inode.** It is stored in the directory.
+- **Treating a returned `write` as saved.** The bytes are in the page cache. They are durable only after a successful `fsync`, and a new file also needs its directory synced.
+- **Reading low "free" memory as memory pressure.** The page cache is supposed to fill spare RAM. Look at "available".
+- **Initializing a big array on one thread of a multi-socket machine.** First touch puts every page on that thread's NUMA node, and the workers on other sockets pay for it on every access.
 
 ## Explain it simply
 
@@ -359,6 +481,10 @@ An operating system is the manager of a shared machine. Many programs want to us
 9. Why can FIFO suffer from Belady's anomaly while LRU cannot?
 10. What does an inode store, and where is the file's name kept?
 11. What problem does journaling solve?
+12. A program calls `write`, gets a success return, and the machine loses power one second later. Is the data on disk? What must the program do to be sure, and what extra step does a newly created file need?
+13. Process A has just read a 1 GiB file with `read`. Process B now maps the same file and touches every page. Are B's faults minor or major, and how much additional physical memory does B's mapping use?
+14. Why do most database engines manage their own buffer pool instead of mapping their data files?
+15. On a two-socket machine, the main thread allocates and zero-fills a 64 GiB array, then 32 threads spread over both sockets process it. Where do the pages live, why is this slow, and what are two fixes?
 
 ::: details Answers
 1. Kernel mode can execute privileged instructions and access all memory and devices; user mode cannot. A program enters the kernel through a system call (or an interrupt or exception), which switches modes and runs a fixed kernel routine.
@@ -372,6 +498,10 @@ An operating system is the manager of a shared machine. Many programs want to us
 9. LRU has the stack property: the pages kept with $n$ frames are always a subset of those kept with $n + 1$, so more frames can only turn faults into hits. FIFO's contents depend on load order and lack that property.
 10. Metadata (size, owner, permissions, timestamps, link count) and the locations of the data blocks. The name is stored in the directory entry that points to the inode.
 11. A crash in the middle of a multi-step update could leave the on-disk structures inconsistent. Journaling logs the intended changes first so that recovery can complete or discard each operation as a whole.
+12. Not necessarily. `write` copied the bytes into the page cache and marked the pages dirty; writeback may not have run yet. The program must call `fsync` and see it succeed before treating the data as saved. For a new file it must also `fsync` the containing directory, because the directory entry that names the file is a separate piece of data.
+13. Minor, as long as the pages are still cached: A's reads already brought them into the page cache, so each fault only fills in a page table entry. The mapping uses almost no additional memory (just page table entries), because B's pages are the same frames the cache already holds.
+14. With a mapping the kernel chooses what to evict and when dirty pages reach disk, which conflicts with write-ahead logging (a page must not be written before its log record). I/O errors arrive as signals, any access can block on a hidden major fault, and page-table and TLB maintenance becomes a bottleneck with many threads. A buffer pool gives the engine control of all of these.
+15. All on the main thread's node, because first touch assigns each frame on the node of the core that faults it in. Threads on the other socket make only remote accesses, and all 32 threads share one node's memory bandwidth. Fixes: initialize in parallel so each thread first touches the part it will process (with threads pinned), or interleave the array across nodes (for example `numactl --interleave=all`) when every thread reads all of it.
 :::
 
 ## Suggested problems
@@ -387,3 +517,8 @@ An operating system is the manager of a shared machine. Many programs want to us
 - [MIT 6.1810 Operating System Engineering and the xv6 book](https://pdos.csail.mit.edu/6.828/). A small teaching Unix with a free commentary that shows how the ideas are implemented.
 - [Linux kernel documentation](https://docs.kernel.org/). Primary source for scheduling, memory management and file systems in a real kernel.
 - [MIT OpenCourseWare 6.033 Computer System Engineering](https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/). Lectures on virtual memory, threads and fault tolerance.
+- [mmap(2), Linux manual page](https://www.man7.org/linux/man-pages/man2/mmap.2.html). The reference for shared, private and anonymous mappings and their flags.
+- Andrew Crotty, Viktor Leis and Andrew Pavlo, [Are You Sure You Want to Use MMAP in Your Database Management System?](https://db.cs.cmu.edu/mmap-cidr2022/), CIDR 2022. Paper and talk on the correctness and performance problems of building a database on file mappings.
+- [NUMA memory policy](https://docs.kernel.org/6.8/admin-guide/mm/numa_memory_policy.html), Linux kernel documentation. The default (local, first-touch) policy and the bind, preferred and interleave alternatives.
+- [numactl(8), Linux manual page](https://man7.org/linux/man-pages/man8/numactl.8.html). Running a program with a chosen CPU and memory placement.
+- Ulrich Drepper, [What every programmer should know about memory](https://lwn.net/Articles/250967/), LWN, 2007. A long free series on caches, virtual memory and NUMA from the programmer's side.

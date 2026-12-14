@@ -401,6 +401,8 @@ Dynamic programming is exact, and it needs two things that real problems rarely 
 
 The rest of this part removes these requirements one at a time. Sampling replaces the model. Function approximation replaces the table.
 
+[Model-based RL and search](./model-based-and-search) returns to planning, this time with a model that is learned.
+
 ## Common traps
 
 - **Stopping when the values stop changing much and assuming the policy is still improving.** The greedy policy usually stabilizes far earlier than the values. Conversely, a loose tolerance can leave a wrong action where two actions are nearly tied.

@@ -345,7 +345,7 @@ def count_vowels_in_ranges(s, queries):
 assert count_vowels_in_ranges("leetcode", [(0, 4), (4, 8), (0, 8)]) == [2, 2, 4]
 ```
 
-A reminder of when **not** to reach for this: if the array is modified between queries, each change invalidates $O(n)$ prefix entries. Mixed updates and queries need a Fenwick tree or a segment tree, which are beyond this chapter.
+A reminder of when **not** to reach for this: if the array is modified between queries, each change invalidates $O(n)$ prefix entries. Mixed updates and queries need a Fenwick tree or a segment tree, which have their own chapter: [Segment trees, Fenwick trees and sparse tables](./segment-and-fenwick-trees).
 
 ## Complexity summary
 

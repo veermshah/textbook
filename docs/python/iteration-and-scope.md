@@ -288,6 +288,8 @@ callbacks = [lambda i=i: i for i in range(3)]         # default argument freezes
 assert [f() for f in callbacks] == [0, 1, 2]
 ```
 
+Closures are the building block of decorators; see [Python language features](./language-features#decorators).
+
 ## Hashable keys
 
 Dict keys and set elements must be **hashable**: their hash must never change, which in practice means immutable.
@@ -340,6 +342,8 @@ assert not ok
 This matters for `functools.cache` too: every argument of a cached function must be hashable, so pass tuples, not lists.
 
 Hashing a tuple or string costs time proportional to its length. A memo keyed by long tuples adds that factor to every lookup. When the state is a set of small integers, a [bitmask](../dsa/bit-manipulation) is a faster key.
+
+To make your own class usable as a key, see [`__eq__` and `__hash__` go together](./language-features#eq-and-hash-go-together).
 
 ## `pop(index)` versus `remove(value)`
 
@@ -429,6 +433,8 @@ assert list(gen) == []                      # a generator can only be consumed o
 ```
 
 A comprehension has its own scope, so its loop variable does not leak out. Keep them simple: if it needs more than one `for` and one `if`, or it has side effects, write a normal loop.
+
+Generators in full, including `yield`, `yield from` and lazy pipelines, are covered in [Python language features](./language-features#generators).
 
 ## Common traps
 

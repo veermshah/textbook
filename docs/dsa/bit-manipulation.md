@@ -101,6 +101,8 @@ def is_power_of_two(x):
 assert [n for n in range(1, 20) if is_power_of_two(n)] == [1, 2, 4, 8, 16]
 ```
 
+The `x & -x` trick drives the Fenwick tree; see [Segment trees, Fenwick trees and sparse tables](./segment-and-fenwick-trees#fenwick-trees).
+
 ## Counting set bits
 
 [191. Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) asks how many bits of a number are 1. This count is called the **population count** or **Hamming weight**.

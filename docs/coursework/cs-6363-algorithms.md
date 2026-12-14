@@ -154,6 +154,8 @@ The same reasoning shows that [union-find](../dsa/graph-algorithms) operations a
 
 ## Network flow
 
+[Advanced graph algorithms](../dsa/advanced-graphs) proves the Edmonds-Karp bound and covers Dinic and bipartite matching with code.
+
 ### Intuition
 
 Picture a network of pipes, each with a maximum rate, connecting a **source** $s$ to a **sink** $t$. How much can flow from $s$ to $t$ per second? The question looks narrow, and it is one of the most reusable tools in algorithms: matching people to jobs, routing, scheduling and image segmentation all reduce to it.

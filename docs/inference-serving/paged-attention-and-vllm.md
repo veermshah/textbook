@@ -334,6 +334,8 @@ Hosted model providers expose the same mechanism as **prompt caching**, usually 
 
 **Isolation.** A shared cache is a shared resource. A cache hit is observably faster than a miss, so if tenants share a cache, one tenant can probe whether another has recently sent a particular prefix by timing requests. Multi-tenant systems scope prefix caches per tenant or per organization for this reason.
 
+Evicted blocks can be tiered to slower storage instead of dropped; see [KV cache offload and reuse](./serving-frameworks#kv-cache-offload-and-reuse).
+
 ## The vLLM engine
 
 vLLM is the open-source engine that came out of the PagedAttention paper. Its design is easiest to understand as the consequences of the ideas so far.

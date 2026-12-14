@@ -176,6 +176,8 @@ assert words_with_prefix(trie, "x") == []
 
 That inner function is the choose, explore, undo pattern from [Backtracking](./backtracking), run over the trie instead of an abstract decision tree.
 
+Production autocomplete stores the top-k completions at every node; see [More worked designs](../system-design/more-worked-designs#case-study-3-search-typeahead).
+
 ## Wildcards
 
 [211. Design Add and Search Words Data Structure](https://leetcode.com/problems/design-add-and-search-words-data-structure/) adds a `.` that matches any single character. A normal character follows one edge. A wildcard has to try every edge, so the search becomes a small backtracking search:
@@ -354,11 +356,13 @@ The shape matches the analysis. With many short words the quadratic pair loop is
 
 The trie approach restarts from the root at every position of the text, re-reading characters it has already seen. The **Aho-Corasick algorithm** removes the restarts. It adds a **failure link** to every trie node, pointing to the node for the longest proper suffix of the current string that is also a prefix in the trie. When the next character does not match, the search follows the failure link instead of starting over, the same idea as the Knuth-Morris-Pratt algorithm for a single pattern. The text is then scanned once, and the total time is linear in the length of the patterns plus the text plus the number of matches reported. For Word Container that is $O(n \cdot m)$ plus the matches. It is the standard tool when you need to find many fixed patterns in a long text.
 
+For the single-pattern version of failure links, see the prefix function in [String algorithms](./string-algorithms#the-prefix-function-and-kmp).
+
 ## Variants worth knowing
 
 - **Counts on nodes.** Store how many words pass through each node to answer "how many words start with this prefix?" in $O(L)$, and to support deletion.
 - **Binary tries.** Insert numbers bit by bit, most significant bit first. Used for "maximum XOR of two numbers" problems: for each number, walk the trie preferring the opposite bit at every level (see [Bit manipulation](./bit-manipulation)).
-- **Radix trees** (compressed tries) merge chains of single-child nodes. **Suffix trees** and suffix arrays index all suffixes of one text to answer substring queries.
+- **Radix trees** (compressed tries) merge chains of single-child nodes. **Suffix trees** and suffix arrays index all suffixes of one text to answer substring queries (see [String algorithms](./string-algorithms#suffix-arrays-briefly)).
 
 ## Common traps
 

@@ -184,6 +184,8 @@ The matching machine is a **pushdown automaton (PDA)**: a finite automaton plus 
 
 PDAs and CFGs are equivalent: a language has a context-free grammar if and only if some PDA recognizes it. One difference from the finite case matters: **deterministic PDAs are strictly weaker than nondeterministic ones.** Programming language grammars are designed to fall in the deterministic subset so that parsing takes linear time.
 
+Grammar-guided decoding for language models runs exactly this kind of machine over tokens; see [Constrained decoding and structured output](../llms/inference#json-schema-where-a-stack-is-needed).
+
 ### Limits of context-free languages
 
 A single stack cannot keep two counts in step. $\{a^n b^n c^n\}$ is **not** context-free: matching the $b$'s against the $a$'s uses up the stack, leaving nothing to check the $c$'s against. There is a pumping lemma for context-free languages (with two pumped pieces instead of one) that proves this.

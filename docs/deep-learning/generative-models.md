@@ -167,6 +167,8 @@ log_p = -0.5 * np.log(2 * np.pi) - z**2 / 2
 assert abs((log_q - log_p).mean() - kl_to_standard_normal(0.7, 0.4)) < 0.01
 ```
 
+The same bound used for inferring parameters rather than latents is [variational inference](../math/bayesian-inference#variational-inference).
+
 ### The reparameterization trick
 
 The reconstruction term is an expectation over samples $z \sim q_\phi(z \mid x)$, and we need its gradient with respect to the encoder's parameters. But "draw a random sample" is not a differentiable operation: you cannot backpropagate through a dice roll.
@@ -595,6 +597,8 @@ Running hundreds of network evaluations over every pixel of a high-resolution im
 The autoencoder handles fine texture. The diffusion model handles composition and meaning, on a tensor many times smaller. Text conditioning enters the denoising network through cross-attention to the output of a text encoder (attention is covered in [CNNs, RNNs and attention](./architectures)). This is the design behind Stable Diffusion, and it is why the VAE remains part of modern image generators even though it is no longer the generator itself.
 
 The denoising network was originally a convolutional U-Net. More recent systems use transformers operating on patches of the latent, the same architecture as in [Transformers in detail](../llms/transformers).
+
+Models that read images instead of generating them are in [Vision-language models](../computer-vision/vision-language-models).
 
 ## Flow matching
 

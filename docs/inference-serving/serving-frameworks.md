@@ -226,6 +226,169 @@ Three lessons come out of these numbers.
 - **Raising the maximum context length is not free.** In an engine that pages memory, it only lets individual requests grow. In a server with fixed slots, it is divided among the slots, and a request longer than its slot fails even though the device has room in total.
 - **Capacity is a token budget, not a request count.** The useful planning number is how many tokens are live at once, and [Latency and throughput models](./latency-and-throughput) turns it into requests per second.
 
+## Disaggregated prefill and decode
+
+The engines above run both phases of a request on the same devices. The next four sections cover mechanisms that sit between an engine and a fleet, and that you will meet as configuration options or as separate components around the frameworks.
+
+[Prefill and decode are different workloads](./prefill-and-decode#prefill-and-decode-are-different-workloads): prefill is one large compute-bound pass, and decode is many small passes limited by memory bandwidth that only become efficient in big batches. Co-located, they get in each other's way. A long prefill stalls every stream in the batch, and [chunked prefill](./batching-and-scheduling#prefill-interference-and-chunked-prefill) softens that at the expense of the long request's own time to first token (TTFT). The two phases also want different settings: batch limits, degrees of parallelism, even different hardware.
+
+**Mechanism.** Run two pools of workers. A router sends a new request to a **prefill worker**, which processes the prompt and produces the KV cache along with the logits for the first output token. The KV cache is then copied to a **decode worker**, which adds the sequence to its running batch and generates the rest. Each pool is tuned and scaled on its own: more prefill workers for prompt-heavy traffic, more decode workers for long outputs.
+
+**What it buys.**
+
+- Decode workers never run a long prompt, so inter-token latency stays even. The stutter described in the batching chapter disappears at the source.
+- Prefill workers never wait behind a decode batch, so a prompt starts as soon as a prefill worker is free and TTFT is easier to bound.
+- Each phase can be held to its own target (TTFT for one pool, time per output token for the other), which is how the DistServe paper frames the gain: more requests served within both targets per device, not more raw tokens per second.
+
+**The cost** is moving the KV cache. Its size is prompt tokens times bytes per token, and for the 8B model used throughout this part (128 KiB per token) an 8,000-token prompt is about 1 GB. The transfer sits between the end of prefill and the first decode step, so it delays the first or the second token, depending on which worker samples the first one. Whether that matters is a bandwidth question, and the arithmetic is the same as for loading a stored cache, worked through in [KV cache offload and reuse](#kv-cache-offload-and-reuse) below. Over the links found inside a server or an RDMA-class cluster network, the copy takes a small fraction of the prefill time it follows. Over ordinary slow networking it can cost more than the interference it removes.
+
+Disaggregation is worth it when prompts are long, load is high enough that interference is constant, latency targets are tight, and the pools are joined by fast links. It is not worth it when:
+
+- **Prompts are short or mostly served from the prefix cache.** The prefill is then too small to disturb anyone, and the hand-off adds a hop.
+- **The fleet is small.** Two pools fragment capacity: an idle prefill worker cannot help an overloaded decode pool, and the right ratio between the pools moves with the traffic mix.
+- **The interconnect is slow** compared with the KV sizes involved.
+
+It also adds a moving part to operate: a transfer path that can fail or back up, and a router that must pick a worker in each pool.
+
+## CUDA graphs
+
+A decode step for a small batch is hundreds to thousands of tiny operations: for each layer a normalization, several projections, an attention call, an MLP and two residual additions. Each one is a separate kernel launch that passes through Python, the framework's dispatch code and the driver before the device sees it ([CUDA basics](../gpu-performance/cuda-basics#how-this-maps-to-pytorch)). When every kernel finishes in microseconds, the device is idle between launches and the CPU sets the step time. This is the fixed per-step overhead that the roofline picture of decode leaves out, and it is largest exactly where latency matters most: small models and small batches.
+
+**Mechanism.** A **CUDA graph** records a sequence of kernel launches once and replays it with a single call. During **capture** the engine runs one decode step in a recording mode. Nothing is skipped on that run, but the launches and their arguments are stored as a graph. Every later step **replays** the graph: one submission from the CPU, and the device runs the kernels back to back with no host code in between.
+
+**The constraint** is that a replay is literal. It runs the same kernels with the same arguments, and that includes the same memory addresses and tensor shapes.
+
+- Inputs are copied into fixed buffers that the graph reads, and outputs are read from fixed buffers.
+- Shapes must be static, so the batch size is baked into the graph.
+- No branch may depend on tensor values, and nothing inside the captured region may pull a result back to the CPU.
+
+Decode fits well: one new token per sequence, the same layers every step. What varies is the batch size, since continuous batching changes it from step to step. Engines therefore capture a **set of batch sizes** at startup and, at run time, pad the batch up to the smallest captured size that covers it.
+
+```python
+def pick_captured_size(batch_size, captured_sizes):
+    """Smallest captured graph that fits the batch, or None to run without a graph."""
+    fitting = [s for s in captured_sizes if s >= batch_size]
+    return min(fitting) if fitting else None
+
+
+assert pick_captured_size(5, [1, 2, 4, 8, 16]) == 8          # 3 padding rows ride along
+assert pick_captured_size(16, [1, 2, 4, 8, 16]) == 16
+assert pick_captured_size(20, [1, 2, 4, 8, 16]) is None      # falls back to launching kernel by kernel
+```
+
+The parts that do not fit stay outside. Sampling, stop checks and scheduling run on the CPU between replays. Attention over caches of varying length is the hard case: some engines capture only the pieces between attention calls and launch attention normally, and capture the whole step only when the attention kernel in use supports it. Prefill, whose token count differs for every request, often runs without a graph.
+
+**The cost.**
+
+- **Startup time.** Each captured size needs warm-up runs and a capture, which lengthens cold starts ([Failure modes](#failure-modes)).
+- **Memory.** Each graph keeps its buffers alive for as long as it exists, in a pool separate from ordinary allocations. More captured sizes means less memory for the KV cache.
+- **Padding.** Rows added to reach a captured size cost real arithmetic.
+- **Rigidity.** Anything dynamic added to the forward pass either breaks capture or silently runs outside it, and a batch size with no graph takes the slow path. A step-time histogram with two humps is the usual sign.
+
+## Multi-LoRA serving
+
+A [LoRA](../llms/fine-tuning#the-idea-of-lora) adapter changes a weight matrix $W_0$ by a low-rank product $BA$. The fine-tuning chapter notes that the adapter can be merged, $W = W_0 + BA$, for zero added latency. That is the right choice for one adapter. A product with a thousand customer-specific adapters cannot merge: each merged model is a full copy of the weights, and requests for different copies cannot share a forward pass.
+
+**Mechanism.** Keep one base model in device memory and leave the adapters unmerged. For a request using adapter $a$, each adapted layer computes
+
+$$
+h = W_0 x + B_a (A_a x).
+$$
+
+The first term is the same for every request, so the whole batch shares it, whichever adapters its members use. The second term is two thin matrix products per request, using that request's $A$ and $B$. The engine gathers the right adapter weights for each row of the batch and runs the small products as a batched operation.
+
+```python
+import numpy as np
+
+
+def test_mixed_adapter_batch():
+    r = np.random.default_rng(0)
+    d, rank, n_adapters = 64, 4, 3
+    W0 = r.standard_normal((d, d))
+    A = r.standard_normal((n_adapters, rank, d))
+    B = r.standard_normal((n_adapters, d, rank))             # any alpha / r scale is folded into B
+    x = r.standard_normal((5, d))                            # a batch of 5 requests
+    adapter_of = np.array([0, 2, 2, 1, 0])                   # which adapter each request asked for
+
+    base = x @ W0.T                                          # one product shared by the whole batch
+    squeezed = np.einsum("bri,bi->br", A[adapter_of], x)     # per-request A, down to rank numbers
+    h = base + np.einsum("bdr,br->bd", B[adapter_of], squeezed)
+
+    for i, a in enumerate(adapter_of):
+        merged = W0 + B[a] @ A[a]                            # what a dedicated merged model would use
+        assert np.allclose(h[i], merged @ x[i])
+
+    # Rank 16 on a 4096 x 4096 matrix: under 1% of the base layer's parameters and arithmetic.
+    assert 16 * (4096 + 4096) / 4096**2 == 0.0078125
+```
+
+**What it buys.** An adapter is under 1% of the size of the matrices it modifies, so more than a hundred of them take about as much memory as one extra copy of those matrices, and the ones not in use can wait in host memory. All tenants share one batch, which keeps the base model's weights amortized over many sequences, the thing decode efficiency depends on.
+
+**The cost.**
+
+- **Latency.** The extra arithmetic is small, but it arrives as additional kernels and memory reads in every adapted layer, and adapters of different ranks in one batch need padding or specialized kernels. With a single adapter, merging is faster.
+- **Adapter memory management.** Adapters live in host memory or on disk, and only those needed by running requests are on the device. Engines cap how many are resident and evict the least recently used. A request for a cold adapter waits for a load, which shows up as a TTFT spike. Looking at the waiting queue lets an engine fetch adapters before their requests are scheduled.
+- **Scheduling.** Many distinct adapters in one batch take device memory away from the KV cache. Grouping requests by adapter raises throughput and can starve rarely used adapters, so it is a fairness trade-off.
+- **Caches are per adapter.** KV entries computed under one adapter are wrong for another, so a [prefix cache](./paged-attention-and-vllm#prefix-caching) hit needs the same adapter as well as the same tokens.
+
+## KV cache offload and reuse
+
+[Prefix caching](./paged-attention-and-vllm#prefix-caching) reuses KV blocks that are still in device memory. That memory is small next to everything worth keeping. A user who pauses for five minutes, or a document queried again an hour later, will usually find its blocks evicted, and the prompt is prefilled from scratch.
+
+**Mechanism.** Add slower, larger tiers under the device. When blocks are evicted, or on a schedule, copy them to host memory, then to local disk, then to a remote store that every replica can reach. Entries are keyed the same way as the in-memory cache, by the exact token prefix (plus model and adapter). On a lookup that misses on the device and hits a lower tier, the engine loads the blocks and prefills only the remainder.
+
+**Loading is not always faster than recomputing.** Recomputing $n$ tokens takes $n$ divided by the prefill rate. Loading takes a fixed lookup delay plus the bytes divided by the bandwidth of the tier. Setting the two equal gives a break-even bandwidth:
+
+$$
+\text{bandwidth}^{*} = \text{KV bytes per token} \times \text{prefill tokens per second}.
+$$
+
+A tier slower than that loses to the GPU for every prefix length. The numbers below use the illustrative accelerator from [Prefill, decode and the KV cache](./prefill-and-decode) (100 TFLOP/s) and an 8B model at 128 KiB per token. The tier bandwidths are round figures for the example.
+
+```python
+def kv_recompute_seconds(tokens, prefill_tokens_per_s):
+    return tokens / prefill_tokens_per_s
+
+
+def kv_load_seconds(tokens, bytes_per_token, bandwidth_bytes_per_s, fixed_s=0.0):
+    return fixed_s + tokens * bytes_per_token / bandwidth_bytes_per_s
+
+
+def breakeven_bandwidth(bytes_per_token, prefill_tokens_per_s):
+    return bytes_per_token * prefill_tokens_per_s
+
+
+def test_load_or_recompute():
+    per_token = 2 * 32 * 8 * 128 * 2                  # 128 KiB: 32 layers, 8 KV heads, width 128, 16-bit
+    prefill_rate = 1e14 / (2 * 8e9)                   # 100 TFLOP/s over 2 FLOP per weight per token
+    assert per_token == 131_072 and prefill_rate == 6250
+
+    star = breakeven_bandwidth(per_token, prefill_rate)
+    assert np.isclose(star, 0.8192e9)                 # 0.82 GB/s, about 6.6 Gbit/s
+
+    n = 8_000                                         # an 8,000-token prefix is 1.05 GB of KV
+    recompute = kv_recompute_seconds(n, prefill_rate)
+    assert np.isclose(recompute, 1.28)
+    host_ram = kv_load_seconds(n, per_token, 20e9)    # host memory to device
+    nvme = kv_load_seconds(n, per_token, 3e9)         # local solid-state disk
+    net_100g = kv_load_seconds(n, per_token, 12.5e9)  # 100 Gbit/s link
+    net_1g = kv_load_seconds(n, per_token, 0.125e9)   # 1 Gbit/s link
+    assert host_ram < 0.06 and nvme < 0.36 and net_100g < 0.09
+    assert net_1g > 6 * recompute                     # slower than starting over
+
+    # A short prefix from a remote store with 50 ms of fixed delay: recomputing wins.
+    assert kv_load_seconds(200, per_token, 1.25e9, fixed_s=0.05) > kv_recompute_seconds(200, prefill_rate)
+
+    # Without grouped-query attention the cache is 4x larger, and a 10 Gbit/s link no longer keeps up.
+    assert breakeven_bandwidth(4 * per_token, prefill_rate) > 1.25e9
+```
+
+Two patterns follow. Larger models favor loading: weights per layer grow with the square of the model width while KV bytes per layer grow linearly, so prefill slows down faster than the cache grows. Short prefixes favor recomputing, because the fixed delay dominates. The same arithmetic prices the hand-off in [disaggregated serving](#disaggregated-prefill-and-decode): the 1.05 GB above crosses a 100 Gbit/s link in about 84 ms, after a prefill of 1.28 s.
+
+**Cache-aware routing.** With several replicas, a device-level cache helps only if the request lands on the replica that holds it. Round-robin routing sends a conversation's turns to different replicas and misses every time. A cache-aware router keeps an approximate record of which prefixes each replica has served, sends a request to the replica with the longest match, and falls back to the least loaded replica when loads drift too far apart. That fallback matters: pure affinity lets one popular prefix overload a single replica. A shared remote tier loosens the coupling, since any replica can load the prefix at the price computed above.
+
+**The cost.** Stored KV is large: a gigabyte for one 8,000-token prefix here, so a tier fills quickly and needs its own eviction policy. Writes compete for the same links as reads. Entries are valid only for the exact model version, precision and adapter that produced them, so the cache must be dropped on a rollout. And a store shared across tenants widens the [timing side channel](./paged-attention-and-vllm#prefix-caching) noted for prefix caches.
+
 ## Observability
 
 A service you cannot see into cannot be operated. LLM services need the usual signals plus several that are specific to token generation.
@@ -372,6 +535,8 @@ Most incidents follow a change. Changes to an LLM service include new weights, a
 - **Shadow**: replay production requests against the new version without returning its answers, and compare offline.
 - **Keep rollback fast**: the previous version's replicas should be restartable in the time it takes to load weights.
 
+The general mechanics of canaries, rollbacks and Kubernetes rolling updates are in [Deploying software](../system-design/deploying-software#deploy-strategies-and-rollbacks).
+
 ## Common traps
 
 - **Choosing an engine from someone else's benchmark.** Workload shape changes the ranking.
@@ -383,6 +548,8 @@ Most incidents follow a change. Changes to an LLM service include new weights, a
 - **Unbounded client retries.** They turn a blip into an outage.
 - **Logging full prompts by default.** They contain user data.
 - **Copying launch flags from a tutorial.** Context length, memory fraction and concurrency caps decide capacity. Work out the KV budget for your model and traffic instead.
+- **Assuming a stored KV cache always beats recomputing.** Below the break-even bandwidth, or for short prefixes behind a fixed lookup delay, the GPU recomputes faster than the tier can deliver. The same test decides whether splitting prefill from decode pays.
+- **Merging adapters, or giving each one a replica, in a multi-tenant service.** Every merged copy is a whole model that cannot share a batch with the others. Keep one base model and apply adapters per request, and remember that cached prefixes belong to one adapter.
 
 ## Explain it simply
 
@@ -404,6 +571,9 @@ Running the kitchen is a separate skill. You watch how long the line at the door
 10. What should be versioned together as one deployable artifact, and why?
 11. A model's KV cache costs 128 KiB per token and 40 GiB of device memory is left for it. How many requests averaging 2,500 live tokens fit if memory is allocated as tokens arrive? How many if every request is charged a full 8,192-token context?
 12. A llama.cpp server is started with a 32,768-token context and 8 parallel slots. A user sends a 6,000-token document to summarize. What happens, and what are two fixes?
+13. A fleet splits prefill and decode into separate pools. Which latency metric of which requests improves, what new cost appears, and under what traffic would you keep the phases together?
+14. Why does a CUDA graph speed up decode steps at small batch sizes, and why do engines capture several graphs instead of one?
+15. A model's KV cache costs 512 KiB per token and its prefill runs at 5,000 tokens per second. What is the slowest storage tier, in GB/s, from which loading a cached prefix beats recomputing it? Would a 10 Gbit/s network store qualify?
 
 ::: details Answers
 1. An API frontend, a scheduler, a KV memory manager, an execution backend, a sampler with output control, and an operations surface (metrics, tracing, health, model loading).
@@ -418,6 +588,9 @@ Running the kitchen is a separate skill. You watch how long the line at the door
 10. Weights, tokenizer, chat template, quantization, engine version and default sampling parameters. Each affects outputs, and a mismatch between any two (for example a template from a different model) degrades quality without raising an error.
 11. 128 KiB per token means 8,192 tokens per GiB, so 40 GiB holds 327,680 tokens. Allocated as they arrive: $327{,}680 / 2{,}500 \approx 131$ requests. Charged the full context: $327{,}680 / 8{,}192 = 40$ requests.
 12. Each slot gets $32{,}768 / 8 = 4{,}096$ tokens, so the document does not fit in a slot and the request fails or is truncated, even though the server's total context is far larger. Fixes: fewer parallel slots (for example 4 slots of 8,192 tokens), or a larger total context if memory allows.
+13. Inter-token latency of streams that are already decoding improves most, because no long prompt is ever inserted into their batch. TTFT becomes more predictable because prompts do not queue behind decode work. The new cost is copying each request's KV cache from a prefill worker to a decode worker (about prompt tokens times KV bytes per token), plus a second pool to size and operate. Keep the phases together when prompts are short or mostly prefix-cache hits, when the fleet is too small to split without stranding capacity, or when the link between pools is slow relative to the KV sizes.
+14. At small batch sizes each kernel is tiny, so the time to launch thousands of kernels from the CPU exceeds the time the device spends running them. A graph replays the whole recorded sequence with one submission. A graph fixes tensor shapes, including batch size, and continuous batching changes the batch size every step, so engines capture a set of sizes and pad each batch up to the nearest one. Each extra graph costs startup time and memory.
+15. Break-even bandwidth is bytes per token times prefill rate: $512 \times 1024 \times 5{,}000 = 2.62 \times 10^{9}$ bytes per second, about 2.6 GB/s. A 10 Gbit/s link carries 1.25 GB/s, which is below that, so recomputing on the GPU is faster than loading from that store at any prefix length.
 :::
 
 ## Further reading
@@ -430,3 +603,11 @@ Running the kitchen is a separate skill. You watch how long the line at the door
 - Beyer et al. (eds.), "Site Reliability Engineering" (Google), chapters on monitoring, handling overload and addressing cascading failures. Free online: https://sre.google/sre-book/table-of-contents/
 - Bronson et al., "Metastable Failures in Distributed Systems" (HotOS 2021), on failures sustained by their own feedback loops such as retry storms. Free from ACM SIGOPS: https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf
 - OpenTelemetry documentation, for tracing and metrics concepts: https://opentelemetry.io/docs/
+- Zhong et al., "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" (OSDI 2024), for the interference measurements and the case for separate pools. Free on arXiv: https://arxiv.org/abs/2401.09670v3
+- NVIDIA Dynamo documentation, "Disaggregated serving", for how one open-source stack routes requests and moves KV caches between prefill and decode workers: https://docs.nvidia.com/dynamo/latest/design-docs/disaggregated-serving
+- "Accelerating PyTorch with CUDA Graphs" (PyTorch blog), for capture, replay and the static-shape requirement: https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/
+- vLLM documentation, "CUDA Graphs", for how one engine combines whole-step and piecewise capture and picks a graph per batch: https://docs.vllm.ai/en/latest/design/cuda_graphs/
+- Sheng et al., "S-LoRA: Serving Thousands of Concurrent LoRA Adapters" (2023), for unmerged batched adapters and adapter memory management. Free on arXiv: https://arxiv.org/abs/2311.03285v3
+- vLLM documentation, "LoRA Adapters", for per-request adapter selection in practice: https://docs.vllm.ai/en/stable/features/lora/
+- Liu et al., "LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" (2025), for tiered KV storage and when loading loses to prefill. Free on arXiv: https://arxiv.org/html/2510.09665v2
+- SGLang documentation, "SGLang Router", for a cache-aware load-balancing policy: https://docs.sglang.ai/advanced_features/router.html

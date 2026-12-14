@@ -117,6 +117,8 @@ Why the formulas hold: level $d$ occupies indices $2^d - 1$ to $2^{d+1} - 2$. Th
 
 The complete shape also fixes the height: a complete tree with $n$ nodes has height $\lfloor \log_2 n \rfloor$. Both operations below walk one root-to-leaf path, so that height is their cost.
 
+Segment trees reuse this array layout; see [Segment trees, Fenwick trees and sparse tables](./segment-and-fenwick-trees#array-layout).
+
 ### Push: add at the end, sift up
 
 Put the new item in the next free slot (the end of the array), which keeps the shape. It may now be smaller than its parent. Swap it upward until it is not.

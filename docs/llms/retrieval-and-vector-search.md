@@ -211,6 +211,8 @@ assert info_nce(aligned) < 0.01 < info_nce(confused)
 assert np.isclose(info_nce(np.zeros((4, 4))), np.log(4))                   # no information: uniform guess
 ```
 
+Sentence-BERT and why raw BERT vectors compare poorly are in [Transformer-era NLP](../nlp/transformer-era-nlp#sentence-embeddings).
+
 ### Similarity metrics
 
 Three ways to compare two vectors $u$ and $v$:
@@ -575,6 +577,8 @@ assert ndcg([3, 2, 0], k=3, all_judged=[3, 3, 2]) < 1  # a grade-3 document was 
 ```
 
 Do not confuse two things both called recall. **ANN recall** compares an approximate index with exact search over the same vectors, and measures the index. **Retrieval recall** compares results with human relevance judgments, and measures the whole system. An index with 99% ANN recall on top of a poor embedding model faithfully returns the wrong documents.
+
+Precision@k, MAP and the exponential-gain form of nDCG are compared in [Recommender systems and learning to rank](../ml/recommender-systems#measuring-a-ranked-list).
 
 ## Common traps
 

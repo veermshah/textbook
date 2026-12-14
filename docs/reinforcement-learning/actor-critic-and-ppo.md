@@ -194,6 +194,8 @@ $$
 
 The constraint is on behavior, not parameters, and it comes with theory: a bound showing that performance improves if the surrogate improves by more than a penalty proportional to the policy change. TRPO works well and is complicated. Solving the constrained problem needs second-order machinery (conjugate gradients and a line search), which does not combine easily with shared networks, dropout or standard optimizers.
 
+Why the solution of the linearized problem is the natural gradient is derived in [Constrained optimization and duality](../math/constrained-optimization#where-constrained-optimization-shows-up-in-ml).
+
 ## PPO
 
 Proximal policy optimization (Schulman et al., 2017) asks for the benefit of a trust region using only first-order gradient steps on a modified objective.

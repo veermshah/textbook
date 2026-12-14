@@ -251,7 +251,7 @@ $$
 The asymmetry has a meaning. The expectation is taken under the **first** argument, so $D_{\mathrm{KL}}(p \,\Vert\, q)$ only cares about places where $p$ puts mass.
 
 - **Forward KL**, $D_{\mathrm{KL}}(p \,\Vert\, q)$ with $p$ the data: the penalty is enormous wherever the data occur but the model says "nearly impossible" ($q \approx 0$ where $p > 0$). Minimizing it forces the model to **cover** everything the data do. This is what maximum likelihood training does.
-- **Reverse KL**, $D_{\mathrm{KL}}(q \,\Vert\, p)$: the penalty is enormous wherever the model puts mass but the truth does not. Minimizing it makes the model **avoid** unlikely regions, even at the cost of ignoring some modes. This is the form used in variational inference.
+- **Reverse KL**, $D_{\mathrm{KL}}(q \,\Vert\, p)$: the penalty is enormous wherever the model puts mass but the truth does not. Minimizing it makes the model **avoid** unlikely regions, even at the cost of ignoring some modes. This is the form used in [variational inference](./bayesian-inference#variational-inference).
 
 If $q(x) = 0$ for some outcome with $p(x) > 0$, then $D_{\mathrm{KL}}(p \,\Vert\, q)$ is infinite. A model that declares something impossible and then sees it happen has made an infinitely costly mistake. This is why models are smoothed and why probabilities are clipped before taking logs.
 
@@ -528,6 +528,8 @@ assert entropy(with_temperature(base_logits, 0.5)) < entropy(with_temperature(ba
 assert np.isclose(entropy(with_temperature(base_logits, 1000.0)), np.log2(3), atol=1e-5)   # hot: nearly uniform
 assert with_temperature(base_logits, 0.01).max() > 0.999                                   # cold: nearly argmax
 ```
+
+Two uses are worked through in [Representation learning and distillation](../deep-learning/representation-learning): [InfoNCE as a bound on mutual information](../deep-learning/representation-learning#infonce-as-a-bound-on-mutual-information) and [knowledge distillation](../deep-learning/representation-learning#knowledge-distillation).
 
 ## Common traps
 

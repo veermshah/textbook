@@ -162,6 +162,8 @@ A Markov chain moves between states, and the next state depends only on the curr
 
 **Worked example.** For the chain in the figure, starting Up, $P(\text{Up after 2 days}) = 0.9 \cdot 0.9 + 0.1 \cdot 0.4 = 0.85$, the (Up, Up) entry of $P^2$. For the steady state, $\pi P = \pi$ gives $0.1\pi_U = 0.4\pi_D$, so $\pi_U = 4\pi_D$, and with $\pi_U + \pi_D = 1$, $\pi = (0.8, 0.2)$.
 
+For irreducibility, periodicity, detailed balance, absorbing chains and PageRank, see [Markov chains](../math/bayesian-inference#markov-chains).
+
 ### Counting processes
 
 - **Binomial process**: in each of a sequence of frames, an arrival happens with probability $p$. The number of arrivals in $n$ frames is Binomial($n, p$); the number of frames between arrivals is Geometric($p$).

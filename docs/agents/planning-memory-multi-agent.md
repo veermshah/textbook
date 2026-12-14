@@ -29,6 +29,8 @@ Think of the context window as a desk. Everything the model can use right now mu
 
 ## Planning
 
+How tree search over model outputs works, and what it costs, is in [Model-based RL and search](../reinforcement-learning/model-based-and-search#tree-search-over-language-model-outputs).
+
 ### Why a model needs a plan
 
 A language model generates one token at a time, each conditioned on what came before. Nothing in that process looks ahead. In an agent loop, the equivalent is choosing each action from the current transcript alone. On a long task this produces characteristic failures: doing steps in an order that forces rework, forgetting a requirement stated at the start, stopping after the first subgoal, or circling.
@@ -117,6 +119,8 @@ Context windows have grown very large, so it is tempting to append everything an
 - **It still ends.** A long enough task overflows any window.
 
 The working rule, sometimes called **context engineering**, is to treat context as a scarce budget and aim for the smallest set of high-signal tokens that lets the model do the next step well.
+
+The position effect is described in [Long contexts and lost in the middle](../llms/inference#long-contexts-and-lost-in-the-middle).
 
 ### Managing the context during a task
 

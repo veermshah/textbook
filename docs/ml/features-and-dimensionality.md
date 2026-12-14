@@ -226,6 +226,8 @@ Ninety percent cross-validated accuracy on pure noise. Among 5,000 random featur
 - **Audit features for availability.** For each one, write down when its value becomes known relative to the prediction time.
 - **Compute historical features as of the prediction time,** using only events before it (a point-in-time join).
 
+Time-ordered data has its own leaks; see [leakage specific to time series](./time-series#leakage-specific-to-time-series).
+
 ### Warning signs
 
 - Performance that is too good for the problem.

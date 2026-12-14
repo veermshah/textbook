@@ -386,6 +386,8 @@ This makes the sampled softmax an unbiased estimate of the full softmax. At serv
 
 **The price.** The towers interact only through one dot product at the very end. The model cannot represent "this user likes horror, *but only on weekend nights*" as an interaction between a user feature and an item feature, and it cannot use features of the (user, item) pair itself, such as "how many times this user already saw this item". That limitation is why retrieval is followed by ranking.
 
+The contrastive objective behind two-tower training is developed in [Representation learning and distillation](../deep-learning/representation-learning#contrastive-learning).
+
 ## The multi-stage funnel
 
 A production recommender narrows the catalog in stages, each stage using a more expensive model on fewer items:
@@ -663,6 +665,8 @@ assert abs(ips["B"] - 0.5) < 0.02
 
 Other remedies act on the list rather than the estimate: the logQ correction during training, re-ranking that caps how much of a page can come from the head of the catalog, and deliberate exploration.
 
+Inverse propensity weighting is derived in [Causal inference](./causal-inference#inverse-propensity-weighting).
+
 ## Exploration
 
 A recommender that always shows its current best guess never learns whether its other options were better. This is the **exploration-exploitation** tradeoff, studied as the **multi-armed bandit** problem: each item is an arm with an unknown payoff, and each impression either exploits the arm believed best or explores one whose value is uncertain.
@@ -674,6 +678,8 @@ Three standard strategies:
 - **Thompson sampling.** Keep a posterior distribution over each item's click rate (a Beta distribution for clicks), draw one sample from each, and show the item with the highest draw. Uncertain items sometimes draw high and get shown; as evidence accumulates, the posteriors narrow and exploration fades on its own.
 
 **Contextual bandits** extend these to scores that depend on user features, and are the usual framing for exploration slots in a ranked feed. Whatever the strategy, log the probability with which each item was shown. Those logged propensities are what make IPS-style off-policy evaluation of new models possible.
+
+The algorithms and their regret are developed in [Multi-armed bandits](../reinforcement-learning/bandits), including [contextual bandits](../reinforcement-learning/bandits#contextual-bandits) and [off-policy evaluation](../reinforcement-learning/bandits#off-policy-evaluation).
 
 ## Evaluating recommenders offline
 

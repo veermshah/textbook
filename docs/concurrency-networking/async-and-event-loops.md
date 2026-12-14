@@ -114,7 +114,7 @@ Three properties to notice, because they are true of every event loop:
 
 ## Coroutines and `await`
 
-Python has dedicated syntax for pausable functions. An `async def` function is a **coroutine function**. Calling it does not run it. It returns a **coroutine object**, which is driven with `.send()` just like a generator. `await x` means: run `x` to completion, and whenever `x` needs to pause, pause me too, passing the pause upward to whoever is driving.
+Python has dedicated syntax for pausable functions. An `async def` function is a **coroutine function**. Calling it does not run it. It returns a **coroutine object**, which is driven with `.send()` just like a generator. `await x` means: run `x` to completion, and whenever `x` needs to pause, pause me too, passing the pause upward to whoever is driving. Coroutines grew out of generators that can receive values with `send`; see [Python language features](../python/language-features#generators).
 
 To see the mechanism, define the simplest possible awaitable, one that pauses once, and drive a coroutine by hand:
 

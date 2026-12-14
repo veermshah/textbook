@@ -202,7 +202,7 @@ $$
 
 where $L$ is the number of layers, $h_{kv}$ the number of key/value heads, $d_{head}$ the width of one head, and $b$ the bytes per stored number. The leading 2 is for keys and values. Queries are never cached: they are only needed for the token being processed.
 
-With classic multi-head attention, $h_{kv} \times d_{head} = d$, the model width. With **grouped-query attention** (GQA), several query heads share one key/value head, so $h_{kv}$ is smaller than the number of query heads and the cache shrinks by the same factor. This is the main reason GQA exists.
+With classic multi-head attention, $h_{kv} \times d_{head} = d$, the model width. With **grouped-query attention** (GQA), several query heads share one key/value head, so $h_{kv}$ is smaller than the number of query heads and the cache shrinks by the same factor. This is the main reason GQA exists. MQA, GQA and latent attention (MLA) are compared, with a cache calculator for real models, in [Modern LLM architectures](../llms/modern-architectures#attention-variants-mha-mqa-gqa-and-mla).
 
 Two worked examples, using the published shapes of two open models:
 

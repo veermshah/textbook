@@ -120,6 +120,8 @@ The usual remedies:
 - **Chunked prefill.** Split a long prompt into chunks and process one chunk per iteration, interleaved with decode steps. The long request's TTFT gets somewhat worse. Everyone else's token stream stays smooth.
 - **Separate pools.** Some deployments run prefill and decode on different replicas and ship the KV cache between them, so the two phases never compete. This is called disaggregated serving.
 
+Running the two phases on separate pools is covered in [Disaggregated prefill and decode](./serving-frameworks#disaggregated-prefill-and-decode).
+
 ## A scheduler you can run
 
 The simulation below models an engine with a step time of the form found in the previous chapter: a fixed cost for reading the weights plus a small cost per sequence, and a prefill cost per prompt token. The constants are made up. Only comparisons between policies run on the same workload mean anything.

@@ -441,6 +441,8 @@ def test_analogy_on_toy_vectors():
 - **Bias.** Embeddings reproduce associations in their training text, including stereotypes about gender and ethnicity. This is measurable and matters when embeddings feed decisions about people.
 - **Antonyms are close.** "hot" and "cold" appear in the same contexts, so their vectors are similar.
 
+Contextual models that fix this are in [Transformer-era NLP](./transformer-era-nlp#bert).
+
 ## Sequence labeling
 
 Classification gives one label to a whole document. Many tasks need a label for **every token**: which words are nouns and verbs (**part-of-speech tagging**), or which words are part of a person's or a place's name (**named entity recognition**). The difficulty is ambiguity: "walks" is a verb in "she walks" and a noun in "long walks", and the right answer depends on the neighbors.
@@ -610,6 +612,8 @@ B-PER  I-PER     O       O   B-LOC   O
 NER is scored by entity-level F1: a predicted entity counts only if its boundaries and its type both match exactly.
 
 An HMM can only look at the current word and the previous tag. Its discriminative successor, the **conditional random field (CRF)**, scores a whole tag sequence using arbitrary features ("is capitalized", "ends in -ing") and is still decoded with Viterbi. Neural taggers then replaced hand-written features with vectors computed by a network. Full syntactic parsing (constituency and dependency trees) belongs to the same classical toolkit. Modern systems rarely need an explicit parser, so it is covered on the [CS 6320 course page](../coursework/cs-6320-natural-language-processing) rather than here.
+
+CRFs are derived, with code, in [Transformer-era NLP](./transformer-era-nlp#crfs-for-sequence-labeling).
 
 ## From recurrent networks to transformers
 

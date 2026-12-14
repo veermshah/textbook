@@ -223,6 +223,8 @@ assert abs(min(mu_grid, key=squared_error) - statistics.fmean(data)) < 1e-9   # 
 
 Maximum likelihood uses only the data. If you also have a prior belief $p(\theta)$, Bayes' theorem gives the posterior $p(\theta \mid \text{data}) \propto L(\theta) \, p(\theta)$, and maximizing it is **maximum a posteriori** (MAP) estimation: maximize $\ell(\theta) + \log p(\theta)$. The prior acts as a penalty term. A Gaussian prior centered at zero on the weights gives L2 regularization (weight decay), and a Laplace prior gives L1.
 
+For the full Bayesian treatment (posteriors, credible intervals, conjugate priors and MCMC), see [Bayesian inference, Markov chains and MCMC](./bayesian-inference).
+
 ## Confidence intervals
 
 A point estimate with no error bar is half an answer. "Accuracy is 90%" means something very different on 50 test examples than on 50,000.
@@ -486,6 +488,10 @@ assert t_cdf(1.96, 9) < 0.96                      # using 1.96 with n = 10 gives
 An **A/B test** is a hypothesis test run as a product experiment. Users are randomly split into a control group (A, the current version) and a treatment group (B, the change), and you compare a metric between them.
 
 **Randomization is the whole point.** Because a coin flip decides who sees what, the two groups are alike on average in every other respect, measured or not. Any difference beyond chance must therefore be caused by the change. Comparing users who happened to choose a feature against those who did not gives you correlation. Randomizing gives you causation.
+
+A Bayesian version that reports the probability B is better and the expected loss of each choice is in [Bayesian A/B testing](./bayesian-inference#bayesian-a-b-testing). Interleaving, label delays and paired comparisons in production systems are covered in [ML system design cases](../system-design/ml-design-cases).
+
+Variance reduction with CUPED, ratio metrics and interference between users are covered in [Causal inference and advanced experimentation](../ml/causal-inference#getting-more-from-randomized-experiments). For allocation that adapts during the experiment, see [bandits versus A/B tests](../reinforcement-learning/bandits#bandits-versus-a-b-tests).
 
 ### Worked example: a two-proportion test
 

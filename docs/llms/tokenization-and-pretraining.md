@@ -131,6 +131,8 @@ SentencePiece (Kudo and Richardson, 2018) is a library, not an algorithm. It imp
 
 Besides pieces of text, vocabularies contain **special tokens** that never come from ordinary text: beginning or end of sequence, padding, and markers that separate the roles in a conversation. A chat model does not receive "a list of messages". The messages are rendered into one token sequence by a **chat template** that inserts the role markers the model was trained with. Using the wrong template for a model is a common cause of mysteriously bad output.
 
+[Fine-tuning](./fine-tuning#chat-templates-and-the-loss-mask) builds the loss mask for a template.
+
 ### What tokenization means in practice
 
 - **Limits and prices are in tokens.** Context windows, rate limits and API prices are all counted in tokens, not words or characters. For English text a common rule of thumb is roughly four characters per token, but it varies a lot by language and content. Code, numbers and non-English text often take more tokens per character.
@@ -233,6 +235,8 @@ A freshly initialized model should start near $\ln V$. If your training loss at 
 
 BERT's recipe selects 15% of the token positions for prediction. Of those, 80% are replaced with a `[MASK]` token, 10% with a random token and 10% are left unchanged. Because the model sees both sides of each gap it builds strong representations for classification and retrieval, but it cannot generate text left to right. Since each sequence only supervises 15% of its positions, masked LM also gets less training signal per token than causal LM.
 
+Masked language modeling and its 80/10/10 rule are explained in [Transformer-era NLP](../nlp/transformer-era-nlp#masked-language-modeling).
+
 ### The data
 
 Pretraining corpora are assembled from web crawls, books, code repositories, encyclopedias and other large text sources. The GPT-3 paper, for example, lists a filtered version of Common Crawl, a web text collection, two book corpora and English Wikipedia. The raw data is never used as is. Typical processing steps:
@@ -247,6 +251,8 @@ Three consequences worth remembering:
 - **Knowledge cutoff.** The model knows nothing after its data was collected unless you put the information in the prompt (see [RAG](./evaluation-and-rag)).
 - **Memorization.** Text that appears many times in training can be reproduced verbatim. This matters for privacy, for copyright and for evaluation: a benchmark that leaked into the training set no longer measures what you think (see [Evaluation](./evaluation-and-rag)).
 - **Data quality is a lever, not a constant.** The scaling laws below describe a fixed data distribution. Better data shifts the whole curve.
+
+The full pipeline, from text extraction to MinHash deduplication and contamination checks, is in [Pretraining data](./pretraining-data).
 
 ### The training loop
 
@@ -356,6 +362,8 @@ Minimizing the fitted form under the constraint $C = 6ND$ gives $N \propto C^{\b
 ### What scale buys: in-context learning
 
 The GPT-3 paper (Brown et al., 2020) showed that a large enough pretrained model can perform many tasks it was never explicitly trained for when the task is described in the prompt, with zero or a few examples. This is **in-context learning**: no weights change, the "learning" happens inside one forward pass. Few-shot performance improved steadily with model size. It is the reason one pretrained model can be a translator, a classifier and a programmer, and it is the capability that every prompt, [RAG](./evaluation-and-rag) system and [agent](../agents/tool-use-and-agent-loops) in the rest of this book relies on.
+
+Why in-context learning works, and how to use it, is in [Prompting, reasoning and test-time compute](./prompting-and-test-time-compute#in-context-learning).
 
 ## Common misconceptions
 

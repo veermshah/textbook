@@ -933,6 +933,8 @@ Every step is individually deployable and individually reversible, because at ea
 
 Sometimes **rolling forward** (deploying a quick fix) is better than rolling back, for example when the bad version has already written data in a new format. Decide that case by case, but always keep the rollback path tested and fast: a rollback you have never exercised is a hope, not a plan.
 
+What to do when a rollout does go wrong is covered in [Incident response](../software-engineering/observability#incident-response).
+
 ## Infrastructure as code
 
 Clicking resources into existence in a web console is fast once and unrepeatable forever: nobody knows exactly how production was configured, staging drifts from it, and recreating it after a disaster is guesswork. **Infrastructure as code** (IaC) describes the infrastructure in files that are versioned, reviewed and applied by a tool.

@@ -186,6 +186,8 @@ Resuming correctly needs more than the weights:
 
 Forgetting the optimizer state is the classic mistake. Training resumes, but with Adam's statistics reset, and the loss jumps.
 
+The single-process version, with a runnable resume test, is in [NumPy and PyTorch fundamentals](../deep-learning/numpy-and-pytorch#checkpointing).
+
 ### How often
 
 Checkpointing has a cost. Writing one takes time $C$ during which the job makes no progress (or less). Checkpoint too often and the job spends its life writing. Too rarely and each failure destroys a lot of work. Let $\tau$ be the interval between checkpoints and $M$ the job's mean time between failures, with $C \ll \tau \ll M$.

@@ -107,7 +107,7 @@ Which ML problems are convex?
 |---|---|
 | linear regression (squared error) | neural networks with hidden layers |
 | logistic regression (cross-entropy) | k-means clustering |
-| support vector machines | matrix factorization |
+| support vector machines | [matrix factorization](../ml/recommender-systems#matrix-factorization) |
 | any of these plus an L1 or L2 penalty | Gaussian mixture models |
 
 Neural network losses are not convex. One quick way to see it: swapping two hidden units and their weights gives a different parameter vector with exactly the same loss, so there are many equally good minima with ridges between them. The theory in this chapter still guides practice, because near a minimum a smooth function looks like a convex quadratic bowl, and that local picture explains how the learning rate, momentum and conditioning behave.
@@ -334,6 +334,8 @@ assert descend_quadratic(ravine, lr=0.081, steps=200)[-1] > 1e3      # just past
 assert steps_until(descend_quadratic(ravine, lr=0.07, steps=500)) == 123
 assert steps_until(descend_quadratic(round_bowl, lr=0.9, steps=500)) < 10   # well conditioned: fast
 ```
+
+What the condition number does to the accuracy of a linear solve is in [Linear algebra for ML](./linear-algebra#the-condition-number-when-no-algorithm-can-save-you).
 
 ## Stochastic and mini-batch gradient descent
 
@@ -587,6 +589,8 @@ $$
 $$
 
 The reasoning: if $\nabla f$ had any component **along** the constraint surface, you could slide along the surface and decrease $f$, so at the best point $\nabla f$ must be perpendicular to the surface, which is the direction of $\nabla g$. Example: maximize $xy$ subject to $x + y = 10$. The condition $(y, x) = \lambda (1, 1)$ gives $x = y$, so $x = y = 5$. This is also where PCA's eigenvector answer comes from: maximizing $\mathbf{w}^{\top}C\mathbf{w}$ subject to $\mathbf{w}^{\top}\mathbf{w} = 1$ gives $C\mathbf{w} = \lambda\mathbf{w}$. Regularization is a soft version of a constraint: an L2 penalty $\lambda \lVert \mathbf{w} \rVert^2$ added to the loss corresponds to limiting the size of the weights.
+
+The full theory (KKT conditions, duality and the SVM dual) is in [Constrained optimization and duality](./constrained-optimization).
 
 ## Common traps
 

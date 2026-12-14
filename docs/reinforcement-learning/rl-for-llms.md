@@ -308,6 +308,8 @@ In RL terms DPO is **offline**: it learns from a fixed set of logged comparisons
 
 DPO optimizes the same KL-regularized objective, under the assumption that the preference data is enough to pin it down. When the model's behavior moves into regions the pairs do not cover, nothing in the loss evaluates it. An online method with a reward function can keep probing.
 
+IPO, KTO, ORPO and SimPO are compared in [Fine-tuning](../llms/fine-tuning#preference-optimization-variants).
+
 ## GRPO: group-relative policy optimization
 
 PPO needs a critic to turn rewards into advantages. For language models the critic is a burden: a second large network (or head) to train and hold in memory, trying to predict a single end-of-response reward from a partial response, which is a hard regression problem. A poor critic gives noisy advantages.
@@ -365,6 +367,8 @@ def test_group_advantages():
 The last two assertions are important and are discussed below.
 
 ## Verifiable rewards for reasoning
+
+How such models spend compute at inference time is in [Prompting, reasoning and test-time compute](../llms/prompting-and-test-time-compute#reasoning-models).
 
 ### The idea
 

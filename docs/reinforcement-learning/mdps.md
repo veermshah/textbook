@@ -20,6 +20,8 @@ Before any learning algorithm, the problem needs a precise statement. That state
 
 The coursework page [CS 6364: Artificial Intelligence](../coursework/cs-6364-artificial-intelligence) places these basics in the context of the course. This part goes deeper and carries them through to modern methods. The math needed is expectation and conditional probability from [Probability](../math/probability) and a little [Linear algebra for ML](../math/linear-algebra).
 
+The one-state special case, where only exploration matters, is covered in [Multi-armed bandits](./bandits#from-bandits-to-mdps).
+
 ## The agent and the environment
 
 RL splits the world into two parts. The **agent** is the decision maker. The **environment** is everything else. They interact in a loop:

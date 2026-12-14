@@ -318,6 +318,8 @@ Three ways to see it. Use whichever one sticks.
 
 **The Bayesian view.** Minimizing squared error plus an L2 penalty is the same as finding the most probable weights (the MAP estimate) under a Gaussian prior centered at 0. An L1 penalty corresponds to a Laplace prior, which has a sharp peak at 0 and heavier tails. The Laplace prior says "most weights are exactly irrelevant, a few are large".
 
+The derivation, and why only the MAP (not the posterior) is sparse, is in [Regularization is a prior](../math/bayesian-inference#regularization-is-a-prior).
+
 ### Both in code
 
 The data below has 8 features, but only the first two matter.
@@ -411,6 +413,148 @@ The weight penalty is one tool among several that all reduce variance:
 - **Ensembling.** Averaging many models reduces variance. See [Decision trees and ensembles](./trees-and-ensembles).
 - **Dropout and data augmentation** for neural networks. See [Optimizers, initialization, normalization and regularization](../deep-learning/training-techniques).
 
+## Learning theory in brief
+
+Everything so far *measures* generalization on held-out data. Learning theory asks what can be promised in advance: **when does low training error imply low true error?** In the notation above, when is $R(h)$ guaranteed to be close to $\hat{R}(h)$ for the hypothesis $h$ that training returns? This section uses classification with 0/1 loss, so both risks are error rates.
+
+For one hypothesis fixed *before* seeing the data, the answer is immediate. Its training error is an average of $n$ independent 0/1 variables whose mean is its true error, so [Hoeffding's inequality](../math/probability#concentration-markov-chebyshev-and-hoeffding) gives
+
+$$
+P\big(\lvert \hat{R}(h) - R(h) \rvert \ge \varepsilon\big) \le 2e^{-2n\varepsilon^2}
+$$
+
+Training breaks the "fixed before" condition. It searches the class and returns a hypothesis *because* its training error is low, and among many candidates the best-looking one is disproportionately one that got lucky on this sample.
+
+### A finite class: Hoeffding plus the union bound
+
+Let the class $H$ contain $\lvert H \rvert$ hypotheses. The fix is to demand that *no* hypothesis is misleading. The chance that at least one of them has a gap of $\varepsilon$ or more is at most the sum of the individual chances (the union bound):
+
+$$
+P\big(\exists\, h \in H: \lvert \hat{R}(h) - R(h) \rvert \ge \varepsilon\big) \le 2\,\lvert H \rvert\, e^{-2n\varepsilon^2}
+$$
+
+Set the right side to $\delta$ and solve for $\varepsilon$. With probability at least $1 - \delta$, **for every $h$ in $H$ at once**:
+
+$$
+R(h) \le \hat{R}(h) + \sqrt{\frac{\ln \lvert H \rvert + \ln(2/\delta)}{2n}}
+$$
+
+This is **uniform convergence**. Because it covers all hypotheses simultaneously, it covers whichever one the algorithm picks, however it picks. It also shows empirical risk minimization works: if $\hat{h}$ has the lowest training error and $h^\ast$ the lowest true error in $H$, then $R(\hat{h}) \le \hat{R}(\hat{h}) + \varepsilon \le \hat{R}(h^\ast) + \varepsilon \le R(h^\ast) + 2\varepsilon$.
+
+With $n = 2000$ and $\delta = 0.05$ the gap is at most 0.030 for a single model, 0.051 for the best of a thousand and 0.066 for the best of a million. The first number is why a test set used once is trustworthy. The second is why validation error after comparing a thousand configurations is not.
+
+**PAC learning** names this kind of guarantee: the output is **p**robably (with probability at least $1 - \delta$) **a**pproximately **c**orrect (within $\varepsilon$ of the best in the class), for any data distribution. The number of examples that suffices is the **sample complexity**. Solving the bound for $n$:
+
+$$
+n \ge \frac{\ln \lvert H \rvert + \ln(2/\delta)}{2\varepsilon^2}
+$$
+
+Data needs grow only with the *logarithm* of the class size. Since $\log_2 \lvert H \rvert$ is the number of bits needed to name a hypothesis, the bound says: you need data in proportion to the description length of your model. When some hypothesis is perfect, a different argument improves $1/\varepsilon^2$ to $1/\varepsilon$; see [PAC learning](../coursework/cs-6375-machine-learning#pac-learning) in the CS 6375 page and the worked sample sizes in [CS 4375](../coursework/cs-4375-machine-learning#learning-theory-hmms-and-reinforcement-learning).
+
+```python
+import math
+
+
+def finite_class_gap(class_size, n, delta):
+    return math.sqrt((math.log(class_size) + math.log(2 / delta)) / (2 * n))
+
+
+assert [round(finite_class_gap(k, 2000, 0.05), 3) for k in (1, 10 ** 3, 10 ** 6)] == [0.030, 0.051, 0.066]
+
+# A class of 51 threshold rules "predict 1 when x >= a". Labels follow the rule a = 0.3, flipped 20% of the time,
+# so the true error of threshold a is known exactly: 0.2 + 0.6 * |a - 0.3|.
+lt_rng = np.random.default_rng(0)
+lt_thresholds = np.linspace(0, 1, 51)
+lt_true_risk = 0.2 + 0.6 * np.abs(lt_thresholds - 0.3)
+lt_trials, lt_n = 4000, 50
+lt_x = lt_rng.uniform(0, 1, (lt_trials, lt_n))
+lt_y = (lt_x >= 0.3) ^ (lt_rng.uniform(size=(lt_trials, lt_n)) < 0.2)
+lt_train_risk = np.stack([((lt_x >= a) != lt_y).mean(axis=1) for a in lt_thresholds], axis=1)   # trials x 51
+
+lt_gaps = np.abs(lt_train_risk - lt_true_risk)
+lt_eps = finite_class_gap(51, lt_n, delta=0.05)                    # about 0.276
+assert np.mean(lt_gaps.max(axis=1) >= lt_eps) <= 0.05              # the uniform bound holds (with room to spare)
+assert np.mean(lt_gaps[:, 0] >= finite_class_gap(1, lt_n, 0.05)) <= 0.05   # and so does the one-hypothesis bound
+
+# Selection makes training error optimistic: the chosen rule looks better than it is, on average.
+lt_pick = lt_train_risk.argmin(axis=1)
+lt_rows = np.arange(lt_trials)
+assert lt_train_risk[lt_rows, lt_pick].mean() < lt_true_risk[lt_pick].mean() - 0.02    # 0.19 seen, 0.22 real
+assert abs((lt_train_risk[:, 15] - lt_true_risk[15]).mean()) < 0.005   # a rule fixed in advance has no such bias
+assert np.all(lt_true_risk[lt_pick] <= lt_true_risk.min() + 2 * lt_eps + 1e-12)   # ERM is within 2 * eps of the best
+```
+
+### Infinite classes: VC dimension
+
+Linear classifiers have infinitely many members, so $\ln \lvert H \rvert$ is useless. But on a given sample, many of them behave identically. What matters is how many distinct *labelings* of the data the class can produce.
+
+A set of points is **shattered** by $H$ if every one of the $2^k$ ways to label its $k$ points is produced by some hypothesis. The **VC dimension** of $H$ is the size of the largest set it can shatter. One shattered set of size $k$ shows the VC dimension is at least $k$; to show it is below $k$ you must show that *no* set of $k$ points can be shattered.
+
+- **Thresholds on a line** ("1 when $x \ge a$"): one point can get either label. For two points $x_1 < x_2$, labeling $x_1$ positive and $x_2$ negative is impossible. VC dimension 1.
+- **Intervals** ("1 when $a \le x \le b$"): any two points can be shattered. For three, positive-negative-positive is impossible, since an interval containing the outer two contains the middle one. VC dimension 2.
+- **Lines in the plane**: three points not on a common line can be shattered, because a line can cut any one of them off from the other two. Four points never can. Either one lies inside the triangle of the others, and then labeling it against the other three fails because a half-plane containing the three corners contains everything between them. Or the four form a quadrilateral, and giving opposite corners the same label (the XOR pattern) fails because the two diagonals cross, and the crossing point would have to be on both sides. VC dimension 3. In $d$ dimensions it is $d + 1$, the number of weights including the intercept.
+
+```python
+from itertools import combinations, product
+
+
+def labelings_thresholds(points):
+    cuts = [min(points) - 1] + [p + 1e-9 for p in points]
+    return {tuple(x >= a for x in points) for a in cuts}
+
+
+def labelings_intervals(points):
+    cuts = sorted([min(points) - 1] + [p - 1e-9 for p in points] + [p + 1e-9 for p in points])
+    return {tuple(a <= x <= b for x in points) for a in cuts for b in cuts}
+
+
+def labelings_lines(points):
+    """Every labeling of 2D points by a half-plane, trying each direction set by a pair of points (tilted both ways)."""
+    P = np.asarray(points, dtype=float)
+    found = {tuple([False] * len(P)), tuple([True] * len(P))}
+    for i, j in combinations(range(len(P)), 2):
+        dx, dy = P[j] - P[i]
+        for angle in (np.arctan2(dy, dx) + np.pi / 2 + tilt for tilt in (-1e-6, 1e-6)):
+            proj = P @ np.array([np.cos(angle), np.sin(angle)])
+            for cut in proj:
+                found.add(tuple(proj >= cut))
+                found.add(tuple(proj < cut))
+    return found
+
+
+def shatters(labelings, points):
+    return len(labelings(points)) == 2 ** len(points)
+
+
+def test_vc_dimension_by_brute_force():
+    assert shatters(labelings_thresholds, [0.4]) and not shatters(labelings_thresholds, [0.4, 0.7])
+    assert shatters(labelings_intervals, [0.2, 0.7]) and not shatters(labelings_intervals, [0.2, 0.5, 0.7])
+    assert (True, False, True) not in labelings_intervals([0.2, 0.5, 0.7])
+    assert shatters(labelings_lines, [(0, 0), (1, 0), (0, 1)])
+    assert not shatters(labelings_lines, [(0, 0), (1, 0), (2, 0)])               # three points on one line
+    assert not shatters(labelings_lines, [(0, 0), (1, 0), (0, 1), (1, 1)])       # square: XOR is missing
+    assert (True, False, False, True) not in labelings_lines([(0, 0), (1, 0), (0, 1), (1, 1)])
+    assert not shatters(labelings_lines, [(0, 0), (3, 0), (0, 3), (1, 1)])       # one point inside a triangle
+    rng_sets = np.random.default_rng(1)
+    for _ in range(50):                                                          # no random 4 points are shattered
+        pts = rng_sets.uniform(0, 1, (4, 2))
+        assert shatters(labelings_lines, pts[:3]) and not shatters(labelings_lines, pts)
+```
+
+**The VC bound.** With probability at least $1 - \delta$, for every $h$ in a class of VC dimension $d_{VC}$:
+
+$$
+R(h) \le \hat{R}(h) + O\!\left(\sqrt{\frac{d_{VC}\,\ln(n / d_{VC}) + \ln(1/\delta)}{n}}\right)
+$$
+
+It is the finite-class bound with $\ln \lvert H \rvert$ replaced by roughly $d_{VC} \ln n$. The reason is a counting fact (Sauer's lemma): a class with VC dimension $d_{VC}$ produces at most on the order of $n^{d_{VC}}$ labelings of $n$ points, not $2^n$, so on any sample it acts like a finite class of polynomial size. The gap is small once $n$ is a healthy multiple of $d_{VC}$, and a class with infinite VC dimension gets no guarantee of this kind at all. VC dimension is not always the parameter count; the [CS 6375 page](../coursework/cs-6375-machine-learning#vc-dimension) gives a one-parameter class with infinite VC dimension.
+
+### What this says about the rest of the chapter
+
+The bound is the [bias-variance tradeoff](#the-bias-variance-decomposition) as an inequality. A richer class lowers the first term, the training error it can reach, and raises the second, the price of having more ways to fit noise. [Regularization](#regularization) is a way to shrink the class without changing its parameter count: restricting weights to a small norm leaves fewer effectively different functions, and minimizing "training error plus a complexity penalty" is the bound turned into an objective (**structural risk minimization**). For large-margin classifiers the complexity term depends on the margin and the weight norm, not the dimension, which is why [SVMs](./svm-and-knn#support-vector-machines) work in huge feature spaces.
+
+**Deep networks.** For a network with millions of weights and fewer training examples than weights, these bounds exceed 1. A bound that says the error rate is at most, say, 140% is called **vacuous**: true and useless. Worse, Zhang and coauthors (2017) showed that standard image networks fit randomly relabeled training sets perfectly. The same class and the same algorithm generalize on real labels and cannot generalize on random ones, so no bound that depends only on the hypothesis class can explain the difference; the explanation has to involve the data and the training algorithm, and it is still an active research question. The ideas keep their value as guides: control capacity (weight decay, early stopping), prefer large margins, hold out data because one fixed model is a class of size 1, and remember that every model compared on a benchmark spends some of its $\ln \lvert H \rvert$ budget.
+
 ## Common traps
 
 - **"Low training error means a good model."** Training error measures memory. Only held-out error measures learning.
@@ -419,6 +563,8 @@ The weight penalty is one tool among several that all reduce variance:
 - **"Regularization always improves accuracy."** It trades variance for bias. Too much regularization underfits.
 - **"Bias in bias-variance means unfairness."** It is a statistical term: systematic error of the average model. It is unrelated to social bias, and unrelated to the "bias term" (intercept) of a linear model. Three different meanings for one word.
 - **"L2 does feature selection."** L2 makes weights small, not zero. Only L1 produces exact zeros.
+- **"A generalization bound predicts the test error."** PAC and VC bounds are worst-case ceilings over every data distribution. They are usually far above the real gap and are vacuous for deep networks. Use them for how the gap scales with data and capacity, and measure the gap itself with held-out data.
+- **"VC dimension is the number of parameters."** It equals $d + 1$ for linear classifiers, but it is defined by shattering, not by counting weights. A one-parameter class can have infinite VC dimension, and a norm or margin constraint can make the effective capacity far smaller than the parameter count.
 - **"A more complex model is always higher variance."** It is, for a fixed training procedure. Regularization, ensembling and more data can all make a complex model lower variance than a simple one.
 
 ## Explain it simply
@@ -439,6 +585,9 @@ Regularization is the teacher saying "explain it in two sentences". A short expl
 8. Why should features be standardized before applying L1 or L2 regularization?
 9. What is the closed-form solution for ridge regression, and why does it exist even when $X^\top X$ is not invertible?
 10. In k-nearest neighbors, does increasing $k$ raise or lower variance?
+11. You evaluate 500 hyperparameter configurations on a validation set of 5,000 examples and pick the best. Using the finite-class bound with $\delta = 0.05$, how far can the winner's true error be from its validation error? Compare with a single model on a fresh test set of the same size.
+12. What is the VC dimension of the class of intervals on the real line, and how do you prove both directions?
+13. A network with ten million weights reaches 0% training error on 50,000 images and 5% test error. Why does the VC bound not explain this, and what experiment shows that no bound based only on the hypothesis class can?
 
 ::: details Answers
 1. Empirical risk is the average loss on the training set, which you can compute. True risk is the expected loss on new data from the same distribution, which you cannot compute and must estimate with held-out data.
@@ -451,6 +600,9 @@ Regularization is the teacher saying "explain it in two sentences". A short expl
 8. The penalty depends on the size of the weights, and the size of a weight depends on the units of its feature. Without scaling, features on large scales (which need small weights) are barely penalized and features on small scales are penalized heavily.
 9. $w = (X^\top X + \lambda I)^{-1} X^\top y$. The matrix $X^\top X$ is positive semidefinite, so adding $\lambda I$ with $\lambda > 0$ makes every eigenvalue at least $\lambda$, which makes it invertible.
 10. It lowers variance and raises bias. With $k = 1$ the prediction depends on a single neighbor and changes with every change in the data. Averaging over more neighbors is smoother. See [SVMs and k-nearest neighbors](./svm-and-knn).
+11. The validation set was not used to fit parameters, so the 500 configurations are a finite class of size 500 evaluated on $n = 5000$ examples. The gap is at most $\sqrt{(\ln 500 + \ln 40) / 10000} \approx 0.031$ for all of them at once, with probability 95%. A single model on a fresh test set gets $\sqrt{\ln 40 / 10000} \approx 0.019$. Selecting among 500 costs about 64% more uncertainty, not 500 times more, because the class size enters through a logarithm.
+12. It is 2. At least 2: any two points $x_1 < x_2$ are shattered, since an interval can contain neither, only $x_1$, only $x_2$, or both. Less than 3: for any three points $x_1 < x_2 < x_3$, an interval containing $x_1$ and $x_3$ contains $x_2$, so the labeling positive, negative, positive is never produced. The lower bound needs one shattered set; the upper bound needs an argument about every set of that size.
+13. The VC dimension of such a network is far larger than 50,000, so the complexity term exceeds 1 and the bound is vacuous. The random-label experiment (Zhang and coauthors, 2017) settles the stronger claim: the same architecture trained the same way fits randomly relabeled images perfectly, where test error is necessarily at chance. One class and one algorithm give both good and useless generalization, so the difference must come from the data and from which solution training finds, not from the size of the class.
 :::
 
 ## Further reading
@@ -459,4 +611,6 @@ Regularization is the teacher saying "explain it in two sentences". A short expl
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/) (Hastie, Tibshirani, Friedman), free PDF. Section 7.3 has the bias-variance decomposition, and Chapter 3 covers ridge and lasso.
 - [Stanford CS229 lecture notes](https://cs229.stanford.edu/main_notes.pdf), the sections on generalization and regularization.
 - [scikit-learn user guide: linear models](https://scikit-learn.org/stable/modules/linear_model.html), for ridge, lasso and elastic net in practice.
+- [Foundations of Machine Learning](https://cs.nyu.edu/mohri/mlbook/) (Mohri, Rostamizadeh, Talwalkar, MIT Press, 2nd edition 2018), free PDF and HTML from the book page. The opening chapters cover PAC learning, finite-class bounds and VC dimension with full proofs.
+- Zhang, Bengio, Hardt, Recht and Vinyals, [Understanding deep learning requires rethinking generalization](https://arxiv.org/abs/1611.03530) (ICLR 2017), the random-label experiment.
 - Belkin, Hsu, Ma and Mandal, [Reconciling modern machine-learning practice and the classical bias-variance trade-off](https://arxiv.org/abs/1812.11118) (2019), the double descent paper.

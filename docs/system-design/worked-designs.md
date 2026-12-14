@@ -24,6 +24,8 @@ Read them as case studies, not as answers to memorize. The value is in seeing wh
 
 Every number below that describes users or data sizes is an **assumption** made for the exercise. The arithmetic that follows from the assumptions is exact.
 
+Eight more case studies (crawler, notifications, typeahead, unique IDs, video, proximity search, job scheduler, payments) are in [More worked designs](./more-worked-designs).
+
 ## Case study 1: a URL shortener
 
 A user submits a long URL and gets back a short one, such as `https://sho.rt/aZ3kP9q`. Anyone opening the short URL is redirected to the long one.
@@ -149,6 +151,8 @@ assert 62 ** 7 == 3_521_614_606_208                    # capacity of 7 character
 Both functions are $O(\log n)$ in the value, which is the number of digits.
 
 Counter-based codes are sequential, so anyone can enumerate every link by counting. If links must not be guessable, pass the integer through a reversible scrambling function before encoding it, or use random codes and accept the collision check.
+
+Snowflake IDs, UUIDv7 and the birthday bound are covered in [More worked designs](./more-worked-designs#case-study-4-a-unique-id-generator).
 
 ### Deep dive: the redirect path
 

@@ -101,6 +101,8 @@ Nothing new. A tool call is generated **token by token** like any other text.
 
 Two consequences follow. First, tool definitions cost tokens on **every** request, and a hundred tools is a long prompt. Second, a call can be malformed or wrong: missing a required argument, inventing a parameter, or choosing an unsuitable tool. [Constrained decoding](../llms/inference) can guarantee that the arguments are valid JSON matching the schema. Nothing can guarantee that they are the **right** arguments. So validate, always.
 
+How a model is forced to emit arguments that match a JSON schema is covered in [Constrained decoding and structured output](../llms/inference#constrained-decoding-and-structured-output).
+
 ## The agent loop
 
 One round of tool use is not yet an agent. The step from "function calling" to "agent" is a `while` loop: keep calling the model, running whatever tools it asks for and feeding back the results, until it stops asking.
@@ -265,6 +267,8 @@ The loop works better when the model thinks about what to do before doing it. Ya
 The paper compared this against acting without written reasoning and against reasoning without tools (plain [chain-of-thought](https://arxiv.org/abs/2201.11903)). Combining the two did better than either: reasoning helps the model choose sensible actions and recover from surprises, and actions ground the reasoning in real observations instead of guesses.
 
 Why does writing thoughts help? A transformer's computation for one token is a fixed-depth forward pass. Text it has already written is part of its input for every later token. Writing a thought is the model giving itself scratch paper: intermediate conclusions become context it can attend to. The original ReAct used a text format parsed with string matching. Current APIs provide native structured tool calls and, on many models, a separate reasoning phase. The format has changed. The loop of think, act, observe has not.
+
+Why writing out intermediate steps helps is explained in [Chain of thought](../llms/prompting-and-test-time-compute#chain-of-thought).
 
 ## Stopping
 

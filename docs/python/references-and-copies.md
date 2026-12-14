@@ -58,6 +58,8 @@ assert x is not y    # different objects
 
 Use `is` only for `None`, `True` and `False`. Use `==` for everything else.
 
+NumPy has the same aliasing problem at array level: slices are views, see [Views versus copies](../deep-learning/numpy-and-pytorch#views-versus-copies).
+
 ### Mutable and immutable types
 
 An object is **mutable** if it can be changed in place.
@@ -224,6 +226,8 @@ assert add_item("b") == ["b"]
 ```
 
 This matters for recursive helpers written like `def dfs(node, path=[])` or `def solve(i, memo={})`. A shared `memo` default silently keeps results between separate top-level calls, which can produce wrong answers when the function is called again with different input. Test harnesses that call your function many times will expose it.
+
+Dataclasses guard against this with `field(default_factory=list)`; see [Python language features](./language-features#dataclasses-versus-namedtuple-versus-plain-classes).
 
 ## Augmented assignment: `+=` is not always `= ... +`
 

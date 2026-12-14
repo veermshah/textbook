@@ -104,6 +104,8 @@ Five guidelines that summarize the above:
 
 They are heuristics, not laws. Applying them everywhere produces needless layers; apply them where change is actually expected.
 
+Each principle is shown with runnable before-and-after code in [Low-level and object-oriented design](../system-design/low-level-design#solid-with-concrete-examples).
+
 ### UML in brief
 
 **UML** is a diagram notation for designs. Two diagram types cover most use: a **class diagram** shows classes with their attributes and methods and the relationships between them (inheritance, association, composition), and a **sequence diagram** shows the order of messages between objects for one scenario. Treat them as a communication tool, usually on a whiteboard, not as a deliverable.
@@ -111,6 +113,8 @@ They are heuristics, not laws. Applying them everywhere produces needless layers
 ## Design patterns
 
 A **design pattern** is a named, reusable solution to a design problem that keeps recurring. The value is as much in the name as in the solution: "use a strategy here" communicates a whole structure in three words. Patterns fall into three groups: **creational** (how objects get made), **structural** (how they are composed) and **behavioral** (how they interact). A handful covers most of what comes up.
+
+[Low-level and object-oriented design](../system-design/low-level-design) applies these patterns to six worked designs.
 
 ### Strategy
 
@@ -212,7 +216,7 @@ def test_observer():
 - **Factory method.** Create objects through a function or method instead of calling a constructor directly, so the caller does not depend on the concrete class.
 - **Singleton.** Guarantee exactly one instance of a class. It is easy to overuse: a singleton is a global variable with extra steps, and it makes testing harder.
 - **Adapter.** Wrap an object to give it the interface that other code expects. Used when integrating a library you cannot change.
-- **Decorator.** Wrap an object to add behavior while keeping the same interface. Python's `@decorator` syntax applies the idea to functions.
+- **Decorator.** Wrap an object to add behavior while keeping the same interface. Python's `@decorator` syntax applies the idea to functions. Python's `@` syntax is explained in [Python language features](../python/language-features#decorators).
 - **Iterator.** Give sequential access to a collection without exposing its structure. Python's `for` loop is built on it.
 - **Model-view-controller (MVC).** An architectural pattern that separates data and rules (model), presentation (view), and input handling (controller), so that each can change without the others.
 

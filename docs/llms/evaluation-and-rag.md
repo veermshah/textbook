@@ -82,6 +82,8 @@ def test_pass_at_k():
 
 pass@1 measures how often the first answer is right. pass@10 measures whether the model can get there at all. They answer different questions, so check which one a reported number is.
 
+Sampling many candidates and picking one with a verifier is analyzed in [Best-of-n with a verifier](./prompting-and-test-time-compute#best-of-n-with-a-verifier).
+
 ### What goes wrong with benchmarks
 
 **Contamination.** If test questions, or close paraphrases, appeared in the training data, the model can score well by recall instead of ability. This is the LLM version of training on the test set, and nobody has to do it on purpose: public benchmarks get copied into blog posts, forums and code repositories, which then get crawled. One careful study wrote a fresh set of grade-school math problems matching a popular benchmark in style and difficulty and found that several models scored measurably lower on the new problems, with the drop correlated with signs that the original had been memorized (Zhang et al., 2024). Defenses:
@@ -98,6 +100,8 @@ pass@1 measures how often the first answer is right. pass@10 measures whether th
 **Goodhart's law.** When a measure becomes a target, it stops being a good measure. A benchmark that everyone optimizes for gradually measures skill at that benchmark.
 
 **Not your task.** A leaderboard measures average performance on someone else's distribution. Your application has its own inputs and its own definition of good. The evaluation that matters most is the one you build from your own data.
+
+How overlap is detected and removed on the data side is in [Pretraining data](./pretraining-data#decontamination-and-benchmark-contamination).
 
 ### Noise: is the difference real?
 
@@ -175,6 +179,8 @@ def test_position_swap():
 ```
 
 **The rule that makes a judge trustworthy:** validate it. Have humans label a sample, measure how often the judge agrees with them, and fix the rubric until agreement is acceptable. An unvalidated judge is an opinion with a number attached. Designing evaluation sets, graders and regression suites for a real product is the subject of [Evals for AI systems](../software-engineering/evals).
+
+The same judges can produce training labels; see [Constitutional AI and RLAIF](./fine-tuning#constitutional-ai-and-rlaif).
 
 ## Retrieval-augmented generation
 
@@ -400,6 +406,8 @@ The final prompt contains instructions, the retrieved chunks and the question. D
 - **Order matters.** Models use information at the beginning and end of a long context more reliably than information buried in the middle (Liu et al., 2023). Put the strongest chunks first or last, and do not stuff in marginal ones.
 - **Retrieved text is untrusted input.** A document can contain text written to look like instructions. This is indirect prompt injection, covered in [Evaluating agents, safety and prompt injection](../agents/evaluation-and-safety).
 
+Where a document sits in the prompt changes how well it is used; see [Long contexts and lost in the middle](./inference#long-contexts-and-lost-in-the-middle).
+
 ### Measuring a RAG system
 
 A wrong answer has two possible causes: the right passage was never retrieved, or it was retrieved and the model still answered badly. Measure the two stages **separately** or you will not know which to fix.
@@ -437,6 +445,8 @@ def test_retrieval_metrics():
     assert np.isclose(recall_at_k(ranked, relevant, k=3), 2 / 3)    # the third query never finds doc 4
     assert np.isclose(mean_reciprocal_rank(ranked, relevant), (1 + 1 / 3 + 0) / 3)
 ```
+
+Running this as a product, with per-stage metrics, tracing and release gates, is case 5 of [ML system design cases](../system-design/ml-design-cases#case-5-a-production-rag-assistant).
 
 ### Improving on the basic pipeline
 

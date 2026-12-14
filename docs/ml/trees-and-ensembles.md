@@ -335,7 +335,7 @@ Properties of random forests worth knowing:
 - **More trees never hurt** generalization. The error levels off. The number of trees is a compute budget, not something to tune for overfitting.
 - They need little tuning and no feature scaling, which makes them an excellent baseline.
 - Trees are independent, so training is easy to parallelize.
-- **Feature importance** comes in two forms. Impurity-based importance sums each feature's impurity reductions across the forest. It is fast, but biased toward features with many distinct values. Permutation importance shuffles one feature on held-out data and measures the drop in accuracy. It is more trustworthy.
+- **Feature importance** comes in two forms. Impurity-based importance sums each feature's impurity reductions across the forest. It is fast, but biased toward features with many distinct values. Permutation importance shuffles one feature on held-out data and measures the drop in accuracy. It is more trustworthy. Both are built and compared in [Explaining and auditing tabular models](#explaining-and-auditing-tabular-models).
 - They are bulky and slower at prediction than a single model, and they do not extrapolate beyond the range of the training targets.
 
 ## Boosting
@@ -508,6 +508,8 @@ assert mse_fast[-1] < train_mse[-1]       # full-size steps fit the training set
 assert test_fast > test_mse               # and generalize worse than the shrunken version
 ```
 
+Boosted scores often need recalibrating before they are used as probabilities; see [Calibration](./evaluation-metrics#calibration).
+
 ### XGBoost, LightGBM and CatBoost
 
 These libraries are engineered implementations of gradient-boosted trees. The ideas they add, at the level an interview expects:
@@ -515,6 +517,8 @@ These libraries are engineered implementations of gradient-boosted trees. The id
 - **XGBoost** uses a second-order (Newton) approximation of the loss when choosing splits and leaf values, adds explicit L1/L2 penalties on leaf values and a penalty per leaf, and handles missing values by learning a default direction at each split.
 - **LightGBM** buckets feature values into histograms so split finding is much faster, and grows trees leaf-wise (always splitting the leaf with the largest gain) instead of level by level.
 - **CatBoost** specializes in categorical features, using an ordered form of target statistics designed to avoid [target leakage](./features-and-dimensionality#data-leakage).
+
+Their ranking objective is LambdaMART, explained in [Recommender systems](./recommender-systems#listwise-lambdarank-and-lambdamart).
 
 ## Bagging versus boosting
 
@@ -538,6 +542,344 @@ These libraries are engineered implementations of gradient-boosted trees. The id
 - **Linear models:** when the relationship really is close to additive, when data is very high-dimensional and sparse (text), when you need to extrapolate, or when you need coefficients you can explain.
 - **Neural networks:** when the input is images, audio or text, where learned features beat hand-made ones.
 
+## Explaining and auditing tabular models
+
+A forest or a boosted ensemble is hundreds of trees, and nobody can read it the way they can read one small tree. Yet tabular models decide loans, fraud flags and medical triage, so two questions follow every deployment. **What is the model relying on?** And **does it treat groups of people differently?** This section builds the standard tools for both, and is as careful about what they cannot tell you as about what they can.
+
+### Impurity importance and its bias
+
+Trees come with a free importance score. Every split reduces impurity by some amount. Weight each reduction by the fraction of training rows that reach the node, add them up per feature, and average over the trees. This is **impurity-based importance** (also called Gini importance or mean decrease in impurity).
+
+It has a systematic flaw. A feature with many distinct values offers many candidate thresholds, so it has many chances to find a split that looks good by luck, especially deep in the tree where nodes hold few rows. A binary feature offers exactly one split. And because the score is computed on training data, splits that only memorize noise count as much as splits that generalize.
+
+The experiment: one binary feature that agrees with the label 75% of the time, and one continuous feature of pure noise. A fully grown tree splits on the real feature once, then spends dozens of splits carving up the noise feature to memorize the remaining labels.
+
+```python
+def impurity_importance(tree, X, y, total=None):
+    """Per-feature sum of Gini drops, each weighted by the share of training rows at its node."""
+    total = len(y) if total is None else total
+    scores = np.zeros(X.shape[1])
+    if tree["leaf"]:
+        return scores
+    mask = X[:, tree["feature"]] <= tree["threshold"]
+    scores[tree["feature"]] = len(y) / total * impurity_drop(y, y[mask], y[~mask], gini)
+    return (scores + impurity_importance(tree["left"], X[mask], y[mask], total)
+            + impurity_importance(tree["right"], X[~mask], y[~mask], total))
+
+
+def make_signal_and_noise(n, rng):
+    signal = rng.integers(0, 2, n)
+    y = np.where(rng.uniform(size=n) < 0.25, 1 - signal, signal)      # label = signal, flipped 25% of the time
+    return np.column_stack([signal, rng.uniform(size=n)]).astype(float), y
+
+
+xa_rng = np.random.default_rng(7)
+X_imp, y_imp = make_signal_and_noise(300, xa_rng)
+X_imp_test, y_imp_test = make_signal_and_noise(2000, xa_rng)
+deep_tree = build_tree(X_imp, y_imp, max_depth=50)
+
+imp_share = impurity_importance(deep_tree, X_imp, y_imp)
+imp_share = imp_share / imp_share.sum()
+assert imp_share[1] > 0.7          # the pure-noise feature gets about 80% of the importance
+```
+
+### Permutation importance
+
+A better question is: how much worse does the model get when a feature's information is destroyed?
+
+1. Score the fitted model on **held-out** data.
+2. For feature $j$, shuffle its column. This breaks its link to the label and to the other features but keeps its own distribution.
+3. Score again. The drop is the importance of feature $j$. Repeat with a few different shuffles and average.
+
+It works for any model, needs no retraining and costs one pass of predictions per feature per repeat. The held-out data matters: on training rows the memorized noise looks essential, because the model really does use it there.
+
+```python
+def permutation_importance(predict, X, y, rng, repeats=5):
+    """Mean drop in accuracy when one column is shuffled. O(repeats * d) prediction passes."""
+    base_acc = np.mean(predict(X) == y)
+    drops = np.zeros(X.shape[1])
+    for j in range(X.shape[1]):
+        for _ in range(repeats):
+            X_perm = X.copy()
+            X_perm[:, j] = rng.permutation(X_perm[:, j])
+            drops[j] += base_acc - np.mean(predict(X_perm) == y)
+    return drops / repeats
+
+
+def predict_deep(X):
+    return predict_tree(deep_tree, X)
+
+
+perm_test = permutation_importance(predict_deep, X_imp_test, y_imp_test, xa_rng)
+perm_train = permutation_importance(predict_deep, X_imp, y_imp, xa_rng)
+assert perm_test[0] > 0.1 and abs(perm_test[1]) < 0.03      # held-out: signal matters, noise does not
+assert perm_train[1] > 0.25                                 # training rows: the noise looks vital
+```
+
+**The correlated-features problem.** Shuffling one column while leaving its near-duplicate alone does two bad things. The model can still read the signal from the duplicate, so each of a correlated pair looks unimportant even when the pair is essential. And the shuffled rows are combinations that never occur (a 20-year-old with 30 years of work history), so the model is scored on inputs it was never trained on. Below, a model averages two copies of one signal. Each copy alone appears half as important as the pair shuffled together.
+
+```python
+def predict_from_copies(X):
+    return (X[:, 0] + X[:, 1] > 0).astype(int)
+
+
+z_copy = xa_rng.normal(size=4000)
+X_copy = np.column_stack([z_copy, z_copy])
+y_copy = (z_copy > 0).astype(int)
+single = permutation_importance(predict_from_copies, X_copy, y_copy, xa_rng)
+joint_rows = xa_rng.permutation(4000)
+joint_drop = 1.0 - np.mean(predict_from_copies(X_copy[joint_rows]) == y_copy)      # shuffle both together
+assert np.allclose(single, 0.25, atol=0.03) and abs(joint_drop - 0.5) < 0.03
+```
+
+The remedies are to shuffle correlated features as a group, or to cluster them and keep one per cluster before interpreting.
+
+### Partial dependence and ICE
+
+Importance says *whether* a feature matters. **Partial dependence** shows *how*. For feature $j$ and a value $v$, set feature $j$ to $v$ in every row, leave everything else alone, and average the predictions. Sweeping $v$ traces a curve of the model's average output against the feature. An **ICE** (individual conditional expectation) plot draws the same curve for each row separately; the partial dependence curve is the average of the ICE curves.
+
+The average can hide what matters. If a feature pushes predictions up for half the rows and down for the other half, the partial dependence is flat while every ICE curve is steep. That is an interaction, and it is the reason to look at ICE curves. Both plots share permutation importance's weakness: setting a feature to $v$ in every row creates impossible combinations when features are correlated.
+
+```python
+def ice_curves(model, X, j, grid):
+    curves = np.empty((len(X), len(grid)))
+    for g, v in enumerate(grid):
+        X_set = X.copy()
+        X_set[:, j] = v
+        curves[:, g] = model(X_set)
+    return curves                                   # one row per example; the column means are the partial dependence
+
+
+def interaction_model(X):
+    return X[:, 0] * X[:, 1]
+
+
+X_pd = np.column_stack([xa_rng.normal(size=1000), np.repeat([-1.0, 1.0], 500)])
+ice = ice_curves(interaction_model, X_pd, 0, np.array([-2.0, 0.0, 2.0]))
+assert np.allclose(ice.mean(axis=0), 0)                       # flat partial dependence
+assert np.allclose(np.abs(ice[:, 2] - ice[:, 0]), 4)          # every individual curve has slope +1 or -1
+```
+
+### Shapley values from the ground up
+
+The tools so far describe the model as a whole. A **local** explanation answers a narrower question: this applicant was scored 100 when the average score is 50; how much of the extra 50 is due to each feature?
+
+Game theory answered this in 1953, for a different purpose. A **cooperative game** has players and a value function $v(S)$ giving the payout that any subset $S$ of players can earn together. The task is to split the full team's payout fairly. Here the players are features, and $v(S)$ is the model's expected prediction when only the features in $S$ are known.
+
+The difficulty is that a player's contribution depends on who is already on the team. Take two features, income (A) and credit history (B):
+
+| Known features | Expected prediction |
+|---|---|
+| none | 50 |
+| A only | 60 |
+| B only | 70 |
+| A and B | 100 |
+
+If A is revealed first it adds $60 - 50 = 10$, and B then adds $100 - 60 = 40$. If B is revealed first it adds 20, and A then adds $100 - 70 = 30$. Neither order is privileged, so average them: A gets $(10 + 30)/2 = 20$ and B gets $(40 + 20)/2 = 30$. Together they account for the whole gap of 50. Alone the features are worth 10 and 20, and the remaining 20 exists only when both are present. The averaging splits that interaction evenly.
+
+The **Shapley value** of player $j$ is this average of marginal contributions over all $d!$ orderings. Grouping the orderings by the set $S$ of players that come before $j$ gives the usual formula:
+
+$$
+\phi_j = \sum_{S \subseteq N \setminus \{j\}} \frac{\lvert S \rvert!\,(d - \lvert S \rvert - 1)!}{d!}\,\big[v(S \cup \{j\}) - v(S)\big]
+$$
+
+The weight is the fraction of orderings in which exactly the players in $S$ precede $j$. Shapley proved that this is the only way of sharing that satisfies four properties at once:
+
+- **Efficiency.** The shares add up to $v(\text{all}) - v(\text{none})$. Nothing is left unexplained.
+- **Symmetry.** Two players that contribute the same amount to every team get equal shares.
+- **Dummy.** A player that never changes any team's payout gets zero.
+- **Additivity.** For a game that is the sum of two games, the shares are the sums of the shares. (For an ensemble that averages models, the explanation is the average of the per-model explanations.)
+
+```python
+import math
+from itertools import combinations, permutations
+
+
+def shapley_values(value, d):
+    """Exact Shapley values for players 0..d-1. value(frozenset) is the payout. O(d * 2^d) value calls."""
+    phi = np.zeros(d)
+    for j in range(d):
+        others = [k for k in range(d) if k != j]
+        for size in range(d):
+            weight = math.factorial(size) * math.factorial(d - size - 1) / math.factorial(d)
+            for subset in combinations(others, size):
+                phi[j] += weight * (value(frozenset(subset) | {j}) - value(frozenset(subset)))
+    return phi
+
+
+def shapley_by_orderings(value, d):
+    """The definition itself: average each player's marginal contribution over all d! orderings."""
+    phi = np.zeros(d)
+    orders = list(permutations(range(d)))
+    for order in orders:
+        seen = frozenset()
+        for j in order:
+            phi[j] += value(seen | {j}) - value(seen)
+            seen = seen | {j}
+    return phi / len(orders)
+
+
+loan_game = {frozenset(): 50, frozenset({0}): 60, frozenset({1}): 70, frozenset({0, 1}): 100}
+assert np.allclose(shapley_values(loan_game.__getitem__, 2), [20, 30])       # the worked example
+assert np.allclose(shapley_by_orderings(loan_game.__getitem__, 2), [20, 30])
+```
+
+### SHAP: Shapley values for a prediction
+
+To use this on a model, one thing must be decided: what does the model predict when a feature is "not known"? Most models cannot skip an input. **SHAP** (Lundberg and Lee, 2017) fills the missing features with values from a **background dataset** and averages the predictions. The result is an additive explanation of one prediction:
+
+$$
+f(x) = \underbrace{E[f(X)]}_{\text{base value}} + \sum_{j=1}^{d} \phi_j
+$$
+
+```python
+def interventional_value(model, x, background):
+    """v(S): average prediction when the features in S are set to x and the rest come from background rows."""
+    def value(subset):
+        rows = background.copy()
+        cols = list(subset)
+        rows[:, cols] = x[cols]
+        return float(model(rows).mean())
+    return value
+
+
+def shap_demo_model(X):
+    return 2 * X[:, 0] + X[:, 1] * X[:, 2]           # feature 3 is never used
+
+
+background = xa_rng.normal(size=(200, 4))
+x_explain = np.array([1.5, -1.0, 2.0, 0.7])
+shap_value_fn = interventional_value(shap_demo_model, x_explain, background)
+phi = shapley_values(shap_value_fn, 4)
+
+assert np.isclose(phi.sum(), shap_demo_model(x_explain[None])[0] - shap_demo_model(background).mean())   # efficiency
+assert phi[3] == 0                                                           # dummy: the unused feature gets nothing
+assert np.isclose(phi[0], 2 * (x_explain[0] - background[:, 0].mean()))      # additive term: weight * (x - mean)
+assert np.allclose(phi, shapley_by_orderings(shap_value_fn, 4))
+assert phi[1] < 0 and phi[2] < 0             # the product term (-2 here) is shared between its two features
+```
+
+Exact computation needs all $2^d$ subsets, which is hopeless beyond a few dozen features. Two algorithms make it practical:
+
+- **KernelSHAP** samples subsets, evaluates the model on each, and fits a weighted linear regression whose coefficients estimate the Shapley values. It works for any model and is slow and noisy.
+- **TreeSHAP** is exact and fast for tree ensembles. A tree's prediction with some features missing can be computed by following both branches at every split on a missing feature. TreeSHAP tracks, for all subsets at once, how much weight flows down each path, so it runs in time polynomial in the size of the trees and never enumerates subsets.
+
+**Interventional or conditional?** There are two ways to fill in missing features, and they give different answers when features are correlated.
+
+- **Interventional** (marginal): draw the missing features from the background regardless of the known ones, as the code above does. A feature the model never reads always gets zero. The cost is scoring the model on unrealistic rows.
+- **Conditional**: draw the missing features from their distribution *given* the known ones. The rows stay realistic, but a feature the model never reads can get credit, because knowing it reveals a correlated feature the model does read.
+
+Suppose a model reads only income, and zip code predicts income perfectly. Interventional values give zip code nothing. Conditional values split the credit equally, because revealing either one reveals the prediction:
+
+```python
+income_only_gap = 40.0                                     # f(x) - E[f(X)] for this row
+interventional_game = lambda s: income_only_gap if 0 in s else 0.0
+conditional_game = lambda s: income_only_gap if len(s) > 0 else 0.0       # either feature reveals income
+assert np.allclose(shapley_values(interventional_game, 2), [40, 0])
+assert np.allclose(shapley_values(conditional_game, 2), [20, 20])
+```
+
+Neither is wrong. The first is faithful to the model's wiring, the second to the information in the data, and with correlated features no single attribution is "the" explanation. Know which one your tool computes.
+
+**From local to global.** Averaging $\lvert \phi_j \rvert$ over many rows gives a global importance score in the units of the prediction. Plotting $\phi_j$ against the feature's value for every row gives a dependence plot that, unlike partial dependence, shows the spread caused by interactions.
+
+**What explanations are not.** All of these methods explain **the model, not the world**. A large attribution means the model's output moves with that feature. It does not mean that changing the feature for a real person would change their outcome; that is a causal claim and needs the tools of [causal inference](./causal-inference). An explanation also says nothing about whether the model is right. A model that leans on a leaked or spurious feature will have a clean, confident and misleading explanation, which is in fact one of the best uses of these tools: finding out that it does.
+
+### Fairness metrics
+
+A **protected attribute** is a characteristic such as race, sex, age or disability that decisions should not turn on. The obvious fix, deleting the column, does not work. Other features act as **proxies**: zip code, first name, shopping history and browser language can jointly reconstruct the deleted attribute, and a flexible model will use them. Removing the column also removes your ability to *measure* disparity. Auditing needs the attribute.
+
+Auditing means computing a [confusion matrix](./evaluation-metrics#classification-the-confusion-matrix) separately for each group and comparing rates. The main criteria each ask for one rate to be equal across groups:
+
+| Criterion | Must be equal across groups | Formula |
+|---|---|---|
+| Demographic parity | Selection rate, $P(\hat{y} = 1)$ | $\frac{TP + FP}{n}$ |
+| Equal opportunity | True positive rate | $\frac{TP}{TP + FN}$ |
+| Equalized odds | True positive rate and false positive rate | $\frac{TP}{TP + FN}$ and $\frac{FP}{FP + TN}$ |
+| Predictive parity | Precision, $P(y = 1 \mid \hat{y} = 1)$ | $\frac{TP}{TP + FP}$ |
+
+Demographic parity ignores the labels altogether: it asks only that groups are selected at the same rate. Equal opportunity asks that people who deserve the positive outcome have the same chance of getting it. Equalized odds adds that people who do not are wrongly flagged at the same rate. Predictive parity asks that a positive prediction means the same thing in each group. Its version for scores is **calibration within groups**: among people given a score of 0.7, about 70% are positive, in every group.
+
+**You cannot have them all.** Let $p$ be a group's base rate, the fraction that is actually positive. The four counts of a confusion matrix are tied together by an identity (Chouldechova, 2016):
+
+$$
+\text{FPR} = \frac{p}{1 - p} \cdot \frac{1 - \text{PPV}}{\text{PPV}} \cdot \text{TPR}
+$$
+
+It follows from the definitions: $FP = TP \cdot \frac{1 - \text{PPV}}{\text{PPV}}$, $TP = \text{TPR} \cdot p\,n$, and there are $(1 - p)\,n$ negatives. If two groups have different base rates and the classifier has the same precision and the same true positive rate in both, the identity forces their false positive rates to differ. Predictive parity and equalized odds are incompatible unless base rates are equal or the classifier is perfect. Kleinberg, Mullainathan and Raghavan (2016) proved the matching result for scores: calibration within groups and balanced average scores for the positive and negative classes cannot all hold except in those same two special cases.
+
+A numeric example. Two groups of 1,000 people, base rates 50% and 20%, and a classifier with TPR 0.8 and precision 0.8 in both:
+
+| | Positives | TP | FP | False positive rate |
+|---|---|---|---|---|
+| Group A ($p = 0.5$) | 500 | 400 | 100 | $100 / 500 = 0.20$ |
+| Group B ($p = 0.2$) | 200 | 160 | 40 | $40 / 800 = 0.05$ |
+
+Equally precise and equally sensitive, and a person in group A who should not be flagged is flagged four times as often. No amount of engineering removes this. It is arithmetic.
+
+**Mitigation happens at three stages.**
+
+| Stage | Examples | Tradeoff |
+|---|---|---|
+| Pre-processing (the data) | Reweight or resample groups, collect more data for a group the model serves badly, transform proxy features | Works with any model, but offers no guarantee about the final metric |
+| In-processing (the training) | Add a fairness constraint or penalty to the loss | Best accuracy for a given fairness level, but ties training to one criterion and needs a custom objective |
+| Post-processing (the decisions) | Group-specific thresholds on the scores of a finished model | Simple and model-agnostic, but uses the protected attribute at decision time, which some laws restrict, and costs accuracy |
+
+The code below audits a perfectly calibrated score with one threshold, then applies group-specific thresholds to equalize the true positive rate, the post-processing approach of Hardt, Price and Srebro (2016).
+
+```python
+def group_rates(y, y_hat):
+    tp = np.sum((y_hat == 1) & (y == 1))
+    fp = np.sum((y_hat == 1) & (y == 0))
+    fn = np.sum((y_hat == 0) & (y == 1))
+    tn = np.sum((y_hat == 0) & (y == 0))
+    return {"base": (tp + fn) / len(y), "selection": (tp + fp) / len(y),
+            "tpr": tp / (tp + fn), "fpr": fp / (fp + tn), "ppv": tp / (tp + fp)}
+
+
+def chouldechova_fpr(rates):
+    p = rates["base"]
+    return p / (1 - p) * (1 - rates["ppv"]) / rates["ppv"] * rates["tpr"]
+
+
+table_a = group_rates(np.repeat([1, 1, 0, 0], [400, 100, 100, 400]), np.repeat([1, 0, 1, 0], [400, 100, 100, 400]))
+table_b = group_rates(np.repeat([1, 1, 0, 0], [160, 40, 40, 760]), np.repeat([1, 0, 1, 0], [160, 40, 40, 760]))
+assert table_a["tpr"] == table_b["tpr"] == 0.8 and table_a["ppv"] == table_b["ppv"] == 0.8
+assert np.isclose(table_a["fpr"], 0.20) and np.isclose(table_b["fpr"], 0.05)
+
+# Each person has a true risk; the score IS that risk, so it is calibrated in both groups by construction.
+fair_rng = np.random.default_rng(9)
+n_group = 20000
+risk_a, risk_b = fair_rng.beta(4, 4, n_group), fair_rng.beta(2, 6, n_group)       # mean risk 0.50 and 0.25
+y_a = (fair_rng.uniform(size=n_group) < risk_a).astype(int)
+y_b = (fair_rng.uniform(size=n_group) < risk_b).astype(int)
+for risk, y in ((risk_a, y_a), (risk_b, y_b)):
+    for lo in (0.1, 0.3, 0.5):
+        in_bin = (risk >= lo) & (risk < lo + 0.2)
+        assert abs(risk[in_bin].mean() - y[in_bin].mean()) < 0.03                 # calibration within groups
+
+# One threshold for everyone: calibrated, and very unequal error rates.
+rates_a = group_rates(y_a, (risk_a >= 0.5).astype(int))
+rates_b = group_rates(y_b, (risk_b >= 0.5).astype(int))
+assert rates_a["tpr"] > rates_b["tpr"] + 0.4          # 0.64 against 0.15
+assert rates_a["fpr"] > rates_b["fpr"] + 0.3          # 0.36 against 0.04
+assert rates_a["selection"] > 5 * rates_b["selection"]
+for rates in (table_a, table_b, rates_a, rates_b):
+    assert np.isclose(rates["fpr"], chouldechova_fpr(rates))      # the identity holds for any confusion matrix
+
+# Post-processing: lower group B's threshold until its true positive rate matches group A's.
+positives_b = np.sort(risk_b[y_b == 1])
+threshold_b = positives_b[int(round((1 - rates_a["tpr"]) * len(positives_b)))]    # about 0.27
+equalized_b = group_rates(y_b, (risk_b >= threshold_b).astype(int))
+assert abs(equalized_b["tpr"] - rates_a["tpr"]) < 0.01            # equal opportunity achieved
+assert equalized_b["ppv"] < rates_a["ppv"] - 0.2                  # predictive parity lost: 0.40 against 0.64
+accuracy_before = np.mean((risk_b >= 0.5) == y_b)
+accuracy_after = np.mean((risk_b >= threshold_b) == y_b)
+assert accuracy_after < accuracy_before - 0.05                    # and group B's accuracy fell, 0.76 to 0.67
+```
+
+The score was as good as a score can be, the true risk itself, and it still produced unequal error rates under one threshold, and unequal precision once the thresholds were adjusted. Which inequality to accept is not a modeling question. It depends on what the errors cost and who bears them: a missed loan, a wrongful flag and an unneeded medical test are different harms. It also depends on whether the labels deserve trust, since a recorded outcome such as an arrest can carry the bias of past decisions. The impossibility result means that choosing a fairness metric is choosing a value judgment. The technical job is to measure the rates per group, show the tradeoffs with numbers, and put the choice in front of the people accountable for it.
+
 ## Common traps
 
 - **"Random forests cannot overfit."** Adding trees does not cause overfitting, but each tree can still be too deep for a small, noisy dataset. The forest reduces variance. It does not remove it.
@@ -545,6 +887,8 @@ These libraries are engineered implementations of gradient-boosted trees. The id
 - **"More boosting rounds is always better."** Training error keeps falling while validation error turns up. Use early stopping.
 - **"Trees need scaled features."** Splits depend only on the order of values. Scaling changes nothing.
 - **"Impurity-based feature importance tells you what matters causally."** It tells you what the model used. It inflates high-cardinality features and splits credit arbitrarily among correlated ones.
+- **"A large SHAP value means changing that feature would change the outcome."** It means the model's output moves with the feature. Whether the world would respond is a causal question the model cannot answer, and with correlated features even the attribution depends on how missing features are filled in.
+- **"We dropped the protected attribute, so the model cannot discriminate."** Proxies carry the same information, and without the attribute you cannot measure the disparity. Audit per-group error rates instead, and expect that not every fairness criterion can hold at once when base rates differ.
 - **"Information gain is unbiased across features."** A feature with a unique value per row (an ID) gives perfect purity and maximal gain while being useless. C4.5's gain ratio and limits on leaf size address this.
 - **"Gradient boosting fits residuals, so it only works for regression."** For any loss, the trees fit the negative gradient. For squared error that happens to be the residual.
 
@@ -570,6 +914,9 @@ One person playing twenty questions from a small set of examples picks up odd su
 8. Why is it called "gradient" boosting?
 9. Compare bagging and boosting in terms of bias and variance.
 10. Your gradient-boosted model has 99% training accuracy and 80% validation accuracy. What would you change?
+11. Why should permutation importance be computed on held-out data, and what goes wrong when two features are highly correlated?
+12. A model's expected prediction is 10 with no features known, 30 knowing only A, 10 knowing only B, and 50 knowing both. Compute the Shapley values of A and B and check the efficiency property.
+13. Two groups have base rates of 40% and 10%. A classifier has true positive rate 0.75 and precision 0.6 in both. Find each group's false positive rate and selection rate. Which fairness criteria hold?
 
 ::: details Answers
 1. It evaluates every candidate split and picks the one with the largest reduction in impurity: parent impurity minus the size-weighted impurity of the children. Impurity is entropy or Gini for classification, variance for regression. The choice is greedy and is never revisited.
@@ -582,6 +929,9 @@ One person playing twenty questions from a small set of examples picks up odd su
 8. Each new tree is fitted to the negative gradient of the loss with respect to the current predictions, so adding it is a gradient descent step in function space. For squared error the negative gradient is the residual.
 9. Bagging combines low-bias, high-variance models and reduces variance, leaving bias roughly unchanged. Boosting combines high-bias, low-variance models and reduces bias step by step. It can also raise variance if run too long.
 10. It is overfitting. Use early stopping to pick fewer trees, lower the learning rate, make trees shallower or require more examples per leaf, subsample rows and columns, add regularization on leaf values, or get more data.
+11. On training data the model's memorized noise looks useful, so features it overfit to get credit; held-out data measures what the model relies on to generalize. With two highly correlated features, shuffling one leaves the signal available through the other, so both look unimportant even if the pair is essential, and the shuffled rows are unrealistic combinations the model never saw. Shuffle correlated features together, or keep one per cluster.
+12. Order A then B: A adds $30 - 10 = 20$, B adds $50 - 30 = 20$. Order B then A: B adds $10 - 10 = 0$, A adds $50 - 10 = 40$. Averaging, $\phi_A = (20 + 40)/2 = 30$ and $\phi_B = (20 + 0)/2 = 10$. Efficiency: $30 + 10 = 40 = 50 - 10$. B is worth nothing alone and still gets credit, because it adds 20 once A is present; the interaction is split evenly.
+13. Use $\text{FPR} = \frac{p}{1-p} \cdot \frac{1 - \text{PPV}}{\text{PPV}} \cdot \text{TPR}$. First group: $\frac{0.4}{0.6} \cdot \frac{0.4}{0.6} \cdot 0.75 \approx 0.33$. Second group: $\frac{0.1}{0.9} \cdot \frac{0.4}{0.6} \cdot 0.75 \approx 0.056$. Selection rate is $\text{TPR} \cdot p / \text{PPV}$: 0.5 and 0.125. Equal opportunity (equal TPR) and predictive parity (equal precision) hold. Equalized odds fails because the false positive rates differ sixfold, and demographic parity fails because the selection rates differ fourfold.
 :::
 
 ## Further reading
@@ -592,4 +942,9 @@ One person playing twenty questions from a small set of examples picks up odd su
 - Freund and Schapire, [A Short Introduction to Boosting](https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf) (1999).
 - Friedman, [Greedy Function Approximation: A Gradient Boosting Machine](https://doi.org/10.1214/aos/1013203451) (2001), open access.
 - Chen and Guestrin, [XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754) (2016).
+- Christoph Molnar, [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/) (free online, CC BY-NC-SA 4.0). See the chapters on [permutation feature importance](https://christophm.github.io/interpretable-ml-book/feature-importance.html), [partial dependence](https://christophm.github.io/interpretable-ml-book/pdp.html), [Shapley values](https://christophm.github.io/interpretable-ml-book/shapley.html) and [SHAP](https://christophm.github.io/interpretable-ml-book/shap.html).
+- Lundberg and Lee, [A Unified Approach to Interpreting Model Predictions](https://arxiv.org/abs/1705.07874) (2017), the SHAP paper.
+- Barocas, Hardt and Narayanan, [Fairness and Machine Learning](https://fairmlbook.org/) (MIT Press, 2023; free online, CC BY-NC-ND 4.0). The classification chapter covers the criteria above and their incompatibility.
+- Chouldechova, [Fair prediction with disparate impact](https://arxiv.org/abs/1610.07524) (2016), and Kleinberg, Mullainathan and Raghavan, [Inherent Trade-Offs in the Fair Determination of Risk Scores](https://arxiv.org/abs/1609.05807) (2016): the two impossibility results.
+- Hardt, Price and Srebro, [Equality of Opportunity in Supervised Learning](https://arxiv.org/abs/1610.02413) (2016): equalized odds, equal opportunity and threshold post-processing.
 - [scikit-learn user guide: Decision trees](https://scikit-learn.org/stable/modules/tree.html) and [Ensembles](https://scikit-learn.org/stable/modules/ensemble.html).
