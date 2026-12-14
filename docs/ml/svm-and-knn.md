@@ -440,6 +440,8 @@ To keep neighborhoods equally dense as dimension grows, the amount of data neede
 
 The curse is about the *intrinsic* dimension of the data, not the raw count of columns. Images have many thousands of pixels but lie near a much lower-dimensional surface, and nearest-neighbor search works well on learned **embeddings**, where distance has been trained to mean similarity. That is the basis of vector search in retrieval systems (see [Evaluation and RAG](../llms/evaluation-and-rag)).
 
+Kernel density estimation hits the same wall; see [Estimating a density from data](../math/distributions#estimating-a-density-from-data-histograms-and-kernel-density-estimation).
+
 ### Cost
 
 | | Brute-force k-NN |

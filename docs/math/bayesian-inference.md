@@ -566,6 +566,8 @@ The last bullet only needs irreducibility, and it is the one MCMC relies on. It 
 
 A related fact: the expected time to return to state $i$, starting from $i$, is $1 / \pi_i$. A state visited 25% of the time is revisited every 4 steps on average.
 
+How fast a walk on a graph converges is set by an eigenvalue gap; see [the spectral gap and mixing time](./spectral-graph-theory#the-spectral-gap-and-mixing-time).
+
 ### Detailed balance and reversibility
 
 Checking $\pi P = \pi$ means checking a sum for every state. There is a stronger, local condition that is often easier. A distribution $\pi$ satisfies **detailed balance** with $P$ if, for every pair of states,
@@ -605,6 +607,8 @@ where $Q$ holds transient-to-transient probabilities and $R$ transient-to-absorb
 - The probability of ending in each absorbing state is $B = N R$.
 
 **Worked example: gambler's ruin.** You hold 2 dollars and bet 1 dollar on each flip of a fair coin until you have 0 or 4 dollars. States 1, 2, 3 are transient; 0 and 4 absorb. By symmetry you finish with 4 dollars with probability $1/2$, and the fundamental matrix confirms it and gives the expected duration, 4 flips. In general, starting with $i$ dollars, a target of $N$ and a fair coin, you win with probability $i/N$ after $i(N - i)$ flips on average. The "condition on the first step" equations from [expected flips](./probability#expected-flips-condition-on-the-first-step) are exactly $(I - Q)\,t = \mathbf{1}$ written out by hand.
+
+Closed forms for these hitting probabilities, and a martingale proof, are in [Stochastic processes and queues](./stochastic-processes#martingales).
 
 ### PageRank: the web as a Markov chain
 
@@ -1152,6 +1156,8 @@ rw_draws = rw_metropolis_2d(U_gauss, 0.5, 3_000, np.random.default_rng(9))
 # HMC's draws are far less autocorrelated (each HMC iteration costs 20 gradient evaluations).
 assert effective_sample_size(hmc_draws[:, 0]) > 10 * effective_sample_size(rw_draws[:, 0])
 ```
+
+Why HMC needs a symplectic integrator is explained in [Numerical methods](./numerical-methods#symplectic-integrators).
 
 ## Variational inference
 

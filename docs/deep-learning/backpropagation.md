@@ -478,6 +478,8 @@ Three things to notice:
 
 **Cost.** The backward pass does about the same amount of arithmetic as the forward pass. All gradients cost a small constant multiple of one prediction, regardless of how many parameters there are.
 
+The same backward passes are derived in matrix form, layer by layer, in [Matrix calculus](../math/matrix-calculus#backward-passes-of-the-standard-layers).
+
 ### Why backward and not forward
 
 The chain rule can be applied in either direction. **Forward mode** starts at one input and tracks how it influences everything downstream: one pass gives the derivative of every output with respect to that one input. **Reverse mode** starts at one output and tracks how everything upstream influences it: one pass gives the derivative of that one output with respect to every input.

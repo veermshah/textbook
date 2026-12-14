@@ -475,6 +475,152 @@ Least squares splits the two near-identical features wildly (2.9 and −1.0, whi
 | Autoencoders | A neural network trained to compress and reconstruct its input | Nonlinear reduction. With linear layers and squared error it recovers the PCA subspace |
 | Random projection | Multiply by a random matrix | Very fast, approximately preserves distances |
 
+## Random projections and the Johnson-Lindenstrauss lemma
+
+The last row of that table deserves more than a line, because the claim behind it sounds wrong the first time you hear it. Take any $n$ points in a space of any dimension $d$. Multiply them by a matrix of **random** numbers with about $\log(n)/\varepsilon^2$ rows, chosen without looking at the data. With high probability every one of the $\binom{n}{2}$ pairwise distances changes by at most a factor of $1 \pm \varepsilon$. The number of rows does not depend on $d$ at all. A million points need the same target dimension whether they started with twenty thousand coordinates or twenty billion.
+
+### The statement
+
+The **Johnson-Lindenstrauss lemma** (William Johnson and Joram Lindenstrauss, 1984) says: for any $0 < \varepsilon < 1$ and any $n$ points in $\mathbb{R}^d$, if
+
+$$
+k \ge \frac{4 \ln n}{\varepsilon^2/2 - \varepsilon^3/3},
+$$
+
+there is a linear map $f : \mathbb{R}^d \to \mathbb{R}^k$ such that for every pair of points $u, v$ in the set,
+
+$$
+(1 - \varepsilon)\, \lVert u - v \rVert^2 \;\le\; \lVert f(u) - f(v) \rVert^2 \;\le\; (1 + \varepsilon)\, \lVert u - v \rVert^2 .
+$$
+
+The constant is the one from Dasgupta and Gupta's short proof. For small $\varepsilon$ the bound is about $8 \ln(n) / \varepsilon^2$. The guarantee is written for squared distances; the distances themselves are then within $\sqrt{1 \pm \varepsilon}$, which is tighter than $1 \pm \varepsilon$. A **random projection** is the map that achieves this: $f(x) = Rx$ where $R$ is a $k \times d$ matrix of independent Normal$(0, 1/k)$ entries.
+
+Put numbers in. For $n = 10^6$ and $\varepsilon = 0.1$ the bound gives $k \ge 11{,}842$. For $\varepsilon = 0.5$ it gives $k \ge 664$. The dependence on $n$ is gentle (squaring $n$ doubles $k$) and the dependence on $\varepsilon$ is harsh (halving $\varepsilon$ roughly quadruples $k$).
+
+### Why it is true
+
+The proof is four short steps, and each uses a tool from an earlier chapter.
+
+**Step 1: one vector is enough.** $R$ is linear, so $Ru - Rv = R(u - v)$. Preserving the distance between $u$ and $v$ is the same as preserving the length of the single vector $u - v$. Scaling does not matter either, since $\lVert R(cx) \rVert = \lvert c \rvert \lVert Rx \rVert$. So fix one unit vector $x$ and ask how far $\lVert Rx \rVert^2$ strays from 1.
+
+**Step 2: the squared length is a scaled chi-square.** Coordinate $i$ of $Rx$ is $\sum_j R_{ij} x_j$, a weighted sum of independent normals. It is normal with mean 0 and variance $\sum_j x_j^2 / k = 1/k$, and the $k$ coordinates are independent because they use different rows of $R$. Write coordinate $i$ as $Z_i / \sqrt{k}$ with $Z_i$ standard normal. Then
+
+$$
+\lVert Rx \rVert^2 = \frac{1}{k} \sum_{i=1}^{k} Z_i^2 = \frac{\chi^2_k}{k},
+$$
+
+a [chi-square](../math/distributions#chi-square) variable divided by its degrees of freedom. Its mean is 1, so lengths are right on average, and its variance is $2/k$. Notice what has vanished: neither $d$ nor the direction of $x$ appears. That is the whole reason the original dimension is irrelevant.
+
+**Step 3: it concentrates exponentially in $k$.** Variance $2/k$ with Chebyshev would give a failure probability of order $1/(k\varepsilon^2)$, far too weak for what comes next. The chi-square has a [moment generating function](../math/distributions#moment-generating-functions), so the exponential version of Markov's inequality applies (the same move that produces Hoeffding's bound in [Concentration](../math/probability#concentration-markov-chebyshev-and-hoeffding)), and it gives
+
+$$
+P\Big( \big\lvert \lVert Rx \rVert^2 - 1 \big\rvert > \varepsilon \Big) \;\le\; 2 \exp\!\left( -\frac{k}{2} \Big( \frac{\varepsilon^2}{2} - \frac{\varepsilon^3}{3} \Big) \right).
+$$
+
+An average of $k$ independent squared normals is very unlikely to be off by 10% once $k$ is in the thousands.
+
+**Step 4: a union bound over the pairs.** There are $\binom{n}{2} < n^2/2$ difference vectors. The probability that at least one is distorted by more than $\varepsilon$ is at most the sum of the individual probabilities, which is below $n^2 \exp\!\big( -\tfrac{k}{2} (\varepsilon^2/2 - \varepsilon^3/3) \big)$. Setting $k$ to the bound in the statement makes the exponential equal to $n^{-2}$, so the failure probability is at most $\binom{n}{2} \cdot 2 n^{-2} = 1 - 1/n$, which is less than 1. A good matrix therefore exists, and a random one is good with probability at least $1/n$. Doubling $k$ shrinks the exponential to $n^{-4}$ and the failure probability to below $1/n^2$, so in practice one draw works.
+
+The logarithm comes from the union bound: an exponentially small failure probability per pair pays for polynomially many pairs. Larsen and Nelson showed in 2017 that order $\log(n)/\varepsilon^2$ cannot be improved in general, even by nonlinear maps.
+
+```python
+import math
+
+jl_rng = np.random.default_rng(42)
+jl_n, jl_d = 200, 5000
+# 200 points in 5,000 dimensions, with very different lengths so the test is not a special case.
+jl_points = jl_rng.normal(size=(jl_n, jl_d)) * jl_rng.uniform(0.1, 3.0, size=(jl_n, 1))
+
+
+def squared_distances(P):
+    """All pairwise squared distances (upper triangle). O(n^2 d) time, O(n^2) space."""
+    sq = (P * P).sum(axis=1)
+    D = sq[:, None] + sq[None, :] - 2 * P @ P.T
+    return D[np.triu_indices(len(P), k=1)]
+
+
+def worst_distortion(P, R):
+    """Largest relative error in any squared pairwise distance after mapping the rows of P through R."""
+    ratio = squared_distances(P @ R.T) / squared_distances(P)
+    return np.abs(ratio - 1).max()
+
+
+def jl_dimension(n, eps):
+    return math.ceil(4 * math.log(n) / (eps**2 / 2 - eps**3 / 3))
+
+
+def jl_epsilon(n, k):
+    """The distortion the bound promises for n points and k dimensions, by bisection."""
+    target = 4 * math.log(n) / k
+    assert target < 1 / 6, "k is too small for the bound to say anything"
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if mid**2 / 2 - mid**3 / 3 < target else (lo, mid)
+    return hi
+
+
+assert jl_dimension(10**6, 0.1) == 11_842 and jl_dimension(10**6, 0.5) == 664
+assert abs(jl_dimension(10**12, 0.1) / jl_dimension(10**6, 0.1) - 2) < 0.001    # squaring n doubles k
+
+jl_ks = [200, 400, 800, 1600]
+jl_worst = []
+for k_jl in jl_ks:
+    R_gauss = jl_rng.normal(size=(k_jl, jl_d)) / math.sqrt(k_jl)
+    jl_worst.append(worst_distortion(jl_points, R_gauss))
+
+# Worst case over all 19,900 pairs: about 0.42, 0.27, 0.22, 0.15.
+assert all(a > b for a, b in zip(jl_worst, jl_worst[1:]))                 # falls as k grows
+assert all(w < jl_epsilon(jl_n, k_jl) for w, k_jl in zip(jl_worst, jl_ks))  # inside the bound: 0.59, 0.38, 0.25, 0.17
+assert 2 < jl_worst[0] / jl_worst[3] < 4                                  # 8 times the dimension, about sqrt(8) less error
+
+# Random signs work as well as Gaussians.
+R_sign = jl_rng.choice([-1.0, 1.0], size=(800, jl_d)) / math.sqrt(800)
+assert worst_distortion(jl_points, R_sign) < 1.5 * jl_worst[2]
+
+# Step 2 and step 3 for one fixed unit vector: mean 1, variance 2/k, and a tail under the bound.
+x_unit = jl_rng.normal(size=30)
+x_unit /= np.linalg.norm(x_unit)
+k_one, eps_one, trials = 100, 0.3, 4000
+lengths = ((jl_rng.normal(size=(trials, k_one, 30)) / math.sqrt(k_one)) @ x_unit) ** 2
+lengths = lengths.sum(axis=1)
+assert abs(lengths.mean() - 1) < 0.01 and abs(lengths.var() - 2 / k_one) < 0.003
+tail_bound = 2 * math.exp(-(k_one / 2) * (eps_one**2 / 2 - eps_one**3 / 3))
+assert (np.abs(lengths - 1) > eps_one).mean() < tail_bound                # about 0.03 against 0.33
+```
+
+The measured worst case sits under the bound at every $k$, and falls like $1/\sqrt{k}$ as the variance $2/k$ predicts.
+
+### What the lemma does not say
+
+- **It does not preserve every vector.** A $k \times d$ matrix with $k < d$ sends some nonzero vector to zero. The guarantee covers a finite set of points fixed **before** $R$ is drawn. Points chosen later are fine as long as they do not depend on $R$; an adversary who sees $R$ can always find a pair it destroys.
+- **It ignores the data.** $R$ is drawn without reading a single point. That is a strength (nothing to fit, nothing to leak, the same $R$ works for data that has not arrived yet) and a weakness (it cannot exploit structure the data has).
+- **It is about distances, not meaning.** The new coordinates are random mixtures of all the old ones and say nothing individually.
+
+### Random projection or PCA
+
+[PCA](#dimensionality-reduction-with-pca) reads the data and keeps the directions of greatest variance. Random projection reads nothing. Each wins in its own setting.
+
+| | PCA | Random projection |
+|---|---|---|
+| Guarantee | Smallest total squared reconstruction error for the chosen $k$ | Every pairwise distance within $1 \pm \varepsilon$ |
+| Dimension needed | The data's own rank, if it has one | About $\log(n)/\varepsilon^2$, whatever the data look like |
+| Cost | An SVD of the data | Draw a matrix, multiply |
+| Fitting | On training data only | None |
+
+If 10,000 points lie near a 5-dimensional plane, PCA finds the plane and $k = 5$ is enough, where the lemma would still ask for hundreds of dimensions. But PCA promises nothing about any one pair: two points that differ only along a discarded direction land on top of each other. When the data have no low-rank structure, when $d$ is too large for an SVD, when points arrive in a stream, or when you need a worst-case guarantee, the random matrix is the better tool. The two also combine: project randomly to a few thousand dimensions, then run PCA there.
+
+### Cheaper matrices
+
+A dense Gaussian matrix costs $O(dk)$ per point. Achlioptas (2003) showed that the same guarantee holds with entries that are $+1$ or $-1$ with probability $\frac12$ each (scaled by $1/\sqrt{k}$), which needs only additions and subtractions, and with **sparse** entries: $\sqrt{3/k}$ times $+1$, $0$ or $-1$ with probabilities $\frac16$, $\frac23$, $\frac16$, so two thirds of the work disappears. Later constructions are sparser and faster still.
+
+### Where it shows up
+
+- **Approximate nearest neighbors.** Projecting to fewer dimensions before indexing makes every distance computation cheaper at a controlled loss, which is the bargain all the indexes in [vector search](../llms/retrieval-and-vector-search#approximate-nearest-neighbor-indexes) make in their own ways. [Locality-sensitive hashing](../llms/pretraining-data#lsh-finding-candidate-pairs-without-comparing-everything), shown there for Jaccard similarity, has a cosine-similarity version that is a random projection keeping only the sign of each coordinate.
+- **Sketching.** A linear sketch of a stream is a random projection of its huge frequency vector, small enough to keep in memory and still good for estimating norms and distances. The [Count-Min sketch](../dsa/randomized-algorithms#the-count-min-sketch) is a close relative built from hash functions.
+- **Compressed sensing.** A random matrix with few rows preserves the lengths of all sparse vectors at once, which is what lets a sparse signal be recovered from far fewer measurements than its dimension.
+- **Random features and random subspaces.** [Random Fourier features](../ml/gaussian-processes#cost-and-approximations) replace a kernel with a dot product of random features, and the argument for why a modest number suffices is the same one: an average of independent random terms concentrates. The lemma is also the standard intuition (not a proof) for why methods that confine learning to a small random or low-rank subspace, such as [LoRA](../llms/fine-tuning#parameter-efficient-fine-tuning-lora), lose less than the parameter count suggests.
+
 ## Common traps
 
 - **Fitting scalers, imputers, encoders, selectors or PCA on the full dataset** before splitting. Fit on training data, apply to the rest.
@@ -487,6 +633,8 @@ Least squares splits the two near-identical features wildly (2.9 and −1.0, whi
 - **Reading meaning into distances in a t-SNE plot.**
 - **Imputing with the mean and forgetting the indicator.** If missingness is informative, you have erased the signal.
 - **Adding features without limit.** Each one adds variance, maintenance cost and another opportunity to leak.
+- **Expecting a random projection to be small.** The target dimension is about $8\ln(n)/\varepsilon^2$: thousands for a 10% guarantee. It pays off when $d$ is in the hundreds of thousands, not when $d$ is 300. And it preserves distances, not variance: for data near a low-dimensional plane, PCA gets there with far fewer dimensions.
+- **Reading the Johnson-Lindenstrauss guarantee as relative error on dot products.** Distances are preserved up to a factor. Inner products are preserved only up to an additive error of about $\varepsilon \lVert u \rVert \lVert v \rVert$, so the cosine of two nearly orthogonal vectors can change sign.
 
 ## Explain it simply
 
@@ -509,6 +657,9 @@ Least squares splits the two near-identical features wildly (2.9 and −1.0, whi
 9. How do you choose the number of principal components?
 10. How are ridge regression and principal components regression related?
 11. PCA reduced your 100 features to 10 components that explain 95% of the variance, but your classifier got worse. How is that possible?
+12. Use the Johnson-Lindenstrauss bound $k \ge 4\ln(n)/(\varepsilon^2/2 - \varepsilon^3/3)$ to find the target dimension for $n = 10^6$ points at $\varepsilon = 0.1$. How does the answer change if the original dimension grows from 20,000 to 20 million? If the number of points grows to $10^{12}$?
+13. In the proof of the lemma, why is it enough to study the length of one fixed unit vector, and where does the $\log n$ come from?
+14. A $k \times d$ random matrix with $k < d$ has a null space, so some vectors are sent to zero. Why does that not contradict the lemma? Then say which of PCA and random projection you would use for (a) 10,000 points that lie close to a 5-dimensional plane in 1,000 dimensions, and (b) a stream of sparse vectors with ten million coordinates whose pairwise distances you need.
 
 ::: details Answers
 1. Scaling is needed for distance-based models (k-NN, k-means, SVMs), for PCA, for regularized linear models and for anything trained by gradient descent, because feature magnitude affects distances, penalties and the conditioning of the optimization. Tree-based models do not need it, since splits depend only on the ordering of values.
@@ -522,6 +673,9 @@ Least squares splits the two near-identical features wildly (2.9 and −1.0, whi
 9. By a cumulative explained variance target such as 95%, by the elbow in a scree plot, by cross-validating downstream performance when PCA feeds a model, or 2 to 3 for visualization.
 10. Both reduce the influence of low-variance principal directions of the features. PCR drops those directions entirely and runs least squares on the rest. Ridge keeps all of them but shrinks each by $s_j^2/(s_j^2 + \lambda)$, which is near 1 for high-variance directions and near 0 for low-variance ones.
 11. PCA is unsupervised. It keeps directions of high variance, and the information that separates the classes may lie in a low-variance direction that was among the 5% discarded.
+12. $\ln 10^6 \approx 13.82$ and $\varepsilon^2/2 - \varepsilon^3/3 = 0.005 - 0.00033 = 0.00467$, so $k \ge 55.26 / 0.00467 \approx 11{,}842$. The original dimension does not appear in the bound, so going from 20,000 to 20 million coordinates changes nothing. Squaring the number of points doubles $\ln n$, so $k$ doubles to about 23,700.
+13. The map is linear, so the difference of two projected points is the projection of their difference, and scaling a vector scales its projection by the same factor. Every pair therefore reduces to one unit vector, whose projected squared length is a chi-square variable divided by $k$: mean 1, and off by more than $\varepsilon$ with probability exponentially small in $k\varepsilon^2$. The $\log n$ comes from the union bound: the failure probability per pair must be below roughly $1/n^2$ to cover all $\binom{n}{2}$ pairs, and an exponential tail reaches $1/n^2$ when $k$ is of order $\ln(n)/\varepsilon^2$.
+14. The lemma is about a finite set of points fixed before the matrix is drawn, not about all of $\mathbb{R}^d$. A random null space is very unlikely to line up with any of the $\binom{n}{2}$ difference vectors of points chosen independently of it. (a) PCA: the data have real low-rank structure, so 5 components keep almost everything, far fewer than the hundreds of dimensions the lemma would ask for. (b) Random projection, with a sparse or sign matrix: there is nothing to fit, it works one vector at a time on a stream, an SVD at that size is impractical, and it guarantees every pairwise distance.
 :::
 
 ## Further reading
@@ -533,3 +687,5 @@ Least squares splits the two near-identical features wildly (2.9 and −1.0, whi
 - [scikit-learn user guide: Preprocessing data](https://scikit-learn.org/stable/modules/preprocessing.html), [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (on leakage and pipelines) and [Decomposing signals in components](https://scikit-learn.org/stable/modules/decomposition.html).
 - Wattenberg, Viégas and Johnson, [How to Use t-SNE Effectively](https://distill.pub/2016/misread-tsne/) (Distill, 2016), on what t-SNE plots do and do not show.
 - [Google: Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) (Martin Zinkevich), practical advice on features and pipelines.
+- Sanjoy Dasgupta and Anupam Gupta, [An Elementary Proof of a Theorem of Johnson and Lindenstrauss](https://cse.hkust.edu.hk/mjg_lib/bibs/EmbeddingsCourse/Papers/Dimension/Dasgupta.pdf) (*Random Structures and Algorithms* 22, 2003): the five-page proof whose constant is used above. The lemma itself is from W. B. Johnson and J. Lindenstrauss, "Extensions of Lipschitz mappings into a Hilbert space" (*Contemporary Mathematics* 26, 1984), which is not free online.
+- Dimitris Achlioptas, [Database-friendly Random Projections](https://infolab.usc.edu/csci599/Fall2002/paper/DR3_jl.pdf) (*Journal of Computer and System Sciences* 66, 2003): the sign and sparse matrices.

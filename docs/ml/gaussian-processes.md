@@ -579,6 +579,8 @@ assert np.abs(Z @ Z.T - rbf(x_rff, x_rff, ell=ell_rff)).max() < 0.08
 
 All of these trade some accuracy in the error bars for scale, and the error bars are the reason to use a GP, so check them on held-out data.
 
+Why a stationary kernel has a spectrum to sample from is explained in [Fourier analysis and the FFT](../math/fourier-analysis#random-fourier-features); why random projections preserve geometry is proved in [Random projections and the Johnson-Lindenstrauss lemma](./features-and-dimensionality#random-projections-and-the-johnson-lindenstrauss-lemma).
+
 ## Classification in one paragraph
 
 For classification, keep a GP prior on a hidden function $f$ and push it through a sigmoid to get a class probability, $P(y = 1 \mid x) = \sigma(f(x))$, exactly as [logistic regression](./linear-models#logistic-regression) does with a linear function. The trouble is that the likelihood is now Bernoulli, not Gaussian. The joint distribution of labels and function values is no longer normal, so the conditioning formula does not apply and the posterior over $f$ has no closed form. Every GP classifier therefore approximates: the Laplace approximation fits a Gaussian at the posterior mode, expectation propagation matches moments, [variational inference](../math/bayesian-inference#variational-inference) optimizes a bound, and MCMC samples. The same is true for any non-Gaussian likelihood, such as counts or heavy-tailed noise.

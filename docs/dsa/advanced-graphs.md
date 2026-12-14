@@ -1339,6 +1339,8 @@ Any Ford-Fulkerson run that terminates therefore ends with a maximum flow, and w
 
 When all capacities are integers, every bottleneck is an integer, so the algorithm ends with an **integer** flow on every edge. This integrality property is what makes flow useful for discrete problems such as matching.
 
+Balanced cuts, unlike minimum cuts, are NP-hard, and are relaxed to an eigenvector problem in [Spectral graph theory](../math/spectral-graph-theory#the-fiedler-vector-and-graph-partitioning).
+
 ### Reading the minimum cut off the residual graph
 
 The proof is constructive. After the algorithm finishes, traverse the residual graph from $s$ once more. The reached vertices are the source side $S$, and the minimum cut consists of the original edges that leave $S$.

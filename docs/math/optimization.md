@@ -274,6 +274,8 @@ assert [x > 3 for x in osc] == [False, True, False, True, False]   # alternates 
 assert np.log(0.1) / np.log(0.98) > 113                 # steps for lr = 0.01 to cut the error tenfold
 ```
 
+This limit is the stability limit of Euler's method applied to gradient flow; see [Numerical methods](./numerical-methods#gradient-descent-is-euler-s-method).
+
 ## Many dimensions: conditioning and the zigzag
 
 With one parameter, you choose the learning rate to suit the one curvature. With many parameters, different directions have different curvatures, and **one learning rate has to serve them all**. This is the central difficulty of gradient-based optimization.
@@ -570,6 +572,8 @@ def newton_1d(x, iterations=6):
 x_star = newton_1d(0.0)
 assert abs(2 * x_star + np.exp(x_star)) < 1e-12      # the derivative is zero: converged in 6 steps
 ```
+
+Hessian-vector products, which give curvature information without forming the Hessian, are in [Matrix calculus](./matrix-calculus#hessian-vector-products).
 
 ## Non-convex landscapes in practice
 

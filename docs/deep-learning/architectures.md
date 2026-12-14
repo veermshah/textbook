@@ -155,6 +155,8 @@ assert conv2d(image, vertical_edge, padding=1).shape == (6, 6)     # (6 + 2 - 3)
 assert conv2d(image, vertical_edge, stride=2).shape == (2, 2)      # floor((6 - 3) / 2) + 1 = 2
 ```
 
+A stride is downsampling, and downsampling can alias; see [Fourier analysis and the FFT](../math/fourier-analysis#stride-and-pooling-in-cnns-are-downsampling).
+
 ### Channels
 
 Real inputs and feature maps have depth. A color image has 3 **channels**. A kernel spans all the input channels, so its shape is $K \times K \times C_{\text{in}}$, and each kernel produces one output channel. A layer with $C_{\text{out}}$ kernels has
@@ -225,6 +227,8 @@ assert gradient_scale_through_layers(residual=True) > 1           # with skip co
 (With skip connections the scale can grow instead, which is one reason residual networks are paired with [normalization](./training-techniques#normalization).)
 
 Residual networks (ResNets) made it routine to train networks with a hundred or more layers. Skip connections are now in almost every deep architecture, including every transformer block.
+
+A residual block can be read as one Euler step of an ODE; see [Numerical methods](../math/numerical-methods#residual-networks-and-neural-odes).
 
 ### Where CNNs stand
 

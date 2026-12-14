@@ -589,6 +589,8 @@ assert best_fixed_arm - exp3_total < 2 * np.sqrt(4 * 3000 * np.log(4))
 
 The cost of this robustness is the rate: $\sqrt{T}$, not $\ln T$. On a benign stochastic problem EXP3 is much worse than UCB1 or Thompson sampling. Use the weakest assumptions that are actually true.
 
+Two such learners playing each other reach equilibrium on average; see [Game theory](../math/game-theory#why-no-regret-learning-converges-in-zero-sum-games).
+
 ## Best-arm identification
 
 Regret charges for every pull of a bad arm. Sometimes that is the wrong accounting. In a clinical trial phase, a hyperparameter search or an offline simulation, the pulls made during the experiment are free or have a fixed cost, and all that matters is the quality of the final recommendation. This is **pure exploration**, or **best-arm identification**: find the best arm with probability at least $1 - \delta$ using as few samples as possible (the fixed-confidence version), or with as high a probability as possible within a fixed budget (the fixed-budget version).

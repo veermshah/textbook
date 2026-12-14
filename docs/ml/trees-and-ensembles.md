@@ -724,6 +724,8 @@ assert np.allclose(shapley_values(loan_game.__getitem__, 2), [20, 30])       # t
 assert np.allclose(shapley_by_orderings(loan_game.__getitem__, 2), [20, 30])
 ```
 
+Where the Shapley value sits among other solution concepts is covered in [Game theory](../math/game-theory#cooperative-games-briefly).
+
 ### SHAP: Shapley values for a prediction
 
 To use this on a model, one thing must be decided: what does the model predict when a feature is "not known"? Most models cannot skip an input. **SHAP** (Lundberg and Lee, 2017) fills the missing features with values from a **background dataset** and averages the predictions. The result is an additive explanation of one prediction:

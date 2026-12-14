@@ -470,6 +470,8 @@ EM is far more general than mixtures. It applies to any model with latent variab
 
 **Spectral clustering** builds a similarity graph over the points and clusters using the eigenvectors of a matrix derived from that graph. It can separate shapes such as concentric rings that defeat k-means.
 
+Spectral clustering is developed in [Spectral graph theory](../math/spectral-graph-theory#spectral-clustering).
+
 ## Evaluating a clustering
 
 Without labels there is no single correct score. The options:

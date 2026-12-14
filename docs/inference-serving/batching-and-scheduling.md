@@ -371,6 +371,8 @@ A queue that grows without bound helps nobody: by the time a request reaches the
 
 Rejecting early is a feature. It lets the client retry on another replica while the answer is still useful. See the discussion of overload in [System design fundamentals](../system-design/fundamentals).
 
+Why an unbounded queue is never the answer is derived in [Stochastic processes and queues](../math/stochastic-processes#queueing-theory).
+
 ## Choosing the batch limits
 
 Continuous batching still needs limits, and each one trades a latency for throughput:

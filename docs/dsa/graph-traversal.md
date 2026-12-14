@@ -256,6 +256,8 @@ assert count_components(4, []) == 4
 
 The outer loop does not make this quadratic. The `visited` set is shared across all the traversals, so every vertex and edge is still handled once in total: $O(V + E)$.
 
+The number of components also equals the number of zero eigenvalues of the graph Laplacian; see [Spectral graph theory](../math/spectral-graph-theory#zero-eigenvalues-count-components).
+
 ## Detecting cycles
 
 **Undirected graphs.** During DFS, finding an already-visited neighbor means there are two different routes to it, which is a cycle. The one exception is the vertex you just came from, since every undirected edge appears in both adjacency lists.
