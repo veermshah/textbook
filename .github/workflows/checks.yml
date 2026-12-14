@@ -1,0 +1,45 @@
+# Runs the book's own checks on every pull request, so a broken link, a failing code sample or a
+# formula KaTeX cannot render is caught before Vercel deploys it.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the build reads git history for "last updated" dates and the changelog
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pytest numpy
+      - run: npm ci
+      - name: Lint chapters (frontmatter, sections, links, style rules)
+        run: python3 scripts/check_chapters.py
+      - name: Run every Python sample
+        run: python3 scripts/run_code.py
+      - name: Render every formula with KaTeX
+        run: npm run check:math
+      - name: Build the site
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Check every internal link and #anchor in the built pages
+        run: python3 scripts/check_anchors.py

@@ -45,7 +45,7 @@ Lead: 1 to 3 plain sentences that say what the topic is ("A heap is ..."). Searc
 
 ## Math
 
-- Inline `$O(n \log n)$`, display with `$$` on their own lines. Rendered at build time by MathJax; `aligned`, `bmatrix`, `pmatrix` work.
+- Inline `$O(n \log n)$`, display with `$$` on their own lines. Rendered at build time by KaTeX (`npm run check:math` lists any formula it cannot render); `aligned`, `bmatrix`, `pmatrix` work.
 - Never write something that looks like an HTML tag inside math, such as `\texttt{<s>}`: the build fails. Write `\langle s \rangle` instead, and leave a space after a bare `<` (`$a < b$`).
 - Do not put `|` inside math in a table cell (use `\mid` or `\lvert`). Avoid math in headings.
 
@@ -63,3 +63,13 @@ Lead: 1 to 3 plain sentences that say what the topic is ("A heap is ..."). Searc
 ## Tables
 
 - Keep tables to 4 columns or fewer where possible; they scroll sideways on phones.
+
+## What the site adds on its own
+
+These are generated from the Markdown; chapters do not need to do anything special, but the shapes below are what the generators look for.
+
+- **Reading time, word count, "Builds on" and "Next up".** Computed in `docs/.vitepress/book.ts`. "Builds on" lists the earlier chapters linked from `## Where this fits`, so link the real prerequisites there.
+- **Glossary.** A bold term is picked up when it opens a sentence and is followed by "is", "are", "means", "refers to", "measures" or "describes" ("A **heap** is ..."), or when it follows "called" or "known as". Define each term once, in one sentence that stands on its own.
+- **Practice tracking and flashcards.** Questions are the numbered list under `## Practice questions`; answers are the numbered list inside the `::: details Answers` block, matched by number. Keep the two lists the same length.
+- **Run buttons.** Every ```` ```python ```` block gets a Run button that executes it in the browser after the earlier blocks on the page, the same order `scripts/run_code.py` uses. ```` ```python-norun ```` blocks get none.
+- **Checks.** `python3 scripts/check_anchors.py` (after a build) verifies every internal link and `#anchor`. The Checks workflow runs it, together with the linter, the code runner and the math check, on every pull request.

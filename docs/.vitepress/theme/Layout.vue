@@ -3,11 +3,13 @@
 // "Continue" and "Your progress" on the home page, and checkmarks plus "n of m" counts in the
 // sidebar and the home page contents. All state is in progress.ts (this browser only).
 import DefaultTheme from 'vitepress/theme'
-import { useData, useRoute, withBase } from 'vitepress'
+import { useData, useRoute, withBase, onContentUpdated } from 'vitepress'
 import { computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import ProgressToggle from './ProgressToggle.vue'
 import ContinueReading from './ContinueReading.vue'
 import ProgressPanel from './ProgressPanel.vue'
+import ChapterNext from './ChapterNext.vue'
+import { enhancePage } from './enhance'
 import { progress, initProgress, isDone, setLast, chapterTitles, pathFromHref, pathFromRelative } from './progress'
 
 const { page } = useData()
@@ -97,6 +99,8 @@ onBeforeUnmount(() => {
 })
 watch(() => route.path, () => nextTick(() => { scheduleDecorate(); setTimeout(recordPosition, 400) }))
 watch(() => progress.done, scheduleDecorate)
+// Run buttons, practice marks, formula copy and link previews (enhance.ts), after each page renders.
+onContentUpdated(() => enhancePage(path.value, isChapter.value))
 </script>
 
 <template>
@@ -105,6 +109,7 @@ watch(() => progress.done, scheduleDecorate)
       <ContinueReading v-if="isHome" />
     </template>
     <template #doc-footer-before>
+      <ChapterNext v-if="isChapter" />
       <ProgressToggle v-if="isChapter" :path="path" />
       <ProgressPanel v-else-if="isHome" />
     </template>

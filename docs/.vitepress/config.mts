@@ -1,13 +1,19 @@
 import { defineConfig } from 'vitepress'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parts, partLabel, navTitle } from './chapters'
 import { writeLlmsFiles } from './llms'
 import { katexPlugin } from './math'
+import { loadBook, pageMeta, statsSentence, writeFlashcards, changelog, writeFeed } from './book'
+import { bookPlugin, chapterMetaPlugin } from './bookPlugin'
 import { ORIGIN, BASE, TITLE, DESCRIPTION, pageUrl, jsonLd, ogImageUrl, writeOgImages, OG_WIDTH, OG_HEIGHT } from './seo'
 
 // The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
 // Site constants, JSON-LD and social cards live in seo.ts.
+
+const srcDir = fileURLToPath(new URL('..', import.meta.url))
+const book = loadBook(srcDir)
 
 const label = (title: string, status: string) =>
   status === 'complete' ? title : `${title} (${status === 'draft' ? 'Draft' : 'Outline'})`
@@ -25,10 +31,11 @@ export default defineConfig({
   markdown: {
     // `math: true` keeps markdown-it-mathjax3's $ and $$ parsing; math.ts swaps its renderer for KaTeX.
     math: true,
-    config: (md) => { md.use(katexPlugin) },
+    config: (md) => { md.use(katexPlugin); md.use(chapterMetaPlugin) },
     languageAlias: { 'python-norun': 'python' },
     theme: { light: 'github-light', dark: 'github-dark' },
   },
+  vite: { plugins: [bookPlugin(srcDir)] },
   sitemap: {
     hostname: ORIGIN + BASE,
     // Match the canonical URL of the home page (no trailing slash; Vercel redirects /textbook/ to /textbook).
@@ -39,11 +46,18 @@ export default defineConfig({
     ['meta', { property: 'og:site_name', content: TITLE }],
     ['link', { rel: 'icon', href: BASE + 'favicon.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: BASE + 'llms.txt', title: 'llms.txt' }],
+    ['link', { rel: 'alternate', type: 'application/rss+xml', href: BASE + 'feed.xml', title: "What's new in Veer's Field Guide" }],
   ],
   async buildEnd(siteConfig) {
     writeLlmsFiles(siteConfig.srcDir, siteConfig.outDir, ORIGIN, BASE, TITLE, DESCRIPTION)
     const cards = await writeOgImages(siteConfig.srcDir, siteConfig.outDir, siteConfig.pages)
     console.log(`  wrote ${cards} social card images`)
+    // Flashcards for every chapter's practice questions, and the RSS feed of the changelog.
+    const fresh = loadBook(siteConfig.srcDir, true)
+    const url = (path: string) => ORIGIN + BASE + path
+    const cardsOut = writeFlashcards(fresh, siteConfig.outDir, TITLE, url)
+    console.log(`  wrote ${cardsOut.cards} flashcards in ${cardsOut.files + 1} files`)
+    writeFeed(changelog(fresh, siteConfig.srcDir), siteConfig.outDir, TITLE, DESCRIPTION, url)
   },
   transformPageData(pageData, { siteConfig }) {
     if (pageData.isNotFound) return
@@ -53,6 +67,9 @@ export default defineConfig({
     const url = pageUrl(pageData.relativePath)
     const path = pageData.relativePath.replace(/\.md$/, '')
     const isHome = pageData.relativePath === 'index.md'
+    // Sizes, prerequisites and what comes next, shown by ChapterMeta.vue and ChapterNext.vue.
+    const meta = pageMeta(book, path)
+    if (meta) pageData.frontmatter.book = meta
     const title = isHome ? pageData.title : `${pageData.title} | Veer's Field Guide`
     const description = pageData.description || DESCRIPTION
     const file = join(siteConfig.srcDir, pageData.relativePath)
@@ -85,6 +102,9 @@ export default defineConfig({
   },
   themeConfig: {
     siteTitle: "Veer's Field Guide",
+    // Read by BookStats.vue on the home page.
+    // @ts-expect-error custom key
+    bookStats: statsSentence(book),
     outline: { level: [2, 3], label: 'On this page' },
     search: { provider: 'local' },
     nav: [
@@ -94,6 +114,7 @@ export default defineConfig({
     ],
     sidebar: [
       { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }, { text: 'Learn with AI', link: '/learn-with-ai' }] },
+      { text: 'Reference', collapsed: false, items: [{ text: 'Glossary', link: '/glossary' }, { text: 'Notation', link: '/notation' }, { text: 'Review missed questions', link: '/review' }, { text: 'Downloads', link: '/downloads' }, { text: "What's new", link: '/changelog' }] },
       ...parts.map((p, i) => ({
         text: partLabel(p, i),
         collapsed: i > 2,

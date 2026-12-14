@@ -1,0 +1,46 @@
+# Rebuilds the per-part PDF and EPUB files when the book changes and attaches them to the
+# "offline" release. The Downloads page links to those release assets.
+name: Offline copies
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'scripts/build_offline.mjs', '.github/workflows/offline.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: offline
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # to create the release and upload its files
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Install the browser and pandoc
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Build one PDF and one EPUB per part
+        run: node scripts/build_offline.mjs
+      - name: Publish to the "offline" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view offline >/dev/null 2>&1 || gh release create offline --title "Offline copies" --notes "A PDF and an EPUB of each part of the book, rebuilt automatically whenever the book changes. See https://www.veermickey.com/textbook/downloads" --latest=false
+          gh release upload offline offline/*.pdf offline/*.epub --clobber

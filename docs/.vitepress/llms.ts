@@ -6,6 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parts, partLabel } from './chapters'
+import { loadBook, statsSentence } from './book'
 
 const statusText = { draft: 'Draft: correct but still short.', outline: 'Outline: planned topics only; not written yet.' }
 
@@ -25,6 +26,7 @@ export function writeLlmsFiles(srcDir: string, outDir: string, origin: string, b
     body
       .replace(/<StatusBadge status="(draft|outline)"\s*\/>/g, (_, s: 'draft' | 'outline') => `> **${statusText[s]}**`)
       .replace(/<TableOfContents\s*\/>/g, toc)
+      .replace(/<BookStats\s*\/>/g, () => statsSentence(loadBook(srcDir)))
       .replace(/^<<< @\/\.\.\/skill\/textbook-tutor\/SKILL\.md.*$/m, () => '```markdown\n' + readFileSync(join(srcDir, '..', 'skill', 'textbook-tutor', 'SKILL.md'), 'utf8') + '```')
       .trim() + '\n'
 
