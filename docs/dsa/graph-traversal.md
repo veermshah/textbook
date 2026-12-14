@@ -477,7 +477,6 @@ Depth-first search is how you would explore a maze alone with a ball of string. 
 - [1091. Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/)
 - [785. Is Graph Bipartite?](https://leetcode.com/problems/is-graph-bipartite/)
 - [127. Word Ladder](https://leetcode.com/problems/word-ladder/)
-- [323. Number of Connected Components in an Undirected Graph](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/) (premium)
 
 ## Further reading
 

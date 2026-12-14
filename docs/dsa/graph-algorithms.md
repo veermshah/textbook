@@ -475,14 +475,12 @@ Ordering:
 
 - [207. Course Schedule](https://leetcode.com/problems/course-schedule/)
 - [210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)
-- [269. Alien Dictionary](https://leetcode.com/problems/alien-dictionary/) (premium)
 
 Connectivity and spanning trees:
 
 - [684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)
 - [547. Number of Provinces](https://leetcode.com/problems/number-of-provinces/)
 - [721. Accounts Merge](https://leetcode.com/problems/accounts-merge/)
-- [261. Graph Valid Tree](https://leetcode.com/problems/graph-valid-tree/) (premium)
 - [1584. Min Cost to Connect All Points](https://leetcode.com/problems/min-cost-to-connect-all-points/)
 
 ## Further reading

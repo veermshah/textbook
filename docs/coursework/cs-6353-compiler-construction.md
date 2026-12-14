@@ -482,7 +482,6 @@ A compiler is a translator that turns the code people write into the very simple
 ## Suggested problems
 
 - [224. Basic Calculator](https://leetcode.com/problems/basic-calculator/) and [227. Basic Calculator II](https://leetcode.com/problems/basic-calculator-ii/) (lexing and precedence)
-- [772. Basic Calculator III](https://leetcode.com/problems/basic-calculator-iii/) (recursive descent)
 - [150. Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/) (a stack machine)
 - [385. Mini Parser](https://leetcode.com/problems/mini-parser/)
 
