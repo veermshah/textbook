@@ -1,6 +1,7 @@
 ---
 title: "RL for language models"
 description: "Text generation as an MDP, RLHF with a reward model and PPO, why the KL penalty matters, DPO as an RL-free alternative, and GRPO with verifiable rewards."
+reviewed: "2026-12-12"
 ---
 
 # RL for language models

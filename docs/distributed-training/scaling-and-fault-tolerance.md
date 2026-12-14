@@ -1,6 +1,7 @@
 ---
 title: "Scaling efficiency and fault tolerance"
 description: "Strong and weak scaling, where efficiency is lost, stragglers, failure rates at scale, the optimal checkpoint interval, and how large training jobs fail."
+reviewed: "2026-12-12"
 ---
 
 # Scaling efficiency and fault tolerance

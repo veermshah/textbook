@@ -1,6 +1,7 @@
 ---
 title: "Retrieval and vector search"
 description: "How search finds the right text: TF-IDF and BM25, dense embeddings, ANN indexes (IVF, HNSW, PQ), hybrid search, rerankers and ranking metrics."
+reviewed: "2026-12-13"
 ---
 
 # Retrieval and vector search

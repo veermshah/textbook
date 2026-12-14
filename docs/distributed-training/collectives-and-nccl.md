@@ -1,6 +1,7 @@
 ---
 title: "Collectives and NCCL"
 description: "All-reduce, all-gather and reduce-scatter, the ring all-reduce cost, ring vs tree algorithms, what NCCL does, and how interconnects shape communication."
+reviewed: "2026-12-12"
 ---
 
 # Collectives and NCCL

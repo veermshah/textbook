@@ -10,7 +10,8 @@ import ContinueReading from './ContinueReading.vue'
 import ProgressPanel from './ProgressPanel.vue'
 import ChapterNext from './ChapterNext.vue'
 import { enhancePage } from './enhance'
-import { progress, initProgress, isDone, setLast, chapterTitles, pathFromHref, pathFromRelative } from './progress'
+import { progress, initProgress, isDone, canExplain, setLast, chapterTitles, pathFromHref, pathFromRelative } from './progress'
+import { practice, initPractice, dueCount } from './practice'
 
 const { page } = useData()
 const route = useRoute()
@@ -29,6 +30,7 @@ function markGroup(links: Element[], label: HTMLElement | null) {
     if (!chapterTitles.has(p)) continue
     total++
     if (isDone(p)) { done++; a.setAttribute('data-done', '') } else a.removeAttribute('data-done')
+    if (canExplain(p)) a.setAttribute('data-explain', ''); else a.removeAttribute('data-explain')
   }
   if (!label) return
   if (total > 0) {
@@ -45,6 +47,11 @@ function decorate() {
   if (typeof document === 'undefined') return
   document.querySelectorAll('.VPSidebar .VPSidebarItem.level-0').forEach((g) => {
     markGroup(Array.from(g.querySelectorAll('.items a[href]')), g.querySelector<HTMLElement>(':scope > .item .text'))
+  })
+  // How many practice questions are due today, next to the "Daily review" link.
+  const n = practice.loaded ? dueCount() : 0
+  document.querySelectorAll<HTMLElement>('.VPSidebar a[href$="/review"], .VPSidebar a[href$="/review.html"]').forEach((a) => {
+    if (n) a.setAttribute('data-due', String(n)); else a.removeAttribute('data-due')
   })
   document.querySelectorAll('.book-toc section').forEach((s) => {
     markGroup(Array.from(s.querySelectorAll('a[href]')), s.querySelector<HTMLElement>('h3'))
@@ -82,6 +89,7 @@ function onHide() { if (document.visibilityState === 'hidden') recordPosition() 
 let observer: MutationObserver | undefined
 onMounted(() => {
   initProgress()
+  initPractice()
   decorate()
   const app = document.getElementById('app')
   if (app && 'MutationObserver' in window) {
@@ -98,7 +106,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onHide)
 })
 watch(() => route.path, () => nextTick(() => { scheduleDecorate(); setTimeout(recordPosition, 400) }))
-watch(() => progress.done, scheduleDecorate)
+watch(() => [progress.done, progress.explain, practice.marks], scheduleDecorate)
 // Run buttons, practice marks, formula copy and link previews (enhance.ts), after each page renders.
 onContentUpdated(() => enhancePage(path.value, isChapter.value))
 </script>

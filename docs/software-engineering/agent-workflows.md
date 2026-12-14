@@ -1,6 +1,7 @@
 ---
 title: "Designing agent workflows and guardrails"
 description: "How to structure work with coding agents: decomposition, specs and tests up front, small diffs, verification loops, sandboxes, permissions and review gates."
+reviewed: "2026-12-12"
 ---
 
 # Designing agent workflows and guardrails

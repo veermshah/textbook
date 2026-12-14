@@ -1,6 +1,7 @@
 ---
 title: "Continuous batching and scheduling"
 description: "Static, dynamic and continuous batching for LLM serving, with a runnable scheduler simulation covering queueing, priorities, fairness and preemption."
+reviewed: "2026-12-12"
 ---
 
 # Continuous batching and scheduling

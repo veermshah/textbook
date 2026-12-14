@@ -1,6 +1,7 @@
 ---
 title: "Code review and reading large codebases"
 description: "How to find your way around unfamiliar code, what to look for when reviewing a change, and the design principles that keep code maintainable."
+reviewed: "2026-12-12"
 ---
 
 # Code review and reading large codebases

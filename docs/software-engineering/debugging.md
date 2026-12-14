@@ -1,6 +1,7 @@
 ---
 title: "Debugging methodology"
 description: "A systematic way to find the cause of a bug: reproduce, minimize, bisect, test hypotheses, fix the root cause and lock it in with a test."
+reviewed: "2026-12-12"
 ---
 
 # Debugging methodology

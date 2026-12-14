@@ -2,6 +2,7 @@
 title: "Modern LLM architectures"
 description: "What changed since the 2017 transformer: RMSNorm, SwiGLU, RoPE and context extension, GQA and MLA, FlashAttention, MoE, Mamba and multi-token prediction."
 seoTitle: "Modern LLM architectures: GQA, MLA, MoE, Mamba"
+reviewed: "2026-12-13"
 ---
 
 # Modern LLM architectures

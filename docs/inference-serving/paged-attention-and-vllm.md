@@ -1,6 +1,7 @@
 ---
 title: "Paged attention and vLLM"
 description: "How block-based KV cache memory removes fragmentation, enables sharing and prefix caching, and how the vLLM engine is organized around it."
+reviewed: "2026-12-12"
 ---
 
 # Paged attention and vLLM

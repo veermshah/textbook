@@ -1,6 +1,7 @@
 ---
 title: "Latency and throughput models"
 description: "TTFT, TPOT and tokens per second per GPU as simple models, with SLOs, goodput, queueing, parallelism across devices, capacity planning and cost per token."
+reviewed: "2026-12-12"
 ---
 
 # Latency and throughput models

@@ -1,6 +1,7 @@
 ---
 title: "Git internals"
 description: "Git from the inside: blobs, trees and commits as a content-addressed store, refs and the index, merge versus rebase, and recovering lost work."
+reviewed: "2026-12-12"
 ---
 
 # Git internals

@@ -1,5 +1,5 @@
 // Small reader conveniences added to rendered chapter pages in the browser:
-//   run buttons on Python samples (Pyodide, loaded only when first used)
+//   run and edit buttons on Python samples (Pyodide, loaded only when first used)
 //   "got it / missed" marks on practice questions, plus a flashcard download
 //   copy-link on heading anchors and copy-LaTeX on display formulas
 //   hover previews for links to other chapters
@@ -84,7 +84,43 @@ function stopWorker() {
   for (const f of pending.values()) f({ ok: false, out: '', error: 'Stopped.' })
 }
 
-const codeOf = (block: Element) => (block.querySelector('pre code')?.textContent ?? '').replace(/\n$/, '')
+const originalCode = (block: Element) => (block.querySelector('pre code')?.textContent ?? '').replace(/\n$/, '')
+/** The code a block will run: the reader's edited version if they opened the editor, else the sample as written. */
+const codeOf = (block: Element) => block.querySelector<HTMLTextAreaElement>('textarea.run-editor')?.value ?? originalCode(block)
+
+/** Swap the highlighted sample for a plain editable copy, or put the original back. */
+function toggleEditor(block: HTMLElement, button: HTMLButtonElement) {
+  const existing = block.querySelector<HTMLTextAreaElement>('textarea.run-editor')
+  if (existing) {
+    existing.remove()
+    block.classList.remove('editing')
+    button.textContent = 'Edit'
+    button.title = 'Change this sample and run your version'
+    return
+  }
+  const area = document.createElement('textarea')
+  area.className = 'run-editor'
+  area.value = originalCode(block)
+  area.spellcheck = false
+  area.setAttribute('autocapitalize', 'off')
+  area.setAttribute('autocomplete', 'off')
+  area.setAttribute('aria-label', 'Editable copy of this Python sample')
+  const fit = () => { area.style.height = 'auto'; area.style.height = area.scrollHeight + 2 + 'px' }
+  area.addEventListener('input', fit)
+  area.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    const { selectionStart: a, selectionEnd: b } = area
+    area.value = area.value.slice(0, a) + '    ' + area.value.slice(b)
+    area.selectionStart = area.selectionEnd = a + 4
+  })
+  block.insertBefore(area, block.querySelector('.run-output'))
+  block.classList.add('editing')
+  button.textContent = 'Reset'
+  button.title = 'Discard your changes and show the original sample'
+  fit()
+  area.focus()
+}
 /** The last line of a Python traceback is the useful one; keep a few lines of context above it. */
 const shortError = (e: string) => e.trim().split('\n').slice(-6).join('\n')
 
@@ -98,6 +134,13 @@ function addRunButtons(doc: Element) {
     button.textContent = 'Run'
     button.title = 'Run this sample in your browser. Earlier samples on the page run first, without output.'
     block.appendChild(button)
+    const edit = document.createElement('button')
+    edit.type = 'button'
+    edit.className = 'edit-python'
+    edit.textContent = 'Edit'
+    edit.title = 'Change this sample and run your version'
+    edit.addEventListener('click', () => toggleEditor(block, edit))
+    block.appendChild(edit)
     let running = false
     button.addEventListener('click', async () => {
       if (running) { stopWorker(); return }
@@ -180,10 +223,10 @@ function addPracticeMarks(doc: Element, path: string) {
     const tally = c.right + c.missed ? `${c.right} right, ${c.missed} missed. ` : 'Try each question, open the answers, then mark how you did. '
     summary!.innerHTML = ''
     summary!.append(tally)
-    if (c.missed) {
+    if (c.right + c.missed) {
       const a = document.createElement('a')
       a.href = withBase('/review')
-      a.textContent = 'Review what you missed'
+      a.textContent = 'They will come back in your daily review'
       summary!.append(a, ' · ')
     }
     const cards = document.createElement('a')

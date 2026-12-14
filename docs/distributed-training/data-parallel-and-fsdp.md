@@ -1,6 +1,7 @@
 ---
 title: "Data parallelism, FSDP and ZeRO"
 description: "How data-parallel training syncs gradients and how ZeRO and FSDP shard parameters, gradients and optimizer state, with per-GPU memory math and checkpointing."
+reviewed: "2026-12-12"
 ---
 
 # Data parallelism, FSDP and ZeRO

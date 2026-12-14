@@ -1,0 +1,45 @@
+# Once a week: look for dead external links, chapters overdue for review and LeetCode links that no
+# longer match. Findings go into one issue titled "Maintenance report", which is updated in place
+# and closed automatically once everything is fixed. Nothing to configure.
+name: Maintenance
+
+on:
+  schedule:
+    - cron: '23 13 * * 1'   # Mondays, 13:23 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the report
+        id: report
+        run: python3 scripts/maintenance_report.py --out report.md
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINDINGS: ${{ steps.report.outputs.findings }}
+        run: |
+          number=$(gh issue list --state open --search 'in:title "Maintenance report"' --json number,title --jq '.[] | select(.title == "Maintenance report") | .number' | head -n 1)
+          if [ "${FINDINGS:-0}" -gt 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file report.md
+            else
+              gh issue create --title "Maintenance report" --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Everything in the last report is fixed."
+          fi

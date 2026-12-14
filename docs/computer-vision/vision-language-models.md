@@ -1,6 +1,7 @@
 ---
 title: "Vision-language models"
 description: "How a vision encoder is wired into a language model: image tokens, projectors, resamplers, cross-attention, training stages, hallucination, evaluation and cost."
+reviewed: "2026-12-13"
 ---
 
 # Vision-language models

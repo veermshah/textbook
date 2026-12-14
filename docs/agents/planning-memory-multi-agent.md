@@ -1,6 +1,7 @@
 ---
 title: "Planning, memory and multi-agent setups"
 description: "How agents handle long tasks: decomposition and planning, context management, long-term memory, and when to split work between an orchestrator and subagents."
+reviewed: "2026-12-12"
 ---
 
 # Planning, memory and multi-agent setups

@@ -1,6 +1,7 @@
 ---
 title: "Evaluating agents, safety and prompt injection"
 description: "How to measure agents (task success, reliability, trajectories), why prompt injection is unsolved, which defenses hold up, and how to run coding agents safely."
+reviewed: "2026-12-12"
 ---
 
 # Evaluating agents, safety and prompt injection

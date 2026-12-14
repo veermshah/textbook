@@ -1,6 +1,7 @@
 ---
 title: "Tool use and agent loops"
 description: "How language models act: function calling with JSON Schema, the agent loop, ReAct-style reasoning and acting, stopping conditions, errors and tool design."
+reviewed: "2026-12-12"
 ---
 
 # Tool use and agent loops
