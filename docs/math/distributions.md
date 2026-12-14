@@ -361,6 +361,8 @@ $$
 - **The Poisson process.** If events arrive so that counts in disjoint windows are independent and the count in any window of length $t$ is Poisson($\lambda t$), the times between events are independent Exponential($\lambda$). The count tells you how many; the exponential tells you how long between them. One consequence links the two: the $k$-th event comes by time $t$ exactly when the window $[0, t]$ holds at least $k$ events.
 - **In practice.** Arrival models in queueing and capacity planning, rare-event counts (incidents per week), Poisson regression for counts with a log link.
 
+The process that generates these counts over time is covered in [Stochastic processes and queues](./stochastic-processes#the-poisson-process).
+
 ### Hypergeometric
 
 - **Story.** An urn holds $N$ items, $K$ of them marked. Draw $n$ **without replacement** and count the marked ones.
@@ -1208,6 +1210,157 @@ assert abs(pois_counts.var() / pois_counts.mean() - 1) < 0.1
 assert mixed_counts.var() / mixed_counts.mean() > 2.5                  # theory: 1 + scale = 3
 ```
 
+## Estimating a density from data: histograms and kernel density estimation
+
+Everything above assumes a named family fits. Sometimes none does: the data have two peaks, a shoulder, or a shape no story predicts. Then the problem is turned around. You have samples $x_1, \ldots, x_n$ from an unknown density $f$, and you want an estimate $\hat{f}$ of the whole curve without committing to a formula for it. This is called **nonparametric density estimation**, and its two standard tools are the histogram and the kernel density estimate.
+
+### Histograms and their two arbitrary choices
+
+A histogram cuts the line into bins of width $w$ starting at an origin $x_0$, counts the samples in each bin, and divides by $n w$ so that the bars have total area 1. The estimate inside a bin is
+
+$$
+\hat{f}(x) = \frac{\text{number of samples in the bin containing } x}{n \, w}.
+$$
+
+Both $w$ and $x_0$ are your choice, and both change the picture.
+
+- **Bin width is a bias-variance tradeoff.** A bar reports the average of $f$ over its bin. Wide bins average away real structure (bias that grows with $w$). Narrow bins hold only a few samples each, so their heights are mostly counting noise (variance proportional to $1/(nw)$). Balancing the two gives a best width that shrinks like $n^{-1/3}$, slowly: a thousand times more data only earns bins ten times narrower.
+- **Bin origin should not matter, and does.** Sliding every bin edge by half a bin can move a peak, split it in two or hide it. The code below draws 400 samples from two well-separated normals and bins them at width 2: with edges at even numbers the four bars are roughly level and the data look uniform, and with edges at odd numbers the two peaks and the nearly empty gap between them are obvious.
+
+A histogram is also a step function, although the density it estimates is usually smooth.
+
+### A bump on every sample
+
+**Kernel density estimation** (KDE) removes the bin origin and the steps. Put a small smooth bump of area $1/n$ on top of every sample and add the bumps up:
+
+$$
+\hat{f}_h(x) = \frac{1}{n h} \sum_{i=1}^{n} K\!\left(\frac{x - x_i}{h}\right).
+$$
+
+$K$ is the **kernel**, a fixed density centered at 0 (most often the standard normal density), and $h > 0$ is the **bandwidth**, the width of each bump. Because each term integrates to $1/n$, the estimate is a density for every $h$. With a Gaussian kernel it is a [Gaussian mixture](../ml/clustering#gaussian-mixture-models-and-em) with one equal-weight component per sample, all of standard deviation $h$. A histogram asks "how many samples share my bin?"; a KDE asks "how many samples are near me, weighted by closeness?", so there is no grid to place. (The word kernel is used here for a bump-shaped weight. The [kernels of SVMs](../ml/svm-and-knn#kernels) are similarity functions; the Gaussian one happens to be both.)
+
+**The kernel matters little; the bandwidth matters a lot.** Swapping the Gaussian for a triangle, a box or the theoretically best kernel (a parabola, the Epanechnikov kernel) changes the error by a few percent once each is used with its own best bandwidth. Changing $h$ by a factor of 3 changes the conclusion. Too small, and the estimate is a comb of spikes, one per sample, reporting structure that the next sample would not reproduce (high variance). Too large, and the bumps blur into one mound that hides real peaks (high bias). It is the histogram's tradeoff again, with a better payoff: for smooth densities the best $h$ shrinks like $n^{-1/5}$ and the error falls like $n^{-4/5}$, against $n^{-2/3}$ for the histogram.
+
+<figure>
+<svg viewBox="0 0 340 318" width="340" role="img" aria-label="Three kernel density estimates of the same 400 samples from a two-peaked density. With bandwidth 0.04 the curve is a comb of narrow spikes. With bandwidth 0.18 it follows the two true peaks. With bandwidth 1.5 the peaks are low and wide and the valley between them is mostly filled in.">
+  <text x="20" y="16" fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">h = 0.04: undersmoothed, spiky</text>
+  <path fill="none" stroke="currentColor" stroke-width="0.8" d="M20 90 L320 90"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.5" points="20.0,90.0 25.0,90.0 30.0,90.0 35.0,90.0 40.0,90.0 45.0,89.9 50.0,89.8 55.0,89.5 60.0,88.9 65.0,87.7 70.0,85.5 75.0,82.2 80.0,77.6 85.0,72.0 90.0,66.1 95.0,60.9 100.0,57.7 105.0,57.2 110.0,59.6 115.0,64.2 120.0,70.0 125.0,75.8 130.0,80.8 135.0,84.6 140.0,87.1 145.0,88.6 150.0,89.3 155.0,89.7 160.0,89.9 165.0,90.0 170.0,90.0 175.0,90.0 180.0,89.9 185.0,89.7 190.0,89.3 195.0,88.6 200.0,87.1 205.0,84.6 210.0,80.8 215.0,75.8 220.0,70.0 225.0,64.2 230.0,59.6 235.0,57.2 240.0,57.7 245.0,60.9 250.0,66.1 255.0,72.0 260.0,77.6 265.0,82.2 270.0,85.5 275.0,87.7 280.0,88.9 285.0,89.5 290.0,89.8 295.0,89.9 300.0,90.0 305.0,90.0 310.0,90.0 315.0,90.0 320.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1.6" points="20.0,90.0 21.0,90.0 22.0,90.0 23.0,90.0 24.0,90.0 25.0,90.0 26.0,90.0 27.0,90.0 28.0,90.0 29.0,90.0 30.0,90.0 31.0,90.0 32.0,90.0 33.0,90.0 34.0,90.0 35.0,90.0 36.0,90.0 37.0,90.0 38.0,90.0 39.0,90.0 40.0,90.0 41.0,90.0 42.0,90.0 43.0,90.0 44.0,90.0 45.0,90.0 46.0,90.0 47.0,90.0 48.0,90.0 49.0,90.0 50.0,90.0 51.0,90.0 52.0,90.0 53.0,90.0 54.0,90.0 55.0,90.0 56.0,90.0 57.0,90.0 58.0,89.9 59.0,89.6 60.0,88.8 61.0,88.0 62.0,88.1 63.0,89.0 64.0,89.7 65.0,89.7 66.0,89.1 67.0,87.6 68.0,85.5 69.0,83.3 70.0,82.2 71.0,82.5 72.0,83.1 73.0,82.9 74.0,82.7 75.0,83.3 76.0,83.8 77.0,82.6 78.0,81.0 79.0,79.6 80.0,76.8 81.0,72.7 82.0,70.1 83.0,70.3 84.0,71.8 85.0,72.4 86.0,72.1 87.0,71.4 88.0,69.6 89.0,67.0 90.0,66.3 91.0,66.6 92.0,63.3 93.0,56.8 94.0,51.7 95.0,50.6 96.0,53.3 97.0,56.3 98.0,55.3 99.0,51.4 100.0,46.7 101.0,42.9 102.0,40.3 103.0,39.3 104.0,41.6 105.0,47.6 106.0,56.1 107.0,63.3 108.0,66.5 109.0,68.1 110.0,71.0 111.0,73.1 112.0,71.9 113.0,67.7 114.0,62.4 115.0,60.2 116.0,63.0 117.0,66.8 118.0,68.9 119.0,70.7 120.0,73.5 121.0,75.9 122.0,76.6 123.0,76.5 124.0,76.2 125.0,76.1 126.0,76.3 127.0,77.3 128.0,79.5 129.0,82.5 130.0,85.2 131.0,87.0 132.0,88.3 133.0,89.3 134.0,89.6 135.0,89.0 136.0,88.2 137.0,88.0 138.0,88.5 139.0,88.7 140.0,88.1 141.0,88.0 142.0,88.7 143.0,89.5 144.0,89.9 145.0,90.0 146.0,90.0 147.0,90.0 148.0,90.0 149.0,90.0 150.0,90.0 151.0,90.0 152.0,90.0 153.0,90.0 154.0,90.0 155.0,90.0 156.0,90.0 157.0,90.0 158.0,90.0 159.0,90.0 160.0,90.0 161.0,90.0 162.0,90.0 163.0,90.0 164.0,90.0 165.0,90.0 166.0,90.0 167.0,90.0 168.0,90.0 169.0,90.0 170.0,90.0 171.0,90.0 172.0,90.0 173.0,90.0 174.0,90.0 175.0,90.0 176.0,90.0 177.0,90.0 178.0,90.0 179.0,89.9 180.0,89.6 181.0,88.9 182.0,88.1 183.0,88.1 184.0,88.9 185.0,89.7 186.0,89.9 187.0,90.0 188.0,90.0 189.0,90.0 190.0,89.9 191.0,89.4 192.0,88.5 193.0,87.9 194.0,88.4 195.0,89.2 196.0,89.8 197.0,89.8 198.0,89.3 199.0,88.1 200.0,86.8 201.0,86.2 202.0,86.1 203.0,85.6 204.0,85.1 205.0,85.1 206.0,84.3 207.0,81.4 208.0,77.8 209.0,76.7 210.0,78.7 211.0,80.3 212.0,79.1 213.0,76.8 214.0,75.2 215.0,73.9 216.0,72.0 217.0,69.4 218.0,67.1 219.0,65.8 220.0,65.5 221.0,66.5 222.0,68.3 223.0,70.1 224.0,71.2 225.0,71.2 226.0,70.4 227.0,70.3 228.0,70.4 229.0,69.5 230.0,66.4 231.0,60.8 232.0,53.4 233.0,47.7 234.0,45.6 235.0,43.5 236.0,40.1 237.0,40.2 238.0,45.7 239.0,51.8 240.0,54.3 241.0,56.6 242.0,61.1 243.0,65.3 244.0,65.8 245.0,64.0 246.0,65.5 247.0,70.6 248.0,73.7 249.0,71.8 250.0,67.0 251.0,64.6 252.0,67.4 253.0,71.4 254.0,72.6 255.0,72.9 256.0,75.9 257.0,80.4 258.0,83.2 259.0,83.6 260.0,80.9 261.0,75.9 262.0,73.4 263.0,76.6 264.0,81.9 265.0,85.3 266.0,86.0 267.0,85.0 268.0,83.3 269.0,82.5 270.0,83.1 271.0,85.1 272.0,87.4 273.0,88.1 274.0,87.9 275.0,88.2 276.0,89.1 277.0,89.7 278.0,90.0 279.0,90.0 280.0,90.0 281.0,90.0 282.0,90.0 283.0,90.0 284.0,90.0 285.0,90.0 286.0,90.0 287.0,90.0 288.0,90.0 289.0,90.0 290.0,90.0 291.0,90.0 292.0,90.0 293.0,90.0 294.0,90.0 295.0,90.0 296.0,90.0 297.0,90.0 298.0,90.0 299.0,90.0 300.0,90.0 301.0,90.0 302.0,90.0 303.0,90.0 304.0,90.0 305.0,90.0 306.0,90.0 307.0,90.0 308.0,90.0 309.0,90.0 310.0,90.0 311.0,90.0 312.0,90.0 313.0,90.0 314.0,90.0 315.0,90.0 316.0,90.0 317.0,90.0 318.0,90.0 319.0,90.0 320.0,90.0"/>
+  <text x="20" y="116" fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">h = 0.18: chosen by leave-one-out</text>
+  <path fill="none" stroke="currentColor" stroke-width="0.8" d="M20 190 L320 190"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.5" points="20.0,190.0 25.0,190.0 30.0,190.0 35.0,190.0 40.0,190.0 45.0,189.9 50.0,189.8 55.0,189.5 60.0,188.9 65.0,187.7 70.0,185.5 75.0,182.2 80.0,177.6 85.0,172.0 90.0,166.1 95.0,160.9 100.0,157.7 105.0,157.2 110.0,159.6 115.0,164.2 120.0,170.0 125.0,175.8 130.0,180.8 135.0,184.6 140.0,187.1 145.0,188.6 150.0,189.3 155.0,189.7 160.0,189.9 165.0,190.0 170.0,190.0 175.0,190.0 180.0,189.9 185.0,189.7 190.0,189.3 195.0,188.6 200.0,187.1 205.0,184.6 210.0,180.8 215.0,175.8 220.0,170.0 225.0,164.2 230.0,159.6 235.0,157.2 240.0,157.7 245.0,160.9 250.0,166.1 255.0,172.0 260.0,177.6 265.0,182.2 270.0,185.5 275.0,187.7 280.0,188.9 285.0,189.5 290.0,189.8 295.0,189.9 300.0,190.0 305.0,190.0 310.0,190.0 315.0,190.0 320.0,190.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1.6" points="20.0,190.0 25.0,190.0 30.0,190.0 35.0,190.0 40.0,190.0 45.0,190.0 50.0,189.9 55.0,189.6 60.0,188.8 65.0,187.1 70.0,184.4 75.0,180.9 80.0,176.3 85.0,170.7 90.0,163.9 95.0,156.8 100.0,153.0 105.0,155.7 110.0,162.2 115.0,167.7 120.0,172.4 125.0,177.7 130.0,182.9 135.0,186.7 140.0,188.5 145.0,189.4 150.0,189.8 155.0,190.0 160.0,190.0 165.0,190.0 170.0,189.9 175.0,189.8 180.0,189.5 185.0,189.4 190.0,189.1 195.0,188.3 200.0,186.3 205.0,183.0 210.0,178.5 215.0,173.8 220.0,170.0 225.0,166.3 230.0,160.3 235.0,155.2 240.0,156.7 245.0,163.1 250.0,169.2 255.0,174.2 260.0,178.5 265.0,181.9 270.0,185.0 275.0,187.6 280.0,189.2 285.0,189.8 290.0,190.0 295.0,190.0 300.0,190.0 305.0,190.0 310.0,190.0 315.0,190.0 320.0,190.0"/>
+  <text x="20" y="216" fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">h = 1.5: oversmoothed</text>
+  <path fill="none" stroke="currentColor" stroke-width="0.8" d="M20 290 L320 290"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.5" points="20.0,290.0 25.0,290.0 30.0,290.0 35.0,290.0 40.0,290.0 45.0,289.9 50.0,289.8 55.0,289.5 60.0,288.9 65.0,287.7 70.0,285.5 75.0,282.2 80.0,277.6 85.0,272.0 90.0,266.1 95.0,260.9 100.0,257.7 105.0,257.2 110.0,259.6 115.0,264.2 120.0,270.0 125.0,275.8 130.0,280.8 135.0,284.6 140.0,287.1 145.0,288.6 150.0,289.3 155.0,289.7 160.0,289.9 165.0,290.0 170.0,290.0 175.0,290.0 180.0,289.9 185.0,289.7 190.0,289.3 195.0,288.6 200.0,287.1 205.0,284.6 210.0,280.8 215.0,275.8 220.0,270.0 225.0,264.2 230.0,259.6 235.0,257.2 240.0,257.7 245.0,260.9 250.0,266.1 255.0,272.0 260.0,277.6 265.0,282.2 270.0,285.5 275.0,287.7 280.0,288.9 285.0,289.5 290.0,289.8 295.0,289.9 300.0,290.0 305.0,290.0 310.0,290.0 315.0,290.0 320.0,290.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-width="1.6" points="20.0,286.9 25.0,286.4 30.0,285.8 35.0,285.3 40.0,284.7 45.0,284.1 50.0,283.5 55.0,282.8 60.0,282.2 65.0,281.6 70.0,281.1 75.0,280.6 80.0,280.1 85.0,279.8 90.0,279.5 95.0,279.2 100.0,279.1 105.0,279.0 110.0,279.0 115.0,279.0 120.0,279.2 125.0,279.3 130.0,279.5 135.0,279.8 140.0,280.0 145.0,280.2 150.0,280.4 155.0,280.6 160.0,280.7 165.0,280.8 170.0,280.8 175.0,280.7 180.0,280.6 185.0,280.5 190.0,280.3 195.0,280.1 200.0,279.9 205.0,279.7 210.0,279.5 215.0,279.3 220.0,279.2 225.0,279.1 230.0,279.1 235.0,279.2 240.0,279.3 245.0,279.5 250.0,279.8 255.0,280.1 260.0,280.5 265.0,281.0 270.0,281.5 275.0,282.1 280.0,282.7 285.0,283.3 290.0,283.9 295.0,284.5 300.0,285.1 305.0,285.6 310.0,286.2 315.0,286.7 320.0,287.1"/>
+  <g fill="currentColor" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">
+    <text x="37" y="306" text-anchor="middle">-4</text>
+    <text x="103" y="306" text-anchor="middle">-2</text>
+    <text x="170" y="306" text-anchor="middle">0</text>
+    <text x="237" y="306" text-anchor="middle">2</text>
+    <text x="303" y="306" text-anchor="middle">4</text>
+  </g>
+</svg>
+<figcaption>One sample of 400 points from a two-peaked density (dashed), estimated with three bandwidths. The kernel is Gaussian in all three; only the bandwidth changes.</figcaption>
+</figure>
+
+### Choosing the bandwidth
+
+**Silverman's rule of thumb** is the default in most libraries:
+
+$$
+h = 0.9 \, \min\!\left(\hat{\sigma}, \frac{\text{IQR}}{1.34}\right) n^{-1/5},
+$$
+
+where $\hat\sigma$ is the sample standard deviation and IQR the interquartile range. It comes from working out the error-minimizing bandwidth **under the assumption that the data are roughly normal** (for a normal, $\text{IQR}/1.34 \approx \sigma$; the minimum guards against outliers inflating $\hat\sigma$). When the assumption holds it is hard to beat. It fails on multimodal data, because the overall spread then measures the distance between the peaks, not the width of each. On the two-peak data below the peaks have standard deviation 0.5 but the sample has standard deviation 2.1, so the rule picks $h \approx 0.56$, wider than the peaks themselves.
+
+**Leave-one-out likelihood** lets the data vote. A good density estimate should give high density to data it has not seen. So for each candidate $h$, score every sample under the KDE built from the other $n - 1$ samples and average the logs:
+
+$$
+\operatorname{LOO}(h) = \frac{1}{n} \sum_{i=1}^{n} \log \hat{f}_{h, -i}(x_i),
+\qquad
+\hat{f}_{h, -i}(x) = \frac{1}{(n-1) h} \sum_{j \ne i} K\!\left(\frac{x - x_j}{h}\right).
+$$
+
+Leaving the point out is essential. Scoring each sample under a KDE that includes its own bump rewards $h \to 0$ without limit, since every sample then sits on a spike of height proportional to $1/h$. With the point removed, a tiny $h$ leaves it in a region of nearly zero density and is punished. This is ordinary cross-validation with log-likelihood as the score, and it costs $O(n^2)$ kernel evaluations per candidate.
+
+```python
+kde_rng = np.random.default_rng(7)                  # a separate generator, so later blocks are unaffected
+kde_data = np.concatenate([kde_rng.normal(-2.0, 0.5, 200), kde_rng.normal(2.0, 0.5, 200)])
+
+# Bin origin: same data, same width 2, edges shifted by half a bin.
+even_edges, _ = np.histogram(kde_data, bins=[-4, -2, 0, 2, 4])
+odd_edges, _ = np.histogram(kde_data, bins=[-5, -3, -1, 1, 3, 5])
+assert all(80 <= c <= 120 for c in even_edges)                  # looks uniform
+assert odd_edges[2] < 20 and odd_edges[1] > 170 and odd_edges[3] > 170  # two peaks and a gap
+
+
+def gaussian_kde(points, data, h):
+    """Average of Gaussian bumps of width h, one per sample. O(len(points) * len(data)) time and space."""
+    z = (points[:, None] - data[None, :]) / h
+    return np.exp(-0.5 * z**2).sum(axis=1) / (len(data) * h * math.sqrt(2 * math.pi))
+
+
+def loo_log_likelihood(data, h):
+    """Mean log density of each sample under the KDE of the other n - 1 samples. O(n^2)."""
+    n = len(data)
+    bumps = np.exp(-0.5 * ((data[:, None] - data[None, :]) / h) ** 2)
+    np.fill_diagonal(bumps, 0.0)                                # leave the point itself out
+    density = bumps.sum(axis=1) / ((n - 1) * h * math.sqrt(2 * math.pi))
+    return np.log(density + 1e-300).mean()
+
+
+def silverman_bandwidth(data):
+    q75, q25 = np.percentile(data, [75, 25])
+    return 0.9 * min(data.std(ddof=1), (q75 - q25) / 1.34) * len(data) ** (-0.2)
+
+
+kde_grid = np.linspace(-8, 8, 3201)
+kde_dx = kde_grid[1] - kde_grid[0]
+for h_try in (0.05, 0.2, 1.0):                                  # a density for every bandwidth
+    assert abs(gaussian_kde(kde_grid, kde_data, h_try).sum() * kde_dx - 1) < 1e-6
+
+kde_bandwidths = np.geomspace(0.02, 3.0, 40)
+h_loo = kde_bandwidths[int(np.argmax([loo_log_likelihood(kde_data, h) for h in kde_bandwidths]))]
+h_silverman = silverman_bandwidth(kde_data)
+assert 0.1 < h_loo < 0.3                                        # about 0.18: narrower than a peak (0.5)
+assert 0.5 < h_silverman < 0.65 and h_silverman > 2.5 * h_loo   # about 0.56: fooled by the gap between peaks
+
+# Judge each choice against the true density (possible only because this is a simulation).
+kde_truth = sum(np.exp(-0.5 * ((kde_grid - m) / 0.5) ** 2) for m in (-2.0, 2.0)) / (2 * 0.5 * math.sqrt(2 * math.pi))
+
+
+def kde_squared_error(h):
+    return ((gaussian_kde(kde_grid, kde_data, h) - kde_truth) ** 2).sum() * kde_dx
+
+
+assert kde_squared_error(h_loo) < kde_squared_error(h_silverman) / 4    # about 0.003 against 0.025
+assert kde_squared_error(h_loo) < kde_squared_error(0.02) / 4           # undersmoothing is also worse
+assert kde_squared_error(h_loo) < kde_squared_error(3.0) / 20           # and oversmoothing is much worse
+
+# On data that really are normal, Silverman's rule and leave-one-out roughly agree.
+kde_normal = kde_rng.normal(0.0, 1.0, 400)
+h_loo_normal = kde_bandwidths[int(np.argmax([loo_log_likelihood(kde_normal, h) for h in kde_bandwidths]))]
+assert 0.5 < h_loo_normal / silverman_bandwidth(kde_normal) < 2
+```
+
+Leave-one-out likelihood has its own weakness: a single far outlier has almost no neighbors, so it drags the chosen $h$ upward to cover itself. With heavy tails, take logs of the data first or use a criterion based on squared error.
+
+### Why it stops working in high dimensions
+
+KDE extends to vectors by using a multivariate bump, and then runs into the [curse of dimensionality](../ml/svm-and-knn#the-curse-of-dimensionality). A bump of width $h$ in $d$ dimensions covers a fraction of space that shrinks like $h^d$, so almost every bump is empty of other samples unless $h$ is so large that it smooths everything away. The best achievable error falls only like $n^{-4/(4+d)}$: in one dimension that is $n^{-0.8}$, in ten it is $n^{-0.29}$, and the sample size needed for a fixed accuracy grows exponentially with $d$. KDE is a tool for one, two or perhaps three or four dimensions.
+
+Beyond that, density models need structure to stand in for data: a parametric family, a [Gaussian mixture](../ml/clustering#gaussian-mixture-models-and-em) with a handful of components instead of $n$, or a neural density model. Normalizing flows are the neural models closest in spirit: they push a simple density through a learned invertible map and compute the exact density of the result with the change-of-variables formula (see [how the generative families compare](../deep-learning/generative-models#how-the-families-compare)).
+
+### Where it is used
+
+- **Visualization.** A KDE is the smooth curve drawn over a histogram, and the body of a violin plot.
+- **Anomaly scores.** A point where $\hat{f}$ is very low is unlike the training data. That is the density baseline in [anomaly detection](../ml/clustering#anomaly-detection), with bumps in place of a fitted mixture.
+- **Nearest neighbors.** KDE is also known as the **Parzen window** method: fix the window width and count the samples inside. [k-nearest neighbors](../ml/svm-and-knn#k-nearest-neighbors) is the mirror image: fix the count $k$ and let the window grow until it holds that many, which gives the estimate $k / (n V)$ for a window of volume $V$. Voting among the $k$ neighbors is Bayes' rule applied to those per-class density estimates.
+- **Classification.** [Naive Bayes](../ml/svm-and-knn#naive-bayes) needs a density for each feature within each class; a one-dimensional KDE per feature replaces the usual Gaussian when the features are clearly not normal.
+
 ## Common traps
 
 - **Mixing up parameterizations.** Rate or scale for the exponential and gamma, variance or standard deviation for the normal, trials or failures for the geometric and negative binomial, and $\mu, \sigma$ of the log for the log-normal. NumPy's `exponential` and `gamma` take a scale, `normal` takes a standard deviation, `geometric` counts trials and `negative_binomial` counts failures. Read the docs of every library call.
@@ -1221,6 +1374,8 @@ assert mixed_counts.var() / mixed_counts.mean() > 2.5                  # theory:
 - **Using the binomial for draws without replacement from a small population.** The variance is too large by the factor $\frac{N - 1}{N - n}$; use the hypergeometric.
 - **Reading the log-normal's $\mu$ as its mean.** $e^\mu$ is the median. The mean is larger by the factor $e^{\sigma^2/2}$.
 - **Using the normal approximation where it fails.** The binomial with tiny $np$ (rare events), small-sample means of skewed data, and anything heavy-tailed need exact distributions, the t, or the bootstrap.
+- **Trusting a default bandwidth or bin width.** Peaks appear and vanish as the bandwidth changes, and a histogram's shape also depends on where its bins start. Before believing a bump or a gap, redraw the estimate at half and at twice the smoothing. Silverman's rule assumes roughly normal data and oversmooths anything with several peaks.
+- **Running a KDE across a hard boundary.** Bumps centered near zero on latencies, prices or counts spill probability onto negative values and pull the estimate down just inside the edge. Estimate the density of the log and transform back, or use a method built for the boundary.
 
 ## Explain it simply
 
@@ -1246,6 +1401,9 @@ Add up many small independent effects and you get the bell curve, the normal, wh
 12. A random variable has CDF $F(x) = x^2$ on $[0, 1]$. Write a sampler for it using one Uniform(0, 1) draw, and find its mean.
 13. Show that the Poisson is an exponential family. Identify the natural parameter and $A(\eta)$, and use $A$ to get the mean and variance.
 14. $Z$ is standard normal. What is the distribution of $Z^2$, and what is $P(Z^2 > 3.84)$?
+15. Three samples are $0$, $1$ and $3$. With a Gaussian kernel and bandwidth $h = 1$, what is the kernel density estimate at $x = 1$? What happens to the estimate at $x = 1$ as $h \to 0$, and at $x = 2$?
+16. A sample of $n = 32$ values has standard deviation 2.0 and interquartile range 2.01. Compute Silverman's bandwidth. The histogram then shows two separate peaks. Is that bandwidth likely to be too small or too large, and how would you choose a better one?
+17. A colleague wants to flag anomalous 50-dimensional embeddings by fitting a KDE to a million normal examples and thresholding the density. Why is that unlikely to work, and what would you use instead?
 
 ::: details Answers
 1. With $\lambda = 3$: $P(0) = e^{-3} \approx 0.050$. $P(\ge 2) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} \approx 0.801$. The gaps are Exponential(3), so the expected wait is $1/3$ of a second, and by memorylessness this holds at any moment, however long since the last request.
@@ -1262,6 +1420,9 @@ Add up many small independent effects and you get the bell curve, the normal, wh
 12. Solve $u = x^2$: $X = \sqrt{U}$. The density is $2x$, so $E[X] = \int_0^1 2x^2 \, dx = \frac23$.
 13. $\frac{e^{-\lambda}\lambda^x}{x!} = \frac{1}{x!} \exp(x \log \lambda - \lambda)$. So $h(x) = 1/x!$, $T(x) = x$, $\eta = \log\lambda$ and $A(\eta) = e^\eta$. Then $A'(\eta) = e^\eta = \lambda$ is the mean and $A''(\eta) = e^\eta = \lambda$ the variance.
 14. Chi-square with 1 degree of freedom. $P(Z^2 > 3.84) = P(\lvert Z \rvert > 1.96) \approx 0.05$.
+15. $\hat{f}(1) = \frac{1}{3}\big(\varphi(1) + \varphi(0) + \varphi(2)\big) = \frac{0.2420 + 0.3989 + 0.0540}{3} \approx 0.232$, where $\varphi$ is the standard normal density. As $h \to 0$ the bump on the sample at 1 becomes a spike of height $\varphi(0)/(3h)$, so the estimate at $x = 1$ grows without bound, while at $x = 2$, which is not a sample, every bump's contribution vanishes and the estimate goes to 0. That is the comb of spikes of an undersmoothed estimate.
+16. $\text{IQR}/1.34 = 1.5$, which is smaller than 2.0, and $32^{-1/5} = 0.5$, so $h = 0.9 \times 1.5 \times 0.5 = 0.675$. The rule assumes one roughly normal mound. With two peaks the spread it measures is mostly the distance between them, so the bandwidth is too large and will blur the peaks together. Choose $h$ by leave-one-out likelihood (or another cross-validation score), and look at the estimate at several bandwidths.
+17. In 50 dimensions any bump narrow enough to be local contains essentially no other samples, and any bump wide enough to contain some is no longer local, so the estimated density reflects the bandwidth more than the data. The error rate $n^{-4/(4+d)}$ is $n^{-0.074}$ at $d = 50$: a million points buy almost nothing. Use a model with structure: a Gaussian or Gaussian mixture (Mahalanobis distance), a distance-based score such as k-nearest-neighbor distance or an isolation forest (see [Anomaly detection](../ml/clustering#anomaly-detection)), or a KDE after reducing to a few dimensions.
 :::
 
 ```python
@@ -1286,6 +1447,18 @@ def test_distribution_practice_answers():
     assert abs(three_exp.mean() - 1.5) < 0.01 and abs(three_exp.var() - 0.75) < 0.02
 ```
 
+```python
+def test_density_estimation_practice_answers():
+    phi = NormalDist().pdf
+    by_hand = (phi(1) + phi(0) + phi(2)) / 3
+    assert round(by_hand, 3) == 0.232
+    assert abs(gaussian_kde(np.array([1.0]), np.array([0.0, 1.0, 3.0]), 1.0)[0] - by_hand) < 1e-12
+    tiny = gaussian_kde(np.array([1.0, 2.0]), np.array([0.0, 1.0, 3.0]), 0.01)
+    assert tiny[0] > 10 and tiny[1] < 1e-100                      # spike on the sample, nothing between
+    assert abs(0.9 * min(2.0, 2.01 / 1.34) * 32 ** (-0.2) - 0.675) < 1e-9
+    assert round(4 / (4 + 50), 3) == 0.074 and round(4 / (4 + 10), 2) == 0.29
+```
+
 ## Further reading
 
 - [Blitzstein and Hwang, *Introduction to Probability*](https://stat110.hsites.harvard.edu/) (Harvard Stat 110): free book and lectures. Its chapters on named distributions, MGFs, joint distributions and the beta and gamma are built around stories, the approach this chapter follows.
@@ -1294,3 +1467,5 @@ def test_distribution_practice_answers():
 - [Leemis and McQueston, Univariate Distribution Relationships](https://www.math.wm.edu/~leemis/chart/UDR/about.html): an interactive chart linking dozens of distributions, a much larger version of the map in this chapter.
 - [NIST/SEMATECH e-Handbook of Statistical Methods: Gallery of Distributions](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm): plots and formulas for common distributions, with notes on when each is used.
 - [NumPy documentation: random Generator](https://numpy.org/doc/stable/reference/random/generator.html): the exact parameterization of every sampler used above.
+- Simon J. Sheather, [Density Estimation](https://stat.cmu.edu/~rnugent/PCMI2016/papers/Sheather_StatSci_2004.pdf) (*Statistical Science* 19(4), 2004): a short survey of kernel density estimation and bandwidth selection, including Silverman's rule, cross-validation and plug-in methods, with worked examples.
+- [R documentation: Bandwidth Selectors for Kernel Density Estimation](https://search.r-project.org/CRAN/refmans/stats/html/bandwidth.html): the exact rule-of-thumb formulas (`bw.nrd0` is Silverman's, `bw.nrd` is Scott's variant) and the references behind them.

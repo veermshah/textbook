@@ -506,6 +506,8 @@ compare $d$ with the **critical exponent** $\log_b a$:
 
 The master theorem does not apply to recurrences such as $T(n) = T(n-1) + T(n-2) + 1$, where the subproblems shrink by subtraction rather than division. Those are usually exponential.
 
+The [fast Fourier transform](./fourier-analysis#the-running-time) has the same recurrence as merge sort.
+
 ### Linear recurrences: Fibonacci
 
 The Fibonacci numbers satisfy $F_n = F_{n-1} + F_{n-2}$ with $F_0 = 0$, $F_1 = 1$. To solve a recurrence of this kind, guess $F_n = r^n$. Substituting and dividing by $r^{n-2}$ gives the **characteristic equation** $r^2 = r + 1$, with roots
@@ -578,6 +580,8 @@ assert (123456789 * 987654321) % 1_000_000_007 == ((123456789 % 1_000_000_007) *
 assert pow(3, 200, 13) == (3 ** 200) % 13    # three-argument pow: fast modular exponentiation
 assert -7 % 3 == 2                           # Python's % takes the sign of the divisor
 ```
+
+Inverses, Fermat, Euler, the Chinese remainder theorem and the cryptography built on them are in [Number theory and cryptography](./number-theory-and-cryptography).
 
 ## Common traps
 

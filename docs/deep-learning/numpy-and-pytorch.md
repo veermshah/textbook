@@ -793,6 +793,8 @@ frozen = w_leaf.detach()
 assert not frozen.requires_grad and np.shares_memory(frozen.data, w_leaf.data)
 ```
 
+Why the gradient of a broadcast operation sums over the broadcast axes is explained in [Matrix calculus](../math/matrix-calculus#broadcasting-is-a-hidden-sum).
+
 ### Testing it against numerical gradients
 
 An autograd engine is only trustworthy once it agrees with finite differences. The central difference $\frac{f(\theta + \epsilon) - f(\theta - \epsilon)}{2\epsilon}$ approximates each partial derivative with error of order $\epsilon^2$, and in float64 with $\epsilon = 10^{-6}$ that agrees with the exact gradient to about six significant digits. The test below exercises broadcasting (the bias), a tensor used twice, matrix multiply, ReLU, division by a reduced tensor, indexing with a repeated index, and the full cross-entropy.

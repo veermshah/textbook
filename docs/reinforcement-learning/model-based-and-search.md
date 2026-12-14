@@ -527,6 +527,8 @@ assert ttt_best_moves(ttt_play(EMPTY_BOARD, 0, 1), -1) == [4]
 
 The memoization (`lru_cache`) is what makes this instant: tic-tac-toe has 5,478 reachable positions but 255,168 distinct complete games, because many move orders reach the same position. A table of solved positions is called a transposition table, and it is the game-tree version of [dynamic programming](../dsa/dynamic-programming).
 
+Minimax search is backward induction on a zero-sum game tree; see [Game theory](../math/game-theory#minimax-search-is-backward-induction).
+
 ## Monte Carlo tree search
 
 **Monte Carlo tree search (MCTS)** builds a lookahead tree **incrementally and selectively**, one simulated game at a time, and it needs no evaluation function: positions are valued by the average outcome of simulations that passed through them. The name is due to Coulom (2006), and the variant described here, UCT, to Kocsis and Szepesvari (2006).

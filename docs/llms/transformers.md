@@ -110,6 +110,8 @@ Each pair of dimensions is a sine and cosine wave of a different wavelength, fro
 
 GPT-2 and BERT instead learn a position embedding matrix with one row per position, exactly like the token embedding. Learned absolute positions work well but give the model a hard maximum length: there is no row for position 1025 if you trained with 1024.
 
+Why sinusoids at geometric frequencies make a good position code is explained in [Fourier analysis and the FFT](../math/fourier-analysis#positions-as-rotations).
+
 ### Relative positions
 
 What usually matters in language is how far apart two tokens are, not their absolute index. Relative schemes inject the offset $m - n$ between a query at position $m$ and a key at position $n$ directly into the attention computation. Shaw et al. (2018) added learned vectors per offset. ALiBi (Press et al., 2021) adds a penalty to the attention score that grows with distance.

@@ -279,6 +279,8 @@ Many later variants target these problems. The Wasserstein GAN (Arjovsky et al.,
 
 GANs remain attractive for one reason: sampling is a **single forward pass**, and the samples are sharp, because the discriminator punishes blur. For image generation they have largely been displaced by diffusion models, which give up that speed in exchange for stable training and much better coverage of the data.
 
+Why the two players circle instead of settling is shown on a two-variable game in [Game theory](../math/game-theory#why-gradient-descent-ascent-cycles).
+
 ## Diffusion models
 
 Diffusion models (Sohl-Dickstein et al., 2015; Ho et al., 2020) come from a simple observation: **destroying data is easy, and each small step of destruction is easy to undo.** Add a little Gaussian noise to an image and you can nearly guess the original. So define a gradual noising process with many small steps, and train a network to reverse one step at a time. To generate, start from pure noise and apply the learned reversal repeatedly.
@@ -465,6 +467,8 @@ Starting from featureless noise, the sampler recovers both modes, their 30/70 sp
 **Why add noise while denoising?** Each reverse step should produce a **sample** from $q(x_{t-1} \mid x_t)$, a distribution, not just its mean. Taking only the mean at every step would shrink the spread of the samples. There is, however, a principled deterministic alternative: **DDIM** (Song et al., 2020) derives a sampler with no added noise that reuses the same trained network and tolerates far fewer steps, and the score-based view shows that the whole process can be written as an ordinary differential equation. That idea leads directly to flow matching.
 
 **The cost.** Every sampling step is a full forward pass of the network. A GAN needs one pass per sample. A diffusion model in its basic form needs tens to hundreds. Faster samplers, distillation into few-step models and working in a smaller space (below) all attack this cost.
+
+Why sampling costs many network evaluations, and how better solvers cut the count, is in [Numerical methods](../math/numerical-methods#sampling-from-diffusion-and-flow-models-is-solving-an-ode).
 
 ### Learning the noise predictor
 
@@ -732,6 +736,8 @@ Flow matching and diffusion are close relatives, not rivals.
 - Straighter paths are easier to integrate with few steps, which is the practical appeal. Liu et al. go further and "rectify" a trained flow by retraining on its own noise-to-sample pairs, which straightens the paths further.
 
 Flow matching is now a common training recipe for large image and video generators. Stable Diffusion 3, for example, is trained with a rectified flow objective (Esser et al., 2024).
+
+The continuous-time view, where noising is a stochastic differential equation, is in [Stochastic processes and queues](../math/stochastic-processes#diffusion-models-as-sdes).
 
 ## How the families compare
 

@@ -666,6 +666,8 @@ Apply it to an average of $n$ independent draws, whose variance is $\sigma^2 / n
 
 **Why these two are loose.** Each uses one number about the distribution and must hold for the worst distribution with that number. Markov is exact only for a variable that sits at 0 or at $a$. Chebyshev's bound for an average shrinks like $1/n$, while the CLT says the true tail shrinks like $e^{-c n}$. For 100 fair coin flips, the chance that the fraction of heads misses 0.5 by 0.15 or more is about 0.004. Chebyshev can only promise 0.11.
 
+A striking application of concentration plus a union bound is the [Johnson-Lindenstrauss lemma](../ml/features-and-dimensionality#random-projections-and-the-johnson-lindenstrauss-lemma).
+
 ### Hoeffding's inequality
 
 **Statement.** Let $X_1, \ldots, X_n$ be independent with each $X_i$ confined to an interval of width $c$ (for example $[0, 1]$, so $c = 1$), and let $\mu = E[\bar{X}_n]$. Then for every $t > 0$:

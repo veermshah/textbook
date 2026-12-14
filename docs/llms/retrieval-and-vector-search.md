@@ -268,6 +268,8 @@ Beyond a few million vectors, or at high query rates, systems use **approximate 
 
 Why not a tree, as for one-dimensional data? Structures such as k-d trees work in a handful of dimensions and degrade toward a full scan in hundreds, a symptom of the curse of dimensionality. The practical indexes take three different routes: search only part of the space (IVF), walk a graph of neighbors (HNSW), or shrink the vectors (PQ).
 
+Why random projections preserve distances at all is proved in [Random projections and the Johnson-Lindenstrauss lemma](../ml/features-and-dimensionality#random-projections-and-the-johnson-lindenstrauss-lemma).
+
 ### IVF: search only the nearest clusters
 
 An **inverted file index (IVF)** partitions the vectors with [k-means](../ml/clustering) into `nlist` clusters and stores, for each cluster, the list of vectors assigned to it. A query is compared with the `nlist` centroids, and then only the vectors in the `nprobe` closest clusters are scanned.

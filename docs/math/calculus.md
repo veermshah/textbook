@@ -113,6 +113,8 @@ assert (square(2.0) - square(1.0)) / 1.0 == 3.0                     # the secant
 assert math.isclose(square(1.01), 1.0 + 2.0 * 0.01, abs_tol=2e-4)   # exact value 1.0201
 ```
 
+How to pick the step size, and why smaller is not always better, is derived in [Numerical methods](./numerical-methods#the-best-step-size).
+
 ## Differentiation rules
 
 Nobody computes limits in practice. A small set of rules covers every function you will meet.
@@ -579,6 +581,8 @@ These are the multivariable versions of the power rule. Each can be verified by 
 | $\lVert A\mathbf{x} - \mathbf{b} \rVert^2$ | $2A^{\top}(A\mathbf{x} - \mathbf{b})$ | $((ax - b)^2)' = 2a(ax - b)$ |
 
 **Least squares, by calculus.** Setting the last gradient to zero gives $A^{\top}A\mathbf{x} = A^{\top}\mathbf{b}$: the normal equations that the linear algebra chapter derived from geometry. Two different arguments, one answer.
+
+[Matrix calculus](./matrix-calculus#the-differential-method) gives the method that produces identities like these, so you can derive ones that are not in the table.
 
 ### Logistic regression
 

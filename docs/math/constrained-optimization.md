@@ -354,6 +354,8 @@ $$
 
 because if some $g_i(x) > 0$, the maximizer sends $\lambda_i$ to infinity, and if $x$ is feasible the best it can do is set the multipliers of slack constraints to zero. So the original problem is $p^\star = \min_x \max_{\lambda, \nu} L$: you choose $x$, then an adversary punishes any violation. The dual swaps the order, $d^\star = \max_{\lambda, \nu} \min_x L$: the adversary commits to prices first, then you respond. Moving second is never worse, which is weak duality again.
 
+The min-max reading is developed in [Game theory](./game-theory#the-minimax-theorem), where LP strong duality becomes the minimax theorem.
+
 ## Strong duality and Slater's condition
 
 When $d^\star = p^\star$, we say **strong duality** holds. Then solving the dual solves the primal, and the optimal multipliers certify optimality: any feasible $x$ and $\lambda \ge 0$ with $f(x) = d(\lambda, \nu)$ are both optimal, because the lower bound is achieved.

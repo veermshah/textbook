@@ -148,6 +148,8 @@ assert np.isclose(silu(np.array(20.0)), 20.0, atol=1e-6) and abs(silu(np.array(-
 
 [Transformers in detail](./transformers) stated RoPE and checked it. Here is where it comes from, because the derivation is what makes context extension understandable.
 
+The complex exponentials and rotations used here are built from scratch in [Fourier analysis and the FFT](../math/fourier-analysis#multiplication-is-rotation).
+
 ### What we want
 
 We want functions $f_q(x, m)$ and $f_k(x, n)$ that attach position $m$ to a query and position $n$ to a key, such that their dot product depends on the two contents and on the offset $m - n$ only:

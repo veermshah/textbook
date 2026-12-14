@@ -286,6 +286,8 @@ Because the secrets are freshly generated for each connection (**ephemeral**) an
 
 Key exchange alone does not say *who* you exchanged keys with. An attacker in the middle could run one exchange with you and another with the server. That is what certificates are for.
 
+Why an eavesdropper cannot undo this exchange is explained in [Number theory and cryptography](../math/number-theory-and-cryptography#diffie-hellman-key-exchange).
+
 ### Certificates and the chain of trust
 
 A **certificate** is a signed statement: "this public key belongs to `example.com`", with a validity period, signed by a **certificate authority** (CA). The server proves it owns the certificate by signing the handshake with the matching private key.

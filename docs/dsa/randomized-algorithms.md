@@ -143,6 +143,8 @@ The Miller-Rabin primality test has the same shape: "composite" is always right,
 
 When an algorithm can err in **both** directions with probability below $1/2$, repetition still works, but you combine the runs by **majority vote** for yes/no answers or by taking the **median** for numeric answers. The chance that most runs are wrong falls exponentially in the number of runs. The sketches later in the chapter use both forms: Count-Min has one-sided error and takes a minimum, while HyperLogLog averages many noisy estimates.
 
+The Miller-Rabin primality test, the standard example, is derived in [Number theory and cryptography](../math/number-theory-and-cryptography#primality-finding-large-primes).
+
 ## The Fisher-Yates shuffle
 
 Shuffling means producing a uniformly random permutation: each of the $n!$ orderings with probability exactly $1/n!$. The standard algorithm, due to Fisher and Yates and put in its modern in-place form by Durstenfeld (Knuth calls it Algorithm P), mimics drawing names from a hat. Walk from the last position to the first. At position $i$, pick a random index $j$ from $0$ to $i$ **inclusive** and swap the two. Position $i$ is now final.

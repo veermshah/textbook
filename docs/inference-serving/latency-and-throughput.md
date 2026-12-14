@@ -185,6 +185,8 @@ def test_wait_explodes():
     assert mm1_wait(0.9) / mm1_wait(0.8) > 2
 ```
 
+Two results from this model are worth carrying around. First, adding the service itself to the wait gives the mean time a request spends in the system: for this queue (written M/M/1), with arrival rate $\lambda$ and service rate $\mu$, it is $1/(\mu - \lambda)$, which is one service time divided by $1 - \rho$ and has no finite value as utilization approaches 1. Second, pooling wins: several servers fed from one shared queue give shorter waits than the same servers each with a separate queue, because no request waits while any server sits idle. [Stochastic processes](../math/stochastic-processes) derives both.
+
 An LLM replica is not this simple queue. It serves many requests at once and its service rate depends on the batch. But the lesson transfers intact: **TTFT is flat until the replica nears saturation and then rises without bound**, as the overloaded runs in [Continuous batching and scheduling](./batching-and-scheduling) showed. This is why capacity is planned at a utilization well below 100%, and why admission control exists.
 
 ## Beyond one device

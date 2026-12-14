@@ -316,6 +316,8 @@ Online, the A/B test measures revenue per thousand impressions, CTR, advertiser 
 
 **Failure modes.** A logging change drops a fraction of clicks, so the model learns a CTR that is too low and every bid is underpriced. A miscalibrated new model passes an AUC check and loses money. An attribution window that is too short systematically undercounts clicks on slow-loading formats. Click fraud teaches the model that fraudulent placements are high quality.
 
+The auction rules that turn predicted click probabilities into prices are in [Game theory](../math/game-theory#ad-auctions-generalized-second-price-and-vcg).
+
 ## Case 3: fraud detection
 
 **The setting.** A payments company scores every card transaction as it happens and decides whether to approve it, ask the customer for extra verification (a one-time code), or decline it.

@@ -717,6 +717,8 @@ Everything above treated numbers as exact. A computer stores each number in 64 b
 
 A double-precision float keeps about 16 significant decimal digits ([Mixed precision and numerics](../gpu-performance/mixed-precision) explains the bit layout). Every arithmetic operation rounds its result to the nearest representable number, a relative error of at most about $1.1 \times 10^{-16}$. The gap between 1 and the next float, $2^{-52} \approx 2.2 \times 10^{-16}$, is called **machine epsilon**. So no computed result is better than about 16 digits, and the real question is how much an algorithm *amplifies* the tiny errors made at each step. Good algorithms keep them at the $10^{-16}$ level. Bad ones multiply them by huge factors.
 
+Cancellation and compensated summation are covered in [Numerical methods](./numerical-methods#catastrophic-cancellation).
+
 ### Do not invert: factor and solve
 
 The formula $\mathbf{x} = A^{-1}\mathbf{b}$ is the right way to think and the wrong way to compute. Three reasons:
@@ -1062,6 +1064,8 @@ A_rect = nla_rng.normal(size=(40, 15))
 _, sq_estimates = power_iteration(lambda v: A_rect.T @ (A_rect @ v), 15, steps=300)
 assert np.isclose(np.sqrt(sq_estimates[-1]), np.linalg.norm(A_rect, 2), rtol=1e-6)
 ```
+
+The Rayleigh quotient also turns graph partitioning into an eigenvector problem; see [Spectral graph theory](./spectral-graph-theory#the-relaxation).
 
 ### Iterative solvers for very large systems
 

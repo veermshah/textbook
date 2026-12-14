@@ -362,6 +362,8 @@ Cryptography provides a small set of tools with precise guarantees. Most failure
 
 **The first rule: do not design your own cryptography, and do not implement the primitives yourself.** Use well-reviewed, high-level libraries and standard protocols.
 
+The math behind each of these tools is worked through in [Number theory and cryptography](../math/number-theory-and-cryptography).
+
 ### What each tool guarantees
 
 | Tool | Guarantee | Keys | Examples |

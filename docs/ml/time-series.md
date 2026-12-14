@@ -1413,6 +1413,8 @@ The practical summary: deep and pretrained models earn their place with many rel
 | Many series, little history, no time to build | A pretrained forecaster, zero-shot, checked against baselines | No training needed; verify it on your data |
 | Large data, rich covariates, a team to maintain it | DeepAR, N-BEATS, TFT or PatchTST alongside boosted trees | Can win at scale; needs careful backtesting to prove it |
 
+The Fourier features in this table are explained in [Fourier analysis and the FFT](../math/fourier-analysis#seasonality-and-fourier-features-for-time-series).
+
 ## Common traps
 
 - **Evaluating with a random split or shuffled K-fold.** The model interpolates between neighbors and the score is fiction. Split by time, always.

@@ -346,6 +346,8 @@ With verification, the answer is always correct and only the running time depend
 - **The modulus should be a large prime.** A prime makes the arithmetic behave like a field, which is what the collision bound below needs. Common choices are $10^9 + 7$, $998244353$ and the Mersenne prime $2^{61} - 1$. In Python, integers never overflow, so $2^{61} - 1$ costs little. In C++ or Java people often let 64-bit arithmetic wrap around, which is reduction modulo $2^{64}$, not a prime. There is a known construction based on the Thue-Morse sequence that makes such hashes collide for any base, so avoid that shortcut when inputs can be adversarial.
 - **The base should be random**, chosen at run time from $[256, M)$, so that nobody can prepare inputs that collide for your base. It should be larger than the alphabet so that short strings over small alphabets do not collide trivially.
 
+Why a prime modulus makes every nonzero value invertible is shown in [Number theory and cryptography](../math/number-theory-and-cryptography#just-enough-group-theory).
+
 ### How likely is a collision?
 
 Take two **different** strings $a$ and $b$ of length $L$. They collide when $h(a) = h(b)$, which means
