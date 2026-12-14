@@ -388,6 +388,8 @@ This makes the sampled softmax an unbiased estimate of the full softmax. At serv
 
 The contrastive objective behind two-tower training is developed in [Representation learning and distillation](../deep-learning/representation-learning#contrastive-learning).
 
+A graph neural network over the user-item graph can serve as a tower; see [Graph neural networks](../deep-learning/graph-neural-networks#scale-and-production).
+
 ## The multi-stage funnel
 
 A production recommender narrows the catalog in stages, each stage using a more expensive model on fewer items:

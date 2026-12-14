@@ -815,6 +815,8 @@ The GP's error bars are only as good as its kernel. An RBF kernel on raw pixels 
 
 The two worlds also meet. A neural network with random weights, in the limit of infinitely wide layers, is a Gaussian process with a kernel determined by the architecture. And **deep kernel learning** puts a GP on top of a network's learned features, so that the network supplies the notion of similarity and the GP supplies the error bars.
 
+Ensembles and conformal prediction, which gives coverage guarantees for any model, are in [Robustness and uncertainty](./robustness-and-uncertainty#conformal-prediction).
+
 ## Common traps
 
 - **"A GP assumes the data are Gaussian."** It assumes the function values are jointly Gaussian under the prior and, for exact regression, that the noise is Gaussian. The inputs can have any distribution, and the fitted function can have any shape the kernel allows.

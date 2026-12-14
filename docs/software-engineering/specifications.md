@@ -419,6 +419,8 @@ A spec is a hypothesis about what is needed, and implementing it is often how yo
 
 Record significant decisions and their reasons briefly where the next reader will find them (a short decision record in the repository works well). The reason behind a requirement is what lets someone later judge whether it still applies.
 
+A spec says exactly what to build; the document that argues for how and why, and the record of the decision, are covered in [Reading papers and writing design docs](./reading-papers-and-writing-design-docs#the-anatomy-of-a-design-doc).
+
 ## Common traps
 
 - **Specifying the how.** "Use a dictionary keyed by user ID" forecloses better designs. State the behavior and the constraints, and let the implementer choose, unless the how really is a requirement.

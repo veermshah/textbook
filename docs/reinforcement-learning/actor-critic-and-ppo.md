@@ -433,6 +433,8 @@ The best possible average is $7 / 0.8 = 8.75$ steps, because each step makes net
 
 PPO is not the most sample-efficient method. Off-policy actor-critic algorithms that use replay buffers get more from each interaction. PPO's reputation rests on being robust: it tends to work across many problems with little tuning, scales to parallel data collection, and fails gently. Those are the properties that made it the first choice when RL was applied to large language models.
 
+How PPO compares with off-policy methods for continuous control is covered in [Continuous control and multi-agent RL](./continuous-control-and-multi-agent#on-policy-or-off-policy-for-control).
+
 ## Common traps
 
 - **Recomputing advantages or old log-probabilities inside the epoch loop.** Both are fixed at collection time. Only the new policy's log-probabilities change.

@@ -653,6 +653,8 @@ assert multiclass_log_loss(held_logits / T, held_labels) < multiclass_log_loss(h
 
 Two rules apply to all of them. First, **fit the calibrator on data the model did not train on.** On its own training data a flexible model looks more confident and more correct than it will be on new data, so a calibrator fitted there learns the wrong correction. Use a separate split or cross-validated predictions, and keep the test set separate from both. Second, **calibration is a statement about one distribution.** If the base rate or the mix of inputs drifts after deployment, a calibrated model stops being calibrated even when its ranking survives, so reliability belongs on the monitoring dashboard next to accuracy.
 
+Calibration does not survive a change in the data; what to do then is covered in [Robustness and uncertainty](./robustness-and-uncertainty#distribution-shift-precisely).
+
 ## Imbalanced data
 
 When one class is rare (fraud, disease, churn, defects) the usual advice is to "fix the imbalance". Before doing anything, ask what is broken.

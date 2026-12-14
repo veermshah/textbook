@@ -489,6 +489,8 @@ Later work improved DQN along independent axes, and the ideas are worth knowing 
 
 Q-learning needs $\max_a Q(s, a)$ at every step. That is trivial with four actions and awkward with a continuous action such as a joint torque, or with an astronomically large action space. It also produces deterministic policies (plus crude exploration noise), which is a limitation when the best policy is stochastic. Policy-gradient methods, next, address both.
 
+For continuous actions, where the max over actions is itself an optimization problem, see [DDPG](./continuous-control-and-multi-agent#ddpg).
+
 ## Common traps
 
 - **Forgetting the terminal case.** The target at the end of an episode is just the reward. Bootstrapping from a terminal state's value is a frequent bug.

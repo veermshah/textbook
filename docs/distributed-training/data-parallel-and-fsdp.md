@@ -24,6 +24,8 @@ With $N$ GPUs, one training step works like this:
 4. The local gradients are averaged across GPUs with an **all-reduce**. Afterwards every GPU holds the same averaged gradient.
 5. Each GPU applies its optimizer to its own copy. Same weights plus same gradient plus same optimizer state gives the same new weights, so the copies remain identical without ever sending weights.
 
+When the data cannot leave the devices that hold it, the same averaging idea becomes [federated learning](../ml/privacy#federated-learning).
+
 ### Why this is exact
 
 For a loss that is a mean over examples, the gradient is the mean of the per-example gradients. Split the batch $B$ into equal shards $B_1, \dots, B_N$:

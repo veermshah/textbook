@@ -27,6 +27,8 @@ Security work without a model of the threat is guesswork. You end up encrypting 
 3. **What are we going to do about it?**
 4. **Did we do a good enough job?**
 
+For threats to the people in a training set, as opposed to the system itself, see [Privacy in machine learning](../ml/privacy#threat-models-who-sees-what).
+
 ### Assets, attackers and trust boundaries
 
 Start with what is worth protecting (the **assets**: user data, money, credentials, the ability to run code) and who might want it (a curious user, a criminal after card numbers, a malicious insider, an automated bot scanning the whole internet).

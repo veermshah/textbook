@@ -272,6 +272,8 @@ A kernel is a good candidate when it is memory-bound in its current form, the fu
 
 The costs are real: a backward pass to write and verify, numerical checks against a reference implementation across data types and odd shapes, hardware-specific tuning, and a piece of code that fewer people can maintain. Always keep the plain PyTorch version as the reference and test the kernel against it.
 
+What a compiler does for you before you reach for a hand-written kernel is covered in [ML compilers and runtimes](./compilers-and-runtimes#operator-fusion).
+
 ## Common traps
 
 - **Forgetting `other=` on a masked load.** Padding lanes must hold a value that is neutral for the operation: $-\infty$ before a max or softmax, 0 before a sum or dot product.

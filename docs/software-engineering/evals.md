@@ -222,6 +222,8 @@ The dataset decides what "good" means, so it deserves more care than the harness
 
 Eval scores are estimates from a sample, and model outputs are random. Before acting on a difference, ask whether it could be noise.
 
+A short simulation of how often two identical methods appear to differ over a few seeds is in [Reading papers and writing design docs](./reading-papers-and-writing-design-docs#reproducing-a-result).
+
 ### How precise is one score?
 
 A pass rate from $n$ independent cases behaves like a binomial proportion. Its standard error is

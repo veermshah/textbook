@@ -280,6 +280,8 @@ Think of association as water and each path between two variables as a pipe made
 
 Two variables are **d-separated** by $S$ if every path between them is blocked, and in that case the graph implies they are independent given $S$. If some path is open, they are generally associated. That is the whole rule. It lets you read conditional independencies off a picture, and it explains both failure modes: forgetting to block a fork leaves confounding in, and conditioning on a collider lets bias in through a path that was closed.
 
+The same graphs read as a factorization of a joint distribution, with algorithms for computing posteriors on them, are in [Probabilistic graphical models](./graphical-models#bayesian-networks).
+
 ### The backdoor criterion
 
 We want the association that flows along causal paths from $T$ to $Y$ (paths that follow the arrows out of $T$) and none of the rest. A **backdoor path** is any path between $T$ and $Y$ that starts with an arrow **into** $T$. Backdoor paths carry non-causal association: they are how confounding gets in.

@@ -1296,6 +1296,8 @@ model = torch.compile(model)     # same module interface; the first calls are sl
 
 Expect the first few steps to be slow while it compiles. Code it cannot trace (data-dependent Python control flow, some library calls) causes a **graph break**: that part runs in ordinary Python and the surrounding pieces are compiled separately, which works but loses optimization. Changing input shapes can trigger recompilation. Measure before and after with the tools in [Profiling ML workloads](../gpu-performance/profiling).
 
+How capture, guards and graph breaks work is explained in [ML compilers and runtimes](../gpu-performance/compilers-and-runtimes#capturing-a-graph).
+
 ## Checkpointing
 
 A **checkpoint** is everything needed to resume training as if it had never stopped:

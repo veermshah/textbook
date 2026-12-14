@@ -579,6 +579,8 @@ Stack that block many times and train it to predict the next token, and you have
 
 One more family of architectures is defined less by its wiring than by its goal. Models that generate images and audio (variational autoencoders, GANs, diffusion models) are built from the convolutional and attention layers of this chapter. They are covered in [Generative models: VAEs, GANs, diffusion and flow matching](./generative-models).
 
+For data shaped as a graph, the same ideas become message passing; see [Graph neural networks](./graph-neural-networks).
+
 ## Common traps
 
 - **"A convolution layer's parameter count depends on the image size."** It depends only on kernel size and channel counts. That is the point of weight sharing.

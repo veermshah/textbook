@@ -785,6 +785,8 @@ assert np.isclose(hat_vals[-1], 1.0) and hat_vals[0] > -1    # eigenvalues in (-
 assert np.allclose(A_hat @ np.sqrt(A_gnn.sum(axis=1) + 1), np.sqrt(A_gnn.sum(axis=1) + 1))
 ```
 
+The models, how they are trained and where they fall short are in [Graph neural networks](../deep-learning/graph-neural-networks#the-standard-layers).
+
 ### Over-smoothing
 
 One propagation step helps: averaging over neighbors removes noise from each node's features, and neighbors usually share a class. Many steps hurt. Applying $\hat{A}$ $k$ times multiplies the component along eigenvector $j$ by $(1 - \tilde{\nu}_j)^k$. Every eigenvalue of $\hat{A}$ except the top one is strictly inside $(-1, 1)$ on a connected graph, so every component but one dies out, and
@@ -817,6 +819,8 @@ assert np.isclose(second, 0.832, atol=1e-3)                      # the decay rat
 ```
 
 In this example the second-largest eigenvalue magnitude is 0.83, so each layer keeps 83% of the slowest-decaying detail, and after 32 propagation steps the gap between the two communities' average features is under 1% of what it was after one. The demonstration is of the linear propagation alone. A trained network has weight matrices and nonlinearities between the steps, which change the details but not the tendency. Practical responses are to keep graph networks shallow (two or three layers is common) and to add residual or skip connections so that earlier, less-smoothed features stay available.
+
+For a demonstration with nonlinear layers, and for the related problem of over-squashing, see [what goes wrong with depth](../deep-learning/graph-neural-networks#what-goes-wrong-with-depth).
 
 ## Where else it appears
 
