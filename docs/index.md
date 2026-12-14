@@ -39,8 +39,6 @@ Every chapter follows the same shape:
 6. **Practice questions.** Self-check questions with answers hidden until you want them.
 7. **Further reading.** Free, good sources to go deeper.
 
-Chapters marked **Draft** are correct but still short. Chapters marked **Outline** are placeholders that only list the planned topics.
-
 ## Contents
 
 <TableOfContents />

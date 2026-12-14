@@ -89,7 +89,10 @@ with sync_playwright() as p:
     pg.goto(f'{BASE}/dsa/heaps?notrack=1', wait_until='networkidle')
     pg.evaluate('window.scrollTo(0, 3000)')
     pg.locator('.VPSidebar a[href$="/dsa/heaps"]').first.click()
-    pg.wait_for_timeout(400)
+    try:  # the scroll back to the top is animated, so wait for it to finish instead of a fixed delay
+        pg.wait_for_function('scrollY === 0', timeout=3000)
+    except Exception:
+        pass
     check(pg.evaluate('scrollY') == 0, 'link to the page you are on still scrolls to the top')
     anchor = pg.locator('.VPDocAsideOutline a.outline-link').nth(2)
     hash_ = anchor.get_attribute('href')
@@ -105,8 +108,8 @@ with sync_playwright() as p:
     check(pg.url.endswith('/dsa/heaps' + hash_) and 'Heap' in h1(pg), 'back button returns to the chapter')
 
     # 3. Reading progress.
-    pg.locator('.progress-button').click()
-    check(pg.locator('.progress-button').get_attribute('aria-pressed') == 'true', 'Mark as done toggles on')
+    pg.locator('.progress-button:not(.explain)').click()
+    check(pg.locator('.progress-button:not(.explain)').get_attribute('aria-pressed') == 'true', 'Mark as done toggles on')
     pg.wait_for_timeout(300)
     check(pg.locator('.VPSidebar a[href$="/dsa/heaps"][data-done]').count() == 1, 'sidebar shows the check for a done chapter')
     pg.locator('.VPNav a[href="/textbook/"]').first.click()
@@ -117,8 +120,8 @@ with sync_playwright() as p:
         cont.click()
         pg.wait_for_timeout(1000)
         check('/dsa/heaps' in pg.url, 'Continue opens the chapter')
-    pg.locator('.progress-button').click()
-    check(pg.locator('.progress-button').get_attribute('aria-pressed') == 'false', 'Mark as done toggles off')
+    pg.locator('.progress-button:not(.explain)').click()
+    check(pg.locator('.progress-button:not(.explain)').get_attribute('aria-pressed') == 'false', 'Mark as done toggles off')
     ctx.close()
     b.close()
 

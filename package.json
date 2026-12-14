@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Veer's Field Guide to CS, ML and AI: a free online textbook.",
+  "license": "MIT",
   "scripts": {
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",

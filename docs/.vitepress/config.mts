@@ -127,6 +127,6 @@ export default defineConfig({
       text: 'Suggest a fix on GitHub',
     },
     docFooter: { prev: 'Previous chapter', next: 'Next chapter' },
-    footer: { message: 'Written by Veer Mickey Shah. Free to read.' },
+    footer: { message: 'Written by Veer Mickey Shah. Free to read and reuse: text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code under the <a href="https://github.com/veermshah/textbook/blob/main/LICENSE">MIT License</a>.' },
   },
 })
