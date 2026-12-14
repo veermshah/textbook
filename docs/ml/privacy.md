@@ -453,7 +453,7 @@ A useful, slightly loose reading: the $\varepsilon$ guarantee holds except with 
 
 ### Randomized response: the simplest mechanism
 
-The oldest DP mechanism predates the definition by forty years: Warner (1965) wanted honest answers to embarrassing survey questions. Each respondent flips a coin in private. Heads: answer truthfully. Tails: flip again and answer "yes" on heads, "no" on tails. Any single "yes" is deniable, and the population rate is still recoverable.
+The oldest DP mechanism predates the definition by forty years: Warner (1965) wanted honest answers to embarrassing survey questions, and had each respondent randomize the answer in private so that the interviewer could not tell what any one answer meant. His design used a spinner; the version usually taught today uses coins. Each respondent flips a coin in private. Heads: answer truthfully. Tails: flip again and answer "yes" on heads, "no" on tails. Any single "yes" is deniable, and the population rate is still recoverable.
 
 **Its $\varepsilon$.** A person whose true answer is yes says "yes" with probability $\tfrac12 + \tfrac14 = \tfrac34$. A person whose true answer is no says "yes" with probability $\tfrac14$. Here each person's dataset is one bit and the mechanism's output is their reported answer, so the definition asks for the worst ratio of those probabilities:
 
