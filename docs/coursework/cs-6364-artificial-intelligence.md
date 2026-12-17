@@ -111,6 +111,8 @@ def test_a_star_is_optimal_and_expands_fewer_states():
 
 With a priority queue, each push and pop costs $O(\log n)$ for a frontier of size $n$. In the worst case A* still expands exponentially many states, and its real limit is memory, since it keeps every generated state. **IDA*** applies iterative deepening to the $f$ value to cut memory to linear in the depth.
 
+Iterative deepening itself, with the count of how little the repeated passes cost, is worked through in [Game tree search](../dsa/game-tree-search#iterative-deepening).
+
 ### Designing heuristics
 
 The standard way to invent an admissible heuristic is to **relax the problem**: drop a rule and use the exact cost of the easier problem. Removing constraints can only make the solution cheaper, so the relaxed cost never overestimates. For the 8-puzzle, "a tile can jump anywhere" gives the number of misplaced tiles, and "a tile can slide onto an occupied square" gives the sum of Manhattan distances. The second is never smaller than the first, so it **dominates**: it expands no more states.
@@ -219,6 +221,8 @@ Two facts to remember:
 Real game programs cannot reach the leaves, so they cut the search off at a depth limit and apply an **evaluation function**, a heuristic score for the position. Games with chance add nodes that average over outcomes (**expectiminimax**), and games with huge branching factors such as Go use **Monte Carlo tree search** guided by networks trained with [reinforcement learning](../reinforcement-learning/mdps).
 
 Monte Carlo tree search, the alternative when no good evaluation function exists, is built in [Model-based RL and search](../reinforcement-learning/model-based-and-search#monte-carlo-tree-search).
+
+The full treatment, with negamax, move ordering experiments, depth limits, iterative deepening and transposition tables, is in [Game tree search](../dsa/game-tree-search).
 
 ## Constraint satisfaction
 

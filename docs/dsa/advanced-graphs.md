@@ -430,6 +430,8 @@ The same idea stretches a little. If weights are small integers from 0 to $C$, k
 
 Dijkstra computes the distance from the source to **everything**, expanding outward in order of distance like a ripple. If you only want one target, most of that ripple is wasted: half of it is moving away from where you are going. **A\*** (read "A star") aims the search using an estimate of the remaining distance.
 
+When the priority queue of A* no longer fits in memory, IDA* trades it for repeated depth-first passes with a rising cost limit; see [Game tree search](./game-tree-search#iterative-deepening).
+
 ### f = g + h
 
 For each vertex $n$, A\* tracks:

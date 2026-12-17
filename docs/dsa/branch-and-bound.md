@@ -580,6 +580,8 @@ The code above explores depth-first, which is what recursion gives you. It reach
 
 The alternative is **best-first**: keep all open nodes in a [heap](./heaps) keyed by their ceiling, and always expand the most promising one. Best-first never expands a node whose ceiling is below the optimum, which is the least work possible for a given bound, but the heap can grow exponentially large. A* search is best-first branch and bound on a path-finding problem, with "cost so far plus an admissible estimate of the rest" as the floor.
 
+When the tree is a two-player game, the same bounding idea becomes alpha-beta pruning, covered in [Game tree search](./game-tree-search#alpha-beta-pruning).
+
 ## What pruning does not do
 
 Pruning does not change the worst case. For any bound there are inputs where it never fires and the whole tree is searched, so the worst-case time stays exponential. What it changes is the typical case, often by many orders of magnitude. State the complexity honestly: "$O(2^n)$ worst case, usually far less because of the bound".
