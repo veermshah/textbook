@@ -543,6 +543,8 @@ Subtract: $\max_i (A\bar{y})_i - \min_j (\bar{x}^\top A)_j \le 2\varepsilon$. Th
 
 Many games are played in turns, and later movers see what earlier movers did. An **extensive-form game** is a game drawn as a tree: each internal node belongs to the player who moves there, each edge is a move, and each leaf carries a payoff for every player. In this setting a strategy is a complete plan: one chosen move for **every** node where the player might have to act, including nodes the plan itself makes unreachable. That last clause looks pedantic and is the source of everything interesting below.
 
+How programs search such trees when they are far too large to solve from the bottom up (minimax with a depth limit, alpha-beta pruning and iterative deepening) is the subject of [Game tree search](../dsa/game-tree-search).
+
 ### Backward induction
 
 When every player sees all previous moves, the tree can be solved from the bottom up. At a node whose children are all leaves, the mover simply picks the leaf they like best. Replace that node by the chosen leaf's payoffs. Now its parent is a node whose children are all (effectively) leaves. Repeat until the root has a value. This procedure is **backward induction**, and it is [dynamic programming](../dsa/dynamic-programming) on the game tree. It visits each node once, so it takes time linear in the size of the tree.

@@ -216,6 +216,8 @@ Compare this with `bfs_distances`. The only real difference is `stack.pop()` aga
 
 DFS does **not** find shortest paths. In the example it reaches `C` through `A, B, D, C`, three edges, even though `C` is a direct neighbor of `A`.
 
+Depth-first search can also be run with a depth limit that is raised one level at a time. That variant, iterative deepening, finds shortest paths like BFS while keeping the small memory of DFS, and is covered in [Game tree search](./game-tree-search#iterative-deepening).
+
 ### BFS or DFS?
 
 | Question | Use | Why |

@@ -20,7 +20,7 @@ This chapter goes back for the model. It follows one question through several se
 - Looking ahead with a **search tree guided by neural networks**: AlphaGo, AlphaZero and MuZero, where search and learning improve each other.
 - The same ideas outside games: world models for control, and tree search over the outputs of a language model.
 
-Two neighbors are assumed in places. The exploration rule inside MCTS is UCB from [Multi-armed bandits](./bandits). The classical game-tree algorithms, minimax and alpha-beta, are worked through in the [CS 6364 study guide](../coursework/cs-6364-artificial-intelligence#minimax), and this chapter only recaps them.
+Two neighbors are assumed in places. The exploration rule inside MCTS is UCB from [Multi-armed bandits](./bandits). The classical game-tree algorithms, minimax and alpha-beta, are worked through in [Game tree search](../dsa/game-tree-search), and this chapter only recaps them.
 
 ## What a model is
 
