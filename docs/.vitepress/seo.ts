@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parts, partLabel, partId, type Chapter, type Part } from './chapters'
 
-export const ORIGIN = 'https://www.veermickey.com'
+export const ORIGIN = 'https://www.veermshah.com'
 export const BASE = '/textbook/'
 export const TITLE = "Veer's Field Guide to CS, ML and AI"
 export const DESCRIPTION =
@@ -13,7 +13,7 @@ export const DESCRIPTION =
 export const BOOK_URL = (ORIGIN + BASE).replace(/\/$/, '')
 
 const AUTHOR = 'Veer Mickey Shah'
-// Same @id as the Person node on www.veermickey.com, so search engines treat them as one entity.
+// Same @id as the Person node on www.veermshah.com, so search engines treat them as one entity.
 const PERSON_ID = ORIGIN + '/#person'
 const BOOK_ID = BOOK_URL + '#book'
 const WEBSITE_ID = BOOK_URL + '#website'
@@ -110,7 +110,7 @@ function cardSvg(kicker: string, title: string) {
 ${titleText}
 <line x1="90" y1="500" x2="${OG_WIDTH - 90}" y2="500" stroke="#e2e2e3" stroke-width="2"/>
 <text x="90" y="556" font-family="Inter" font-weight="400" font-size="28" fill="#67676c">Free online textbook by ${esc(AUTHOR)}</text>
-<text x="${OG_WIDTH - 90}" y="556" text-anchor="end" font-family="Inter" font-weight="700" font-size="28" fill="#1f5f8b">veermickey.com/textbook</text>
+<text x="${OG_WIDTH - 90}" y="556" text-anchor="end" font-family="Inter" font-weight="700" font-size="28" fill="#1f5f8b">veermshah.com/textbook</text>
 </svg>`
 }
 
@@ -172,7 +172,7 @@ const person = {
   '@id': PERSON_ID,
   name: AUTHOR,
   url: ORIGIN + '/',
-  sameAs: ['https://github.com/veermshah', 'https://www.linkedin.com/in/veermickeyshah/', 'https://devpost.com/veermickey'],
+  sameAs: ['https://github.com/veermshah', 'https://www.linkedin.com/in/veermickeyshah/', 'https://devpost.com/veermickey', 'https://unsplash.com/@veermickey', 'https://huggingface.co/veermshah'],
 }
 const personRef = { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR, url: ORIGIN + '/' }
 

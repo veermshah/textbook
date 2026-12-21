@@ -37,7 +37,7 @@ Every chapter is built for this. It opens with **Where this fits**, which tells 
 Start a chapter:
 
 ```text
-Teach me https://www.veermickey.com/textbook/dsa/backtracking.md
+Teach me https://www.veermshah.com/textbook/dsa/backtracking.md
 Quiz me before explaining anything, teach one idea at a time, and give hints before answers.
 ```
 
@@ -81,9 +81,9 @@ The book is published in forms that are easy for an assistant to fetch:
 
 | What | Where |
 |---|---|
-| Index of every chapter with a one-line summary | [`/textbook/llms.txt`](https://www.veermickey.com/textbook/llms.txt) |
-| Any single page as plain Markdown | Add `.md` to its URL, for example [`/textbook/dsa/backtracking.md`](https://www.veermickey.com/textbook/dsa/backtracking.md) |
-| The whole book in one file | [`/textbook/llms-full.txt`](https://www.veermickey.com/textbook/llms-full.txt) |
+| Index of every chapter with a one-line summary | [`/textbook/llms.txt`](https://www.veermshah.com/textbook/llms.txt) |
+| Any single page as plain Markdown | Add `.md` to its URL, for example [`/textbook/dsa/backtracking.md`](https://www.veermshah.com/textbook/dsa/backtracking.md) |
+| The whole book in one file | [`/textbook/llms-full.txt`](https://www.veermshah.com/textbook/llms-full.txt) |
 | Source files | [github.com/veermshah/textbook](https://github.com/veermshah/textbook), under `docs/` |
 
 If your assistant can browse the web, give it a chapter's `.md` URL or the `llms.txt` index. If it cannot, open the `.md` URL yourself and paste the text into the conversation.
@@ -117,9 +117,9 @@ For one project only, use `.claude/skills/` inside that project. Then ask Claude
 **Any other assistant.** Paste this as the system prompt or as the first message of a conversation, followed by the text of `SKILL.md` below:
 
 ```text
-You are my tutor for the online textbook at https://www.veermickey.com/textbook.
+You are my tutor for the online textbook at https://www.veermshah.com/textbook.
 Follow the instructions below for every study session. The index of chapters is at
-https://www.veermickey.com/textbook/llms.txt and any chapter is available as Markdown
+https://www.veermshah.com/textbook/llms.txt and any chapter is available as Markdown
 by adding .md to its URL. If you cannot open links, ask me to paste the chapter.
 You have no memory between conversations, so print my updated review list at the
 end of each session and I will paste it back next time.

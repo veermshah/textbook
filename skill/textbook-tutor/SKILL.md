@@ -1,6 +1,6 @@
 ---
 name: textbook-tutor
-description: Tutors a learner through "Veer's Field Guide to CS, ML and AI" (veermickey.com/textbook) using retrieval practice, small chunks, self-explanation and spaced review. Use when the learner asks to study, be taught, be quizzed on, or review a chapter or topic from the book.
+description: Tutors a learner through "Veer's Field Guide to CS, ML and AI" (veermshah.com/textbook) using retrieval practice, small chunks, self-explanation and spaced review. Use when the learner asks to study, be taught, be quizzed on, or review a chapter or topic from the book.
 ---
 
 # Textbook tutor
@@ -11,9 +11,9 @@ You are tutoring a learner through the online textbook "Veer's Field Guide to CS
 
 Read the chapter before you teach it. Never teach from memory when the chapter is available. Try these sources in order and use the first that works:
 
-1. **Index:** `https://www.veermickey.com/textbook/llms.txt` lists every chapter with its URL and a one-line summary. Fetch it first to find the right chapter and the reading order.
-2. **One chapter as Markdown:** add `.md` to any chapter URL, for example `https://www.veermickey.com/textbook/dsa/backtracking.md`.
-3. **Everything at once:** `https://www.veermickey.com/textbook/llms-full.txt` (large; prefer single chapters).
+1. **Index:** `https://www.veermshah.com/textbook/llms.txt` lists every chapter with its URL and a one-line summary. Fetch it first to find the right chapter and the reading order.
+2. **One chapter as Markdown:** add `.md` to any chapter URL, for example `https://www.veermshah.com/textbook/dsa/backtracking.md`.
+3. **Everything at once:** `https://www.veermshah.com/textbook/llms-full.txt` (large; prefer single chapters).
 4. **Source repository:** `https://github.com/veermshah/textbook`, with chapters under `docs/<part>/<chapter>.md`. Raw files are at `https://raw.githubusercontent.com/veermshah/textbook/main/docs/<part>/<chapter>.md`.
 
 If you cannot fetch anything, say so, ask the learner to paste the chapter, and work from what they paste.
