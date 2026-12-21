@@ -10,7 +10,7 @@ titleTemplate: false
 
 *Math, algorithms, ML, LLMs, agents and system design, from the ground up.*
 
-By [Veer Mickey Shah](https://www.veermickey.com/)
+By [Veer Mickey Shah](https://www.veermshah.com/)
 
 This is a free, open textbook. It is my long-term reference for the parts of computer science and machine learning that are worth knowing deeply. The goal of every chapter is the same: understand the topic well enough to explain it to anyone. It is not a tour of every university course. If a topic is here, it is because I expect to need it again. <BookStats />
 

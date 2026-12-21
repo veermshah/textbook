@@ -9,7 +9,7 @@ import { loadBook, pageMeta, statsSentence, writeFlashcards, changelog, writeFee
 import { bookPlugin, chapterMetaPlugin } from './bookPlugin'
 import { ORIGIN, BASE, TITLE, DESCRIPTION, pageUrl, jsonLd, ogImageUrl, writeOgImages, OG_WIDTH, OG_HEIGHT } from './seo'
 
-// The book is served at https://www.veermickey.com/textbook (the apex domain redirects to www).
+// The book is served at https://www.veermshah.com/textbook (the apex domain redirects to www).
 // Site constants, JSON-LD and social cards live in seo.ts.
 
 const srcDir = fileURLToPath(new URL('..', import.meta.url))
@@ -110,7 +110,7 @@ export default defineConfig({
     nav: [
       { text: 'Contents', link: '/' },
       { text: 'Learn with AI', link: '/learn-with-ai' },
-      { text: 'veermickey.com', link: 'https://www.veermickey.com/' },
+      { text: 'veermshah.com', link: 'https://www.veermshah.com/' },
     ],
     sidebar: [
       { text: 'Introduction', items: [{ text: 'About this book', link: '/' }, { text: 'How to use this book', link: '/how-to-use' }, { text: 'Learn with AI', link: '/learn-with-ai' }] },

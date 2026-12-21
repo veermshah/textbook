@@ -25,7 +25,7 @@ docs = root / "docs"
 FENCE = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
 URL = re.compile(r"\]\((https?://[^)\s]+)\)|<(https?://[^>\s]+)>")
 STALE_AFTER_DAYS = 365
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; textbook-link-check; +https://www.veermickey.com/textbook/)", "Accept": "*/*"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; textbook-link-check; +https://www.veermshah.com/textbook/)", "Accept": "*/*"}
 
 
 def external_links():

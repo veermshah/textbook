@@ -1,15 +1,15 @@
 # Veer's Field Guide to CS, ML and AI
 
-A free online textbook by [Veer Mickey Shah](https://www.veermickey.com/): math, algorithms, ML, LLMs, agents and system design, from the ground up.
+A free online textbook by [Veer Mickey Shah](https://www.veermshah.com/): math, algorithms, ML, LLMs, agents and system design, from the ground up.
 
-Read it at **https://www.veermickey.com/textbook**
+Read it at **https://www.veermshah.com/textbook**
 
 ## How it is built
 
 - [VitePress](https://vitepress.dev/) static site, written in Markdown under `docs/`.
 - Math is rendered at build time with KaTeX (`docs/.vitepress/math.ts`). Write `$inline$` and `$$display$$`.
 - The table of contents lives in one file: `docs/.vitepress/chapters.ts`. The sidebar and the home page are generated from it. Every chapter is currently `complete`; the `draft` and `outline` statuses are still supported for placeholders (see below).
-- The site is built with the base path `/textbook/` into `dist/textbook`, deployed as its own Vercel project, and served at `veermickey.com/textbook` through a rewrite in the portfolio project.
+- The site is built with the base path `/textbook/` into `dist/textbook`, deployed as its own Vercel project, and served at `veermshah.com/textbook` through a rewrite in the portfolio project.
 
 ## Working on it
 
@@ -86,7 +86,7 @@ All text is original. Sources used for coverage and fact checking are credited u
 
 ## Licence
 
-- The text and figures of the book (everything under `docs/` that is not code) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): see `LICENSE-CONTENT`. You may share and adapt them, including commercially, as long as you credit Veer Mickey Shah and link to https://www.veermickey.com/textbook.
+- The text and figures of the book (everything under `docs/` that is not code) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): see `LICENSE-CONTENT`. You may share and adapt them, including commercially, as long as you credit Veer Mickey Shah and link to https://www.veermshah.com/textbook.
 - The code (the site, the scripts, and the code samples inside chapters) is licensed under the MIT License: see `LICENSE`.
 - The Inter fonts in `docs/.vitepress/og/fonts` are under the SIL Open Font License; their licence file sits next to them.
 

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 const out = join(root, 'offline')
-const SITE = 'https://www.veermickey.com/textbook/'
+const SITE = 'https://www.veermshah.com/textbook/'
 const BOOK = "Veer's Field Guide to CS, ML and AI"
 if (!existsSync(join(dist, 'textbook', 'index.html'))) throw new Error('dist/textbook not found: run `npm run build` first')
 
