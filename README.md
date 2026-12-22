@@ -1,5 +1,9 @@
 # Veer's Field Guide to CS, ML and AI
 
+[![Veers Field Guide to CS ML and AI demo](media/demo.gif)](media/demo.mp4)
+
+[Watch the 26-second demo](media/demo.mp4)
+
 A free online textbook by [Veer Mickey Shah](https://www.veermshah.com/): math, algorithms, ML, LLMs, agents and system design, from the ground up.
 
 Read it at **https://www.veermshah.com/textbook**
